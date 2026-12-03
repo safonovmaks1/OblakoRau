@@ -1,53 +1,415 @@
 <!doctype html>
 <html lang="ru">
-  <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta
-      name="description"
-      content="OBLAKO RAI — магазин брендовой одежды и аксессуаров."
-    />
-    <meta name="theme-color" content="#ffffff" />
-    <title>OBLAKO RAI — магазин брендовой одежды</title>
-  </head>
+	<head>
+		<meta charset="UTF-8" />
+		<meta name="viewport" content="width=device-width, initial-scale=1.0" />
 
-  <body>
-    <div class="site">
-      {{> header}}
+		<meta name="description" content="OBLAKO RAI — магазин брендовой одежды, обуви, сумок и аксессуаров." />
 
-      <main class="main">
-        <section class="hero">
-          <div class="container">
-            <p class="hero__eyebrow">OBLAKO RAI / 2026</p>
+		<meta name="theme-color" content="#ffffff" />
 
-            <h1 class="hero__title">
-              Новый взгляд<br />
-              на стиль.
-            </h1>
+		<title>OBLAKO RAI — магазин брендовой одежды</title>
+	</head>
 
-            <p class="hero__description">
-              Коллекция одежды, обуви и аксессуаров.
-            </p>
+	<body>
+		<div class="site">
+			{{> header}}
 
-            <a class="button" href="#catalog">
-              Смотреть коллекцию
-            </a>
-          </div>
-        </section>
+			<main class="main">
+				<section class="catalog-home" id="catalog">
+					<div class="container">
+						<div class="section-heading">
+							<h1 class="section-heading__title">Каталог товаров</h1>
 
-        <section class="intro" id="catalog">
-          <div class="container">
-            <p class="intro__label">Наш подход</p>
-            <h2 class="intro__title">
-              Стиль начинается с деталей.
-            </h2>
-          </div>
-        </section>
-      </main>
+							<a class="section-heading__link" href="/catalog.html"> Весь каталог </a>
+						</div>
 
-      {{> footer}}
-    </div>
+						<div class="category-grid">
+							<a class="category-card" href="/catalog/women.html">
+								<div class="category-card__image">
+									<img src="https://www.figma.com/api/mcp/asset/794b965d-0e2b-478a-b124-5da8b2b0da3e/51456.png" alt="" loading="lazy" />
+								</div>
 
-    <script type="module" src="/src/main.js"></script>
-  </body>
+								<div class="category-card__content">
+									<h2>Женская одежда</h2>
+									<ul>
+										<li>Верхняя одежда</li>
+										<li>Платья</li>
+										<li>Брюки</li>
+										<li>Джинсы</li>
+										<li>Свитера</li>
+										<li>Юбки</li>
+										<li>Купальники</li>
+										<li>Спортивные костюмы</li>
+										<li>Костюмы</li>
+										<li>Футболки</li>
+										<li>Пиджаки</li>
+										<li>Рубашки</li>
+										<li>Ремни</li>
+										<li>Шарфы</li>
+										<li>Головные уборы</li>
+										<li>Шорты</li>
+									</ul>
+								</div>
+							</a>
+
+							<a class="category-card" href="/catalog/men.html">
+								<div class="category-card__image">
+									<img src="https://www.figma.com/api/mcp/asset/794b965d-0e2b-478a-b124-5da8b2b0da3e/2dee5.png" alt="" loading="lazy" />
+								</div>
+
+								<div class="category-card__content">
+									<h2>Мужская одежда</h2>
+									<ul>
+										<li>Верхняя одежда</li>
+										<li>Футболки</li>
+										<li>Брюки</li>
+										<li>Джинсы</li>
+										<li>Рубашки</li>
+										<li>Свитера</li>
+										<li>Пиджаки</li>
+										<li>Спортивные костюмы</li>
+										<li>Ремни</li>
+										<li>Шарфы</li>
+										<li>Головные уборы</li>
+										<li>Поло</li>
+									</ul>
+								</div>
+							</a>
+
+							<a class="category-card" href="/catalog/women-shoes.html">
+								<div class="category-card__image">
+									<img src="https://www.figma.com/api/mcp/asset/794b965d-0e2b-478a-b124-5da8b2b0da3e/c5f1c.png" alt="" loading="lazy" />
+								</div>
+
+								<div class="category-card__content">
+									<h2>Женская обувь</h2>
+									<ul>
+										<li>Туфли</li>
+										<li>Ботинки</li>
+										<li>Ботильоны</li>
+										<li>Босоножки</li>
+										<li>Кроссовки</li>
+										<li>Шлёпанцы</li>
+										<li>Кеды</li>
+										<li>Сапоги</li>
+										<li>Балетки</li>
+										<li>Сабо</li>
+										<li>Лоферы</li>
+										<li>Эспадрильи</li>
+									</ul>
+								</div>
+							</a>
+
+							<a class="category-card" href="/catalog/men-shoes.html">
+								<div class="category-card__image">
+									<img src="https://www.figma.com/api/mcp/asset/794b965d-0e2b-478a-b124-5da8b2b0da3e/099d6.png" alt="" loading="lazy" />
+								</div>
+
+								<div class="category-card__content">
+									<h2>Мужская обувь</h2>
+									<ul>
+										<li>Туфли</li>
+										<li>Кеды</li>
+										<li>Кроссовки</li>
+										<li>Ботинки</li>
+										<li>Шлёпанцы</li>
+										<li>Сандалии</li>
+										<li>Мокасины</li>
+										<li>Сапоги</li>
+									</ul>
+								</div>
+							</a>
+
+							<a class="category-card" href="/catalog/women-bags.html">
+								<div class="category-card__image">
+									<img src="https://www.figma.com/api/mcp/asset/794b965d-0e2b-478a-b124-5da8b2b0da3e/9ea0e.png" alt="" loading="lazy" />
+								</div>
+
+								<div class="category-card__content">
+									<h2>Женские сумки</h2>
+									<ul>
+										<li>Сумки</li>
+										<li>Клатчи</li>
+										<li>Кошельки</li>
+										<li>Рюкзаки</li>
+										<li>Дорожные сумки</li>
+										<li>Аксессуары</li>
+									</ul>
+								</div>
+							</a>
+
+							<a class="category-card" href="/catalog/men-bags.html">
+								<div class="category-card__image">
+									<img src="https://www.figma.com/api/mcp/asset/794b965d-0e2b-478a-b124-5da8b2b0da3e/a7b7e.png" alt="" loading="lazy" />
+								</div>
+
+								<div class="category-card__content">
+									<h2>Мужские сумки</h2>
+									<ul>
+										<li>Сумки</li>
+										<li>Портфели</li>
+										<li>Рюкзаки</li>
+										<li>Дорожные сумки</li>
+										<li>Кошельки</li>
+										<li>Аксессуары</li>
+									</ul>
+								</div>
+							</a>
+
+							<a class="category-card" href="/catalog/kids.html">
+								<div class="category-card__image">
+									<img src="https://www.figma.com/api/mcp/asset/794b965d-0e2b-478a-b124-5da8b2b0da3e/4af95.png" alt="" loading="lazy" />
+								</div>
+
+								<div class="category-card__content">
+									<h2>Детская одежда</h2>
+									<ul>
+										<li>Одежда для девочек</li>
+										<li>Одежда для мальчиков</li>
+										<li>Школьная одежда</li>
+										<li>Повседневная одежда</li>
+									</ul>
+								</div>
+							</a>
+
+							<a class="category-card" href="/catalog/glasses.html">
+								<div class="category-card__image">
+									<img src="https://www.figma.com/api/mcp/asset/794b965d-0e2b-478a-b124-5da8b2b0da3e/def04.png" alt="" loading="lazy" />
+								</div>
+
+								<div class="category-card__content">
+									<h2>Очки</h2>
+									<ul>
+										<li>Мужские очки</li>
+										<li>Женские очки</li>
+									</ul>
+								</div>
+							</a>
+
+							<a class="category-card" href="/catalog/accessories.html">
+								<div class="category-card__image">
+									<img src="https://www.figma.com/api/mcp/asset/794b965d-0e2b-478a-b124-5da8b2b0da3e/d7029.png" alt="" loading="lazy" />
+								</div>
+
+								<div class="category-card__content">
+									<h2>Аксессуары</h2>
+									<ul>
+										<li>Бижутерия</li>
+										<li>Товары для дома</li>
+										<li>Часы</li>
+									</ul>
+								</div>
+							</a>
+						</div>
+					</div>
+				</section>
+				<!--  -->
+				<section class="reviews-home" id="reviews">
+					<div class="container">
+						<div class="reviews-home__header">
+							<div class="reviews-home__heading">
+								<h2 class="reviews-home__title">Благодарности от клиентов</h2>
+
+								<div class="reviews-home__actions">
+									<a href="#" class="reviews-home__action reviews-home__action--leave">
+										<svg viewBox="0 0 24 24" aria-hidden="true">
+											<path
+												d="M21 11.5a8.5 8.5 0 0 1-8.5 8.5
+                8.4 8.4 0 0 1-4-.9L3 21l1.9-4.3
+                A8.5 8.5 0 1 1 21 11.5Z"
+											/>
+										</svg>
+
+										<span>Оставить отзыв</span>
+									</a>
+
+									<a href="#" class="reviews-home__action"> Все отзывы </a>
+								</div>
+							</div>
+
+							<div class="reviews-home__navigation">
+								<button class="reviews-home__arrow reviews-home__arrow--prev" type="button" aria-label="Предыдущие отзывы">
+									<svg viewBox="0 0 24 24" aria-hidden="true">
+										<path d="m15 18-6-6 6-6" />
+									</svg>
+								</button>
+
+								<button class="reviews-home__arrow reviews-home__arrow--next" type="button" aria-label="Следующие отзывы">
+									<svg viewBox="0 0 24 24" aria-hidden="true">
+										<path d="m9 18 6-6-6-6" />
+									</svg>
+								</button>
+							</div>
+						</div>
+
+						<div class="reviews-home__slider swiper">
+							<div class="reviews-home__list swiper-wrapper">
+								<div class="reviews-home__slide swiper-slide">
+									<div class="reviews-home__image">
+										<img src="/images/reviews/review-1.jpg" alt="Благодарность клиента" loading="lazy" />
+									</div>
+								</div>
+								<!--  -->
+								<div class="reviews-home__slide swiper-slide">
+									<div class="reviews-home__image">
+										<img src="/images/reviews/review-1.jpg" alt="Благодарность клиента" loading="lazy" />
+									</div>
+								</div>
+								<!--  -->
+								<div class="reviews-home__slide swiper-slide">
+									<div class="reviews-home__image">
+										<img src="/images/reviews/review-1.jpg" alt="Благодарность клиента" loading="lazy" />
+									</div>
+								</div>
+								<!--  -->
+								<div class="reviews-home__slide swiper-slide">
+									<div class="reviews-home__image">
+										<img src="/images/reviews/review-1.jpg" alt="Благодарность клиента" loading="lazy" />
+									</div>
+								</div>
+								<!--  -->
+								<div class="reviews-home__slide swiper-slide">
+									<div class="reviews-home__image">
+										<img src="/images/reviews/review-1.jpg" alt="Благодарность клиента" loading="lazy" />
+									</div>
+								</div>
+								<!--  -->
+								<div class="reviews-home__slide swiper-slide">
+									<div class="reviews-home__image">
+										<img src="/images/reviews/review-1.jpg" alt="Благодарность клиента" loading="lazy" />
+									</div>
+								</div>
+							</div>
+						</div>
+					</div>
+				</section>
+				<!--  -->
+				<section class="brands-home" id="brands">
+					<div class="container">
+						<div class="section-heading">
+							<h2 class="section-heading__title">Бренды</h2>
+
+							<a class="section-heading__link" href="/brands.html"> Все бренды </a>
+						</div>
+
+						<div class="brands-home__grid">
+							<a class="brands-home__item" href="/brands/valentino.html">
+								<img src="/images/brands/valentino.png" alt="Valentino Garavani" loading="lazy" />
+							</a>
+
+							<a class="brands-home__item" href="/brands/valentino.html">
+								<img src="/images/brands/valentino.png" alt="Valentino Garavani" loading="lazy" />
+							</a>
+
+							<a class="brands-home__item" href="/brands/valentino.html">
+								<img src="/images/brands/valentino.png" alt="Valentino Garavani" loading="lazy" />
+							</a>
+
+							<a class="brands-home__item" href="/brands/valentino.html">
+								<img src="/images/brands/valentino.png" alt="Valentino Garavani" loading="lazy" />
+							</a>
+
+							<a class="brands-home__item" href="/brands/valentino.html">
+								<img src="/images/brands/valentino.png" alt="Valentino Garavani" loading="lazy" />
+							</a>
+
+							<a class="brands-home__item" href="/brands/valentino.html">
+								<img src="/images/brands/valentino.png" alt="Valentino Garavani" loading="lazy" />
+							</a>
+
+							<a class="brands-home__item" href="/brands/valentino.html">
+								<img src="/images/brands/valentino.png" alt="Valentino Garavani" loading="lazy" />
+							</a>
+
+							<a class="brands-home__item" href="/brands/valentino.html">
+								<img src="/images/brands/valentino.png" alt="Valentino Garavani" loading="lazy" />
+							</a>
+
+							<a class="brands-home__item" href="/brands/valentino.html">
+								<img src="/images/brands/valentino.png" alt="Valentino Garavani" loading="lazy" />
+							</a>
+
+							<a class="brands-home__item" href="/brands/valentino.html">
+								<img src="/images/brands/valentino.png" alt="Valentino Garavani" loading="lazy" />
+							</a>
+
+							<a class="brands-home__item" href="/brands/valentino.html">
+								<img src="/images/brands/valentino.png" alt="Valentino Garavani" loading="lazy" />
+							</a>
+
+							<a class="brands-home__item" href="/brands/valentino.html">
+								<img src="/images/brands/valentino.png" alt="Valentino Garavani" loading="lazy" />
+							</a>
+						</div>
+					</div>
+				</section>
+				<!--  -->
+
+				<section class="seo-home" id="about">
+					<div class="container">
+						<div class="seo-home__content">
+							<div class="seo-home__info">
+								<h2 class="seo-home__title">Магазин брендовой одежды OBLAKO RAI</h2>
+
+								<p class="seo-home__text">
+									OBLAKO RAI — интернет-магазин брендовой одежды, обуви, сумок и аксессуаров. У нас вы можете подобрать стильные и актуальные вещи для создания
+									собственного образа.
+								</p>
+
+								<h3 class="seo-home__subtitle">Брендовая одежда и аксессуары</h3>
+
+								<p class="seo-home__text">
+									Модная одежда должна быть не только красивой, но и комфортной, практичной и подходящей для повседневной жизни. В нашем каталоге представлены
+									одежда, обувь, сумки и аксессуары для разных стилей и случаев.
+								</p>
+
+								<p class="seo-home__text">
+									Мы стремимся формировать ассортимент, в котором каждый сможет найти подходящие модели, дополнить гардероб и создать свой неповторимый образ.
+								</p>
+
+								<h3 class="seo-home__subtitle">Каталог OBLAKO RAI</h3>
+
+								<p class="seo-home__text">
+									В каталоге нашего интернет-магазина представлен ассортимент брендовой одежды, обуви и аксессуаров для женщин, мужчин и детей. Здесь можно
+									найти как базовые вещи на каждый день, так и модели для создания особенного образа.
+								</p>
+
+								<p class="seo-home__text">Разнообразие моделей, стилей и размеров помогает подобрать подходящие вещи с учётом личных предпочтений.</p>
+
+								<h3 class="seo-home__subtitle">Цены на брендовую одежду</h3>
+
+								<p class="seo-home__text">
+									Мы стремимся предложить привлекательные условия покупки и ассортимент на разные предпочтения. В карточках товаров вы можете ознакомиться с
+									описанием, доступными размерами и стоимостью.
+								</p>
+
+								<h3 class="seo-home__subtitle">Как купить товары в OBLAKO RAI?</h3>
+
+								<p class="seo-home__text">
+									Выберите понравившуюся модель в каталоге, ознакомьтесь с описанием и доступными размерами, а затем добавьте товар в корзину. Для оформления
+									заказа укажите необходимые контактные данные и выберите доступный способ получения и оплаты.
+								</p>
+
+								<h3 class="seo-home__subtitle">OBLAKO RAI — интернет-магазин одежды, обуви и аксессуаров</h3>
+
+								<p class="seo-home__text">
+									Мы стремимся сделать онлайн-покупки комфортными, а знакомство с ассортиментом — простым и приятным. Обновляйте гардероб, находите новые
+									сочетания и выбирайте вещи, которые отражают вашу индивидуальность.
+								</p>
+							</div>
+
+							<button class="button seo-home__more" type="button" aria-expanded="false" data-show-text="Показать ещё" data-hide-text="Скрыть">
+								Показать ещё
+							</button>
+						</div>
+					</div>
+				</section>
+			</main>
+
+			{{> footer}}
+		</div>
+
+		<script type="module" src="/src/main.js"></script>
+	</body>
 </html>

@@ -1,0 +1,37 @@
+@use '../breakpoints' as bp;
+
+// Display values
+$displays: (none, inline, inline-block, block, flex, inline-flex, grid);
+
+// Universal media query
+// type: max | min
+@mixin respond($breakpoint, $type: max) {
+	@if $type == max {
+		@include bp.down($breakpoint) {
+			@content;
+		}
+	} @else if $type == min {
+		@include bp.up($breakpoint) {
+			@content;
+		}
+	} @else {
+		@error 'Media query type must be max or min.';
+	}
+}
+
+// Hover and active states
+@mixin hover($has-active-effect-on-mobile: true) {
+	@media (any-hover: hover) {
+		&:hover {
+			@content;
+		}
+	}
+
+	@if $has-active-effect-on-mobile {
+		@media (any-hover: none) {
+			&:active {
+				@content;
+			}
+		}
+	}
+}

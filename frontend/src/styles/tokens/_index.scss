@@ -1,7 +1,8 @@
-@use './colors';
-@use './typography';
-@use './spacing';
-@use './layout';
-@use './radius';
-@use './shadows';
-@use './motion';
+@forward 'colors';
+@forward 'typography';
+@forward 'spacing';
+@forward 'layout';
+@forward 'radius';
+@forward 'shadows';
+@forward 'motion';
+@forward 'breakpoints';

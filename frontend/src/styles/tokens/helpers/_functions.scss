@@ -1,0 +1,35 @@
+@use 'sass:math';
+
+// Переводит пиксели в rem.
+// Передавать нужно число без единиц измерения.
+@function rem($value) {
+	@if not math.is-unitless($value) {
+		@error 'Функция rem() принимает только число без единиц измерения.';
+	}
+
+	@return math.div($value, 16) * 1rem;
+}
+
+// Адаптивное значение между двумя размерами.
+// $max и $min задаются в пикселях.
+@function fluid($max: 100, $min: 10) {
+	@if not math.is-unitless($max) or not math.is-unitless($min) {
+		@error 'Функция fluid() принимает значения без единиц измерения.';
+	}
+
+	@if $min > $max {
+		@error 'Минимальное значение не может быть больше максимального.';
+	}
+
+	$max-viewport: 1600;
+	$min-viewport: 390;
+
+	$max-size: math.div($max, 16);
+	$min-size: math.div($min, 16);
+
+	$slope: math.div(($max-size - $min-size), (math.div($max-viewport - $min-viewport, 16)));
+
+	$intercept: $min-size - $slope * math.div($min-viewport, 16);
+
+	@return clamp(#{$min-size * 1rem}, #{$intercept * 1rem} + #{$slope * 100vw}, #{$max-size * 1rem});
+}

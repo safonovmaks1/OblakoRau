@@ -1,14 +1,6 @@
 @use './tokens';
-
-@font-face {
-	font-family: 'Montserrat';
-	src: url('../assets/fonts/Montserrat-VariableFont_wght.woff2') format('woff2');
-	font-style: normal;
-	font-weight: 100 900;
-	font-display: swap;
-}
-
-
+@use './base/fonts';
+@use './tokens/breakpoints' as bp;
 
 .ui-kit {
 	--ui-bg: var(--color-background);
@@ -30,12 +22,9 @@
 
 	button,
 	input,
-	select {
+	select,
+	textarea {
 		font: inherit;
-	}
-
-	button {
-		color: inherit;
 	}
 
 	a {
@@ -46,7 +35,8 @@
 	button:focus-visible,
 	a:focus-visible,
 	input:focus-visible,
-	select:focus-visible {
+	select:focus-visible,
+	textarea:focus-visible {
 		outline: 2px solid var(--color-primary);
 		outline-offset: 3px;
 	}
@@ -809,11 +799,11 @@
 		border: 0;
 		background: transparent;
 		cursor: pointer;
-		font-size: 25px;
+		font-size: 25px !important;
 	}
 }
 
-@media (max-width: 900px) {
+@include bp.down(lg) {
 	.ui-products {
 		grid-template-columns: repeat(2, minmax(0, 1fr));
 	}
@@ -828,7 +818,7 @@
 	}
 }
 
-@media (max-width: 640px) {
+@include bp.down(sm) {
 	.ui-container {
 		width: calc(100% - 32px);
 	}

@@ -1,17 +1,73 @@
-<header class="header">
-  <div class="container header__inner">
-    <a class="logo" href="/" aria-label="OBLAKO RAI — главная">
-      OBLAKO RAI
-    </a>
+<header class="site-header">
+	<div class="header-top">
+		<div class="container header-top__inner">
+			<nav class="header-top__links" aria-label="Информация">
+				<a href="/about.html">О нас</a>
+				<a href="/delivery.html">Доставка</a>
+				<a href="/payment.html">Оплата</a>
+				<a href="/contacts.html">Контакты</a>
+			</nav>
+		</div>
+	</div>
 
-    <nav class="navigation" aria-label="Основная навигация">
-      <a href="#catalog">Каталог</a>
-      <a href="#about">О магазине</a>
-    </nav>
+	<div class="header-main">
+		<div class="container header-main__inner">
+			<a class="logo" href="/" aria-label="OBLAKO RAI — главная">
+				<span class="logo__name">OBLAKO</span>
+				<span class="logo__sub">RAI</span>
+			</a>
 
-    <a class="header__cart" href="/cart.html">
-      Корзина
-      <span class="header__cart-count" data-cart-count>0</span>
-    </a>
-  </div>
+			<form class="search" role="search" action="/search.html">
+				<input class="search__input" type="search" name="q" placeholder="Поиск" aria-label="Поиск товаров" />
+				<button class="search__button" type="submit" aria-label="Найти">
+					<svg viewBox="0 0 24 24" aria-hidden="true">
+						<circle cx="10.8" cy="10.8" r="6.3" />
+						<path d="m16 16 4.2 4.2" />
+					</svg>
+				</button>
+			</form>
+
+			<div class="header-actions">
+				<a class="header-actions__item" href="/account.html" aria-label="Личный кабинет">
+					<svg viewBox="0 0 24 24" aria-hidden="true">
+						<circle cx="12" cy="8" r="3.5" />
+						<path d="M5 20c.5-3.4 3.2-5.5 7-5.5s6.5 2.1 7 5.5" />
+					</svg>
+				</a>
+
+				<a class="header-actions__item" href="/favorites.html" aria-label="Избранное">
+					<svg viewBox="0 0 24 24" aria-hidden="true">
+						<path d="M20.4 4.8a5 5 0 0 0-7.1 0L12 6.1l-1.3-1.3a5 5 0 0 0-7.1 7.1l1.3 1.3L12 20.3l7.1-7.1 1.3-1.3a5 5 0 0 0 0-7.1Z" />
+					</svg>
+				</a>
+
+				<a class="header-actions__item header-actions__cart" href="/cart.html" aria-label="Корзина">
+					<svg viewBox="0 0 24 24" aria-hidden="true">
+						<path d="M3 4h2l2.2 11.2h10.5L20 7H6" />
+						<circle cx="9" cy="19" r="1.3" />
+						<circle cx="17" cy="19" r="1.3" />
+					</svg>
+					<span class="header-actions__count" data-cart-count>0</span>
+				</a>
+			</div>
+		</div>
+	</div>
+
+	<nav class="catalog-nav" aria-label="Категории товаров">
+		<div class="container catalog-nav__inner">
+			<a href="/catalog.html">Каталог</a>
+			<a href="/catalog/women.html">Женская одежда</a>
+			<a href="/catalog/men.html">Мужская одежда</a>
+			<a href="/catalog/women-shoes.html">Женская обувь</a>
+			<a href="/catalog/men-shoes.html">Мужская обувь</a>
+			<a href="/catalog/women-bags.html">Женские сумки</a>
+			<a href="/catalog/men-bags.html">Мужские сумки</a>
+			<a href="/catalog/kids.html">Детская одежда</a>
+			<a href="/catalog/glasses.html">Очки</a>
+			<a href="/catalog/accessories.html">Аксессуары</a>
+			<a href="/catalog/sale.html">Sale</a>
+
+			<button class="catalog-nav__more" type="button" aria-label="Другие категории" aria-expanded="false" aria-haspopup="true">•••</button>
+		</div>
+	</nav>
 </header>

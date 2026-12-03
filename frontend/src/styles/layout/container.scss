@@ -1,15 +1,16 @@
 .container {
-  width: min(
-    calc(100% - var(--container-padding) * 2),
-    var(--container-width)
-  );
-  margin-inline: auto;
+	width: min(calc(100% - var(--container-padding) * 2), var(--container-width));
+	margin-inline: auto;
 
-  &--wide {
-    max-width: var(--container-wide);
-  }
+	// WIDE
 
-  &--narrow {
-    max-width: var(--container-narrow);
-  }
+	&--wide {
+		--container-width: var(--container-wide);
+	}
+
+	// NARROW
+
+	&--narrow {
+		--container-width: var(--container-narrow);
+	}
 }

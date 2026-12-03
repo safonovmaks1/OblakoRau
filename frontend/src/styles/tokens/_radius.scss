@@ -1,11 +1,13 @@
 :root {
-  --radius-none: 0;
-  --radius-sm: 2px;
-  --radius-md: 4px;
-  --radius-lg: 8px;
-  --radius-xl: 12px;
-  --radius-full: 9999px;
+	--radius-none: 0;
+	--radius-sm: 2px;
+	--radius-md: 4px;
+	--radius-lg: 8px;
+	--radius-xl: 12px;
+	--radius-2xl: 16px;
+	--radius-3xl: 20px;
+	--radius-full: 9999px;
 
-  --radius-control: var(--radius-none);
-  --radius-card: var(--radius-none);
+	--radius-control: var(--radius-none);
+	--radius-card: var(--radius-none);
 }
