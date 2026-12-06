@@ -1,19 +1,19 @@
 @use './breakpoints' as bp;
 
 :root {
-  --container-width: 1440px;
-  --container-wide: 1600px;
+  --container-width: 1700px;
+  --container-wide: 1700px;
   --container-narrow: 960px;
 
-  --container-padding: 32px;
+  --container-padding: 30px;
   --container-padding-mobile: 16px;
 
-  --header-height: 84px;
-  --header-height-mobile: 68px;
+  --header-height: 81px;
+  --header-height-mobile: 63px;
 
   --grid-columns: 12;
-  --grid-gap: 24px;
-  --grid-gap-mobile: 12px;
+  --grid-gap: 10px;
+  --grid-gap-mobile: 10px;
 }
 
 @include bp.down(md) {

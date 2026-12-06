@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="ru">
+<head>
+	<meta charset="UTF-8" />
+	<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+	<meta name="theme-color" content="#ffffff" />
+	<meta name="description" content="OBLAKO RAI — каталог брендовой одежды, обуви, сумок и аксессуаров." />
+	<title>Товар — OBLAKO RAI</title>
+</head>
+<body>
+<div class="site">
+{{> header}}
+<main class="shop-page" data-page="product">
+	<div class="container">
+		<header class="shop-page__header product-page__header"><h1 data-product-title></h1></header>
+		<nav class="breadcrumbs" aria-label="Хлебные крошки"><a href="/">Главная</a><a href="/catalog.html">Каталог</a><span>Брендовая женская одежда</span><span data-product-breadcrumb></span></nav>
+		<section class="product-detail" data-product-detail>
+			<div class="product-detail__media"><p class="product-detail__sku" data-product-sku></p><img data-product-image src="/images/catalog/women-bags.jpg" alt="" /></div>
+			<div class="product-detail__content"><p class="eyebrow" data-product-brand></p><p class="product-detail__price" data-product-price></p><p class="product-detail__description" data-product-description></p><label class="field-label" for="product-variant">Размер / вариант</label><select id="product-variant" class="shop-select" data-product-variant></select><div class="product-detail__actions"><button class="button" type="button" data-product-add>Добавить в корзину</button><button class="button button--secondary" type="button" data-product-favorite aria-pressed="false">♡ В избранное</button></div><p class="shop-note">Демо-каталог: цены и остатки приведены для проверки пользовательского сценария.</p></div>
+		</section>
+	</div>
+</main>
+{{> footer}}
+</div>
+<script type="module" src="/src/main.js"></script>
+</body>
+</html>

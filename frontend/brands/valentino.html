@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="ru">
+<head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><meta name="theme-color" content="#ffffff"><title>Valentino — OBLAKO RAI</title></head>
+<body><div class="site">
+{{> header}}
+<main class="info-page"><div class="container">
+<nav class="breadcrumbs" aria-label="Хлебные крошки"><a href="/">Главная</a><a href="/brands.html">Бренды</a><span>Valentino</span></nav>
+<header class="info-page__header"><p class="eyebrow">БРЕНД</p><h1>Valentino</h1></header>
+<div class="info-page__brand"><img src="/images/brands/valentino.png" alt="Valentino"><p>Демонстрационная страница бренда. Товары ниже представлены тестовыми позициями.</p></div>
+<div class="product-grid" data-brand-products></div>
+<a class="button" href="/catalog.html">Весь каталог</a>
+</div></main>
+{{> footer}}</div>
+<script type="module" src="/src/main.js"></script>
+<script type="module">
+import {{ products }} from '/src/data/products.js';
+const root = document.querySelector('[data-brand-products]');
+products.filter((item) => item.brand === 'Valentino').forEach((item) => {{
+	const card = document.createElement('a');
+	card.className = 'info-page__card';
+	card.href = `/product.html?id=${{encodeURIComponent(item.id)}}`;
+	const image = document.createElement('img'); image.src = item.image; image.alt = item.imageAlt;
+	const title = document.createElement('strong'); title.textContent = item.title;
+	const price = document.createElement('span'); price.textContent = new Intl.NumberFormat('ru-RU').format(item.price) + ' ₽';
+	card.append(image, title, price); root.append(card);
+}});
+</script>
+</body></html>

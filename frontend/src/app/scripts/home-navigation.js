@@ -1,10 +1,19 @@
+// НАВИГАЦИЯ КАТАЛОГА
+
 export function initHomeNavigation() {
 	const navigation = document.querySelector('.catalog-nav');
 	const navigationInner = navigation?.querySelector('.catalog-nav__inner');
+	const mobileToggle = document.querySelector('[data-mobile-menu-toggle]');
 
 	if (!navigationInner) return;
 
-	const links = [...navigationInner.querySelectorAll('a')];
+	mobileToggle?.addEventListener('click', () => {
+		const isOpen = navigation.classList.toggle('is-mobile-open');
+		mobileToggle.setAttribute('aria-expanded', String(isOpen));
+		mobileToggle.setAttribute('aria-label', isOpen ? 'Закрыть меню' : 'Открыть меню');
+	});
+
+	const links = [...navigationInner.querySelectorAll(':scope > a')];
 	const moreButton = navigationInner.querySelector('.catalog-nav__more');
 
 	if (!links.length || !moreButton) return;
@@ -14,11 +23,8 @@ export function initHomeNavigation() {
 	if (!dropdown) {
 		dropdown = document.createElement('div');
 		dropdown.className = 'catalog-nav__dropdown';
-
 		moreButton.insertAdjacentElement('afterend', dropdown);
 	}
-
-	moreButton.setAttribute('aria-expanded', 'false');
 
 	function closeDropdown() {
 		dropdown.classList.remove('is-open');
@@ -35,9 +41,7 @@ export function initHomeNavigation() {
 	moreButton.addEventListener('click', (event) => {
 		event.stopPropagation();
 
-		const isOpen = dropdown.classList.contains('is-open');
-
-		if (isOpen) {
+		if (dropdown.classList.contains('is-open')) {
 			closeDropdown();
 		} else {
 			openDropdown();
@@ -45,57 +49,57 @@ export function initHomeNavigation() {
 	});
 
 	dropdown.addEventListener('click', (event) => {
-		if (event.target.closest('a')) {
-			closeDropdown();
-		}
+		if (event.target.closest('a')) closeDropdown();
 	});
 
 	document.addEventListener('click', (event) => {
-		if (!navigation.contains(event.target)) {
-			closeDropdown();
-		}
+		if (!navigation.contains(event.target)) closeDropdown();
 	});
 
 	document.addEventListener('keydown', (event) => {
-		if (event.key === 'Escape') {
-			closeDropdown();
-		}
+		if (event.key === 'Escape') closeDropdown();
 	});
 
 	function updateNavigation() {
 		closeDropdown();
-
-		dropdown.innerHTML = '';
 
 		links.forEach((link) => {
 			link.hidden = false;
 			link.style.display = '';
 		});
 
-		moreButton.style.display = 'none';
+		dropdown.replaceChildren();
+		moreButton.style.display = 'flex';
 
 		const availableWidth = navigationInner.clientWidth;
-
 		const styles = window.getComputedStyle(navigationInner);
 		const gap = parseFloat(styles.columnGap) || 0;
+		const moreWidth = moreButton.getBoundingClientRect().width;
 
-		const moreWidth = moreButton.offsetWidth;
-
-		let totalWidth = links.reduce((sum, link) => {
-			return sum + link.offsetWidth;
+		let visibleLinks = [...links];
+		let totalWidth = visibleLinks.reduce((sum, link) => {
+			return sum + link.getBoundingClientRect().width;
 		}, 0);
 
-		totalWidth += gap * (links.length - 1);
+		totalWidth += gap * Math.max(0, visibleLinks.length - 1);
+
+		if (totalWidth <= availableWidth) {
+			moreButton.style.display = 'none';
+			return;
+		}
 
 		const hiddenLinks = [];
 
-		while (totalWidth + moreWidth + gap > availableWidth && links.length - hiddenLinks.length > 1) {
-			const link = links[links.length - 1 - hiddenLinks.length];
+		while (
+			totalWidth + moreWidth + (visibleLinks.length ? gap : 0) > availableWidth &&
+			visibleLinks.length > 1
+		) {
+			const link = visibleLinks.pop();
 
-			totalWidth -= link.offsetWidth + gap;
+			totalWidth -= link.getBoundingClientRect().width;
+			if (visibleLinks.length) totalWidth -= gap;
 
 			link.style.display = 'none';
-
 			hiddenLinks.unshift(link);
 		}
 
@@ -104,25 +108,20 @@ export function initHomeNavigation() {
 			return;
 		}
 
-		moreButton.style.display = 'flex';
-
 		hiddenLinks.forEach((link) => {
 			const dropdownLink = link.cloneNode(true);
-
 			dropdownLink.removeAttribute('style');
 			dropdownLink.removeAttribute('hidden');
-
 			dropdown.append(dropdownLink);
 		});
 	}
 
-	const resizeObserver = new ResizeObserver(() => {
-		updateNavigation();
-	});
+	if ('ResizeObserver' in window) {
+		const resizeObserver = new ResizeObserver(updateNavigation);
+		resizeObserver.observe(navigationInner);
+	}
 
-	resizeObserver.observe(navigationInner);
-
-	window.addEventListener('resize', updateNavigation);
+	window.addEventListener('resize', updateNavigation, { passive: true });
 
 	if (document.fonts?.ready) {
 		document.fonts.ready.then(updateNavigation);
@@ -131,44 +130,32 @@ export function initHomeNavigation() {
 	updateNavigation();
 }
 
+// ПРЕВЬЮ КАТЕГОРИЙ
+
 export function initCategoryExpand() {
 	document.querySelectorAll('.category-card').forEach((card) => {
 		const list = card.querySelector('ul');
 
-		if (!list) return;
+		if (!list || list.dataset.teaserReady === 'true') return;
 
 		const items = [...list.children];
 		const visibleCount = 10;
 
 		if (items.length <= visibleCount) return;
 
-		const hiddenItems = items.slice(visibleCount);
-
-		hiddenItems.forEach((item) => {
+		items.slice(visibleCount).forEach((item) => {
 			item.hidden = true;
 		});
 
 		const moreItem = document.createElement('li');
 		moreItem.className = 'category-card__more-item';
 
-		const moreLink = document.createElement('button');
+		const moreLabel = document.createElement('span');
+		moreLabel.className = 'category-card__more';
+		moreLabel.textContent = '+ Ещё';
 
-		moreLink.className = 'category-card__more';
-		moreLink.type = 'button';
-		moreLink.textContent = '+ Ещё';
-
-		moreLink.addEventListener('click', (event) => {
-			event.preventDefault();
-			event.stopPropagation();
-
-			hiddenItems.forEach((item) => {
-				item.hidden = false;
-			});
-
-			moreItem.remove();
-		});
-
-		moreItem.append(moreLink);
+		moreItem.append(moreLabel);
 		list.append(moreItem);
+		list.dataset.teaserReady = 'true';
 	});
 }

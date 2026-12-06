@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="ru">
+<head>
+	<meta charset="UTF-8" />
+	<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+	<meta name="theme-color" content="#ffffff" />
+	<meta name="description" content="Демонстрационный вход. Не вводите реальные пароли: форма не отправляет данные на сервер и не создаёт аккаунт." />
+	<title>Личный кабинет — OBLAKO RAI</title>
+</head>
+<body>
+<div class="site">
+{{> header}}
+<main class="info-page">
+	<div class="container">
+		<nav class="breadcrumbs" aria-label="Хлебные крошки"><a href="/">Главная</a><span>Личный кабинет</span></nav>
+		<header class="info-page__header"><p class="eyebrow">OBLAKO RAI / DEMO</p><h1>Личный кабинет</h1></header>
+		<p class="info-page__lead">Демонстрационный вход. Не вводите реальные пароли: форма не отправляет данные на сервер и не создаёт аккаунт.</p>
+		<form class="demo-form" data-demo-form>
+			<label>Email<input type="email" name="email" placeholder="demo@example.com" required></label>
+			<label>Пароль<input type="password" name="password" placeholder="Любой тестовый пароль" required minlength="4"></label>
+			<button class="button" type="submit">Войти в демо-кабинет</button>
+			<p class="demo-form__message" aria-live="polite"></p>
+		</form>
+		<p class="info-page__notice">ДЕМО-РЕЖИМ · Все контакты, условия и пользовательские данные на этой странице тестовые.</p>
+	</div>
+</main>
+{{> footer}}
+</div>
+<script type="module" src="/src/main.js"></script>
+<script>
+document.querySelector('[data-demo-form]')?.addEventListener('submit', (event) => {
+	event.preventDefault();
+	const message = event.currentTarget.querySelector('.demo-form__message');
+	message.textContent = 'Демо-вход выполнен локально. Авторизация на сервере не производится.';
+});
+</script>
+</body>
+</html>

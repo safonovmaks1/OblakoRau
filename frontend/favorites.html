@@ -1,0 +1,18 @@
+<!doctype html>
+<html lang="ru">
+<head>
+	<meta charset="UTF-8" />
+	<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+	<meta name="theme-color" content="#ffffff" />
+	<meta name="description" content="OBLAKO RAI — каталог брендовой одежды, обуви, сумок и аксессуаров." />
+	<title>Избранное — OBLAKO RAI</title>
+</head>
+<body>
+<div class="site">
+{{> header}}
+<main class="shop-page" data-page="favorites"><div class="container"><header class="shop-page__header shop-page__header--row"><div><h1>Избранные товары</h1></div><button class="text-button" type="button" data-favorites-clear>Очистить список</button></header><nav class="breadcrumbs" aria-label="Хлебные крошки"><a href="/">Главная</a><span>Личный кабинет</span><span>Избранные товары</span></nav><div class="favorites-layout"><aside class="favorites-sidebar"><a class="favorites-sidebar__link" href="/account.html">Личный кабинет</a></aside><div class="product-grid" data-favorites-grid></div></div><div class="shop-empty-state" data-favorites-empty hidden><h2>Пока ничего не сохранено</h2><p>Добавляйте понравившиеся товары в избранное — они появятся здесь.</p><a class="button" href="/catalog.html">Перейти в каталог</a></div></div></main>
+{{> footer}}
+</div>
+<script type="module" src="/src/main.js"></script>
+</body>
+</html>
