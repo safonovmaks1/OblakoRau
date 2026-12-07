@@ -309,56 +309,88 @@ function renderCart(app) {
 function renderCheckout(app) {
 	const form = document.querySelector('[data-checkout-form]');
 	if (!form) return;
-	const summary = document.querySelector('[data-checkout-summary]');
-	const totalNode = document.querySelector('[data-checkout-total]');
-	const items = app.cart.getState().items;
-	const amount = items.reduce((sum, item) => {
-		const p = products.find((product) => product.id === item.productId);
-		return sum + (p ? p.price * item.quantity : 0);
-	}, 0);
-	if (!items.length) {
-		form.hidden = true;
-		const empty = document.querySelector('[data-checkout-empty]');
-		if (empty) empty.hidden = false;
-		return;
-	}
-	if (summary) summary.textContent = items.map((item) => {
-		const p = products.find((product) => product.id === item.productId);
-		const v = p?.variants.find((variant) => variant.id === item.variantId);
-		return p ? `${p.title} · ${v?.label || ''} × ${item.quantity} — ${formatPrice(p.price * item.quantity)}` : '';
-	}).filter(Boolean).join('\n');
-	if (totalNode) totalNode.textContent = formatPrice(amount);
+	const itemList = form.querySelector('[data-checkout-items]');
+	const summary = form.querySelector('[data-checkout-summary]');
+	const totalNode = form.querySelector('[data-checkout-total]');
+	const empty = document.querySelector('[data-checkout-empty]');
 	const cityInput = form.querySelector('[data-city-input]');
 	const citySuggestions = form.querySelector('[data-city-suggestions]');
+	const clear = form.querySelector('[data-checkout-clear]');
 	const cities = ['Москва', 'Санкт-Петербург', 'Екатеринбург', 'Казань', 'Новосибирск', 'Сочи'];
-	if (cityInput && citySuggestions) {
-		cityInput.addEventListener('input', () => {
-			const query = cityInput.value.trim().toLocaleLowerCase('ru');
-			citySuggestions.replaceChildren();
-			const matches = cities.filter((city) => city.toLocaleLowerCase('ru').includes(query));
-			matches.forEach((city) => { const option = document.createElement('button'); option.type = 'button'; option.textContent = city; option.addEventListener('click', () => { cityInput.value = city; citySuggestions.hidden = true; }); citySuggestions.append(option); });
-			citySuggestions.hidden = !query || matches.length === 0;
+	const savedUser = (() => { try { return JSON.parse(localStorage.getItem('oblako-rau-demo-user') || 'null'); } catch { return null; } })();
+	['name', 'email', 'phone'].forEach((key) => { if (form.elements.namedItem(key) && savedUser?.[key]) form.elements.namedItem(key).value = savedUser[key]; });
+	const renderItems = () => {
+		const items = app.cart.getState().items;
+		if (!items.length) {
+			form.hidden = true;
+			if (empty) empty.hidden = false;
+			return;
+		}
+		form.hidden = false;
+		if (empty) empty.hidden = true;
+		let amount = 0;
+		itemList?.replaceChildren();
+		summary?.replaceChildren();
+		items.forEach((item) => {
+			const product = getProduct(item.productId);
+			if (!product) return;
+			const variant = product.variants.find((entry) => entry.id === item.variantId);
+			const sum = product.price * item.quantity;
+			amount += sum;
+			const row = document.createElement('li'); row.className = 'checkout-product';
+			const media = document.createElement('img'); media.className = 'checkout-product__image'; media.src = product.image; media.alt = product.imageAlt; media.loading = 'lazy';
+			const info = document.createElement('div'); info.className = 'checkout-product__info';
+			const title = document.createElement('a'); title.className = 'checkout-product__title'; title.href = '/product.html?id=' + encodeURIComponent(product.id); title.textContent = product.title;
+			const meta = document.createElement('p'); meta.className = 'checkout-product__meta'; meta.textContent = 'Артикул: ' + product.sku + (variant ? ' · ' + variant.label : '');
+			info.append(title, meta);
+			const counter = document.createElement('div'); counter.className = 'checkout-product__counter';
+			const minus = document.createElement('button'); minus.type = 'button'; minus.textContent = '−'; minus.setAttribute('aria-label', 'Уменьшить количество');
+			const quantity = document.createElement('output'); quantity.textContent = String(item.quantity);
+			const plus = document.createElement('button'); plus.type = 'button'; plus.textContent = '+'; plus.disabled = Boolean(variant && item.quantity >= variant.stock); plus.setAttribute('aria-label', 'Увеличить количество');
+			minus.addEventListener('click', () => app.cart.setQuantity(item.productId, item.variantId, item.quantity - 1, variant?.stock));
+			plus.addEventListener('click', () => app.cart.setQuantity(item.productId, item.variantId, item.quantity + 1, variant?.stock));
+			counter.append(minus, quantity, plus);
+			const price = document.createElement('strong'); price.className = 'checkout-product__total'; price.textContent = formatPrice(sum);
+			const remove = document.createElement('button'); remove.type = 'button'; remove.className = 'checkout-product__remove'; remove.textContent = '×'; remove.setAttribute('aria-label', 'Удалить товар');
+			remove.addEventListener('click', () => app.cart.removeItem(item.productId, item.variantId));
+			row.append(media, info, counter, price, remove); itemList?.append(row);
+			const summaryRow = document.createElement('div'); summaryRow.className = 'checkout-summary__item';
+			const summaryName = document.createElement('span'); summaryName.textContent = product.title + (variant ? ' · ' + variant.label : '') + ' × ' + item.quantity;
+			const summaryPrice = document.createElement('strong'); summaryPrice.textContent = formatPrice(sum);
+			summaryRow.append(summaryName, summaryPrice); summary?.append(summaryRow);
 		});
-	}
+		if (totalNode) totalNode.textContent = formatPrice(amount);
+	};
+	cityInput?.addEventListener('input', () => {
+		const query = cityInput.value.trim().toLocaleLowerCase('ru');
+		citySuggestions?.replaceChildren();
+		const matches = cities.filter((city) => city.toLocaleLowerCase('ru').includes(query));
+		matches.forEach((city) => {
+			const option = document.createElement('button'); option.type = 'button'; option.textContent = city;
+			option.addEventListener('click', () => { cityInput.value = city; citySuggestions.hidden = true; });
+			citySuggestions?.append(option);
+		});
+		if (citySuggestions) citySuggestions.hidden = !query || matches.length === 0;
+	});
+	clear?.addEventListener('click', () => { if (confirm('Очистить список товаров?')) app.cart.clear(); });
 	form.addEventListener('submit', (event) => {
 		event.preventDefault();
 		if (!form.reportValidity()) return;
+		const items = app.cart.getState().items;
+		if (!items.length) return;
 		const data = Object.fromEntries(new FormData(form).entries());
-		const order = { number: `DEMO-${Date.now().toString().slice(-6)}`, createdAt: new Date().toISOString(), status: 'pending', customer: data, items: app.cart.getState().items, total: amount };
+		const amount = items.reduce((sum, item) => { const product = getProduct(item.productId); return sum + (product ? product.price * item.quantity : 0); }, 0);
+		const order = { number: 'DEMO-' + Date.now().toString().slice(-6), createdAt: new Date().toISOString(), status: 'pending', customer: data, items, total: amount };
 		try {
 			const orders = JSON.parse(localStorage.getItem('oblako-rau-demo-orders') || '[]');
 			orders.push(order); localStorage.setItem('oblako-rau-demo-orders', JSON.stringify(orders));
 			localStorage.setItem('oblako-rau-demo-user', JSON.stringify({ name: data.name, email: data.email, phone: data.phone }));
-		} catch { /* Хранилище браузера может быть недоступно */ }
+		} catch {}
 		app.cart.clear();
-		form.hidden = true;
-		const result = document.querySelector('[data-checkout-success]');
-		if (result) {
-			result.hidden = false;
-			result.querySelector('[data-order-number]').textContent = order.number;
-			const link = document.createElement('a'); link.className = 'button'; link.href = `/order-details.html?id=${encodeURIComponent(order.number)}`; link.textContent = 'Посмотреть заказ'; result.append(link);
-		}
+		location.href = '/checkout-success.html?order=' + encodeURIComponent(order.number);
 	});
+	app.cart.subscribe(renderItems);
+	renderItems();
 }
 
 export function initShopPages(app) {
