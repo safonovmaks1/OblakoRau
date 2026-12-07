@@ -192,6 +192,7 @@ function renderProduct(app) {
 	const price = root.querySelector('[data-product-price]');
 	const description = root.querySelector('[data-product-description]');
 	const variants = root.querySelector('[data-product-variant]');
+	const variantOptions = root.querySelector('[data-product-variant-options]');
 	const favorite = root.querySelector('[data-product-favorite]');
 	const add = root.querySelector('[data-product-add]');
 	const qtyOutput = root.querySelector('[data-product-quantity]');
@@ -226,16 +227,52 @@ function renderProduct(app) {
 	brand.textContent = product.brand; sku.textContent = `Артикул: ${product.sku}`;
 	price.textContent = formatPrice(product.price); description.textContent = product.description;
 	variants.replaceChildren();
+	variantOptions?.replaceChildren();
 	let quantity = 1;
-	product.variants.forEach((variant) => {
-		const option = document.createElement('option'); option.value = variant.id; option.textContent = variant.label; variants.append(option);
+	product.variants.forEach((variant, index) => {
+		const option = document.createElement('option');
+		option.value = variant.id;
+		option.textContent = variant.label;
+		variants.append(option);
+
+		if (variantOptions) {
+			const button = document.createElement('button');
+			button.type = 'button';
+			button.className = 'size-button';
+			button.textContent = variant.label;
+			button.dataset.value = variant.id;
+			button.setAttribute('aria-pressed', String(index === 0));
+			button.disabled = variant.stock < 1;
+			button.title = variant.stock > 0 ? 'Выбрать размер ' + variant.label : 'Нет в наличии';
+			button.addEventListener('click', () => {
+				if (button.disabled) return;
+				variants.value = variant.id;
+				quantity = 1;
+				updateVariantButtons();
+				updateQuantity();
+			});
+			variantOptions.append(button);
+		}
 	});
 	const selectedVariant = () => product.variants.find((v) => v.id === variants.value) || product.variants[0];
-	const updateStock = () => { const variant = selectedVariant(); if (stockLabel) stockLabel.textContent = variant.stock > 0 ? `В наличии: ${variant.stock} шт.` : 'Нет в наличии'; if (qtyPlus) qtyPlus.disabled = quantity >= variant.stock; if (add) add.disabled = variant.stock < 1; };
+	const updateVariantButtons = () => {
+		variantOptions?.querySelectorAll('.size-button').forEach((button) => {
+			const active = button.dataset.value === variants.value;
+			button.classList.toggle('active', active);
+			button.setAttribute('aria-pressed', String(active));
+		});
+	};
+	const updateStock = () => {
+		const variant = selectedVariant();
+		if (stockLabel) stockLabel.textContent = variant.stock > 0 ? `В наличии: ${variant.stock} шт.` : 'Нет в наличии';
+		if (qtyPlus) qtyPlus.disabled = quantity >= variant.stock;
+		if (add) add.disabled = variant.stock < 1;
+	};
 	const updateQuantity = () => { if (qtyOutput) qtyOutput.textContent = String(quantity); updateStock(); };
 	qtyMinus?.addEventListener('click', () => { quantity = Math.max(1, quantity - 1); updateQuantity(); });
 	qtyPlus?.addEventListener('click', () => { quantity = Math.min(selectedVariant().stock, quantity + 1); updateQuantity(); });
-	variants.addEventListener('change', () => { quantity = 1; updateQuantity(); });
+	variants.addEventListener('change', () => { quantity = 1; updateVariantButtons(); updateQuantity(); });
+	updateVariantButtons();
 	const updateFavorite = () => {
 		const active = app.favorites.hasItem(product.id);
 		favorite.classList.toggle('is-active', active);
