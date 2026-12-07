@@ -1,7 +1,7 @@
 // ЛИЧНЫЙ КАБИНЕТ — ПЕРЕНОС СТРУКТУРЫ СТАРОГО ПРОЕКТА В НОВУЮ СИСТЕМУ
 .account-page { padding-bottom: 80px; }
 .account-layout { display: grid; grid-template-columns: 250px minmax(0,1fr); gap: 42px; align-items: start; margin-top: 34px; }
-.left-menu { display: grid; border-top: 1px solid var(--color-border); }
+.left-menu { display: grid; border-top: 0; }
 .left-menu a { display: flex; min-height: 48px; align-items: center; padding: 12px 16px; border-bottom: 1px solid var(--color-border); color: var(--color-text-secondary); font-size: 13px; text-decoration: none; transition: color .2s, background .2s; }
 .left-menu a:hover, .left-menu a.is-active { color: var(--color-text-primary); background: var(--color-surface); }
 .left-menu a.is-active { font-weight: 700; }
