@@ -81,6 +81,10 @@ export function initNavigation() {
 		}, { passive: true });
 	}
 
+	document.querySelectorAll('[data-info-sidebar] a').forEach((link) => {
+		const current = new URL(link.href, location.origin).pathname === location.pathname;
+		if (current) { link.classList.add('is-active'); link.setAttribute('aria-current', 'page'); }
+	});
 	const more = document.querySelector('[data-nav-more]');
 	const moreMenu = document.querySelector('[data-nav-more-menu]');
 	if (more && moreMenu) {
