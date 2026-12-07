@@ -409,3 +409,13 @@
 @media (max-width: 767.98px) { .product-card__actions { display: grid; } .product-card:hover .product-card__actions { display: grid; } }
 
 .cart-line__unit-price, .cart-line__discount { margin: 5px 0 0; color: var(--color-text-secondary); font-size: 11px; }
+
+
+.city-suggestions { position: relative; display: grid; gap: 0; margin-top: -10px; border: 1px solid var(--color-border); background: #fff; }
+.city-suggestions[hidden] { display: none; }
+.city-suggestions button { padding: 10px 12px; border: 0; border-bottom: 1px solid var(--color-border); background: #fff; color: var(--color-text-primary); text-align: left; font: inherit; font-size: 13px; cursor: pointer; }
+.city-suggestions button:hover { background: var(--color-surface); }
+.order-payment-edit { display: grid; gap: 10px; margin: 14px 0 24px; }
+.order-payment-edit label { font-size: 12px; color: var(--color-text-secondary); }
+.order-payment-edit select { min-height: 42px; padding: 8px 10px; border: 1px solid var(--color-border); background: #fff; font: inherit; }
+.order-payment-edit .button { justify-self: start; min-height: 38px; padding-inline: 14px; font-size: 11px; }

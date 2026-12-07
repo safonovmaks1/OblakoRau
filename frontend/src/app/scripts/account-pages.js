@@ -89,6 +89,21 @@ function renderOrderDetails(app) {
 	if (delivery) delivery.textContent = [order.customer?.delivery, order.customer?.address].filter(Boolean).join(' · ') || 'Не указано';
 	const payment = root.querySelector('[data-order-payment]');
 	if (payment) payment.textContent = order.customer?.payment || 'Не указано';
+	const paymentSelect = root.querySelector('[data-order-payment-select]');
+	if (paymentSelect) {
+		const currentPayment = order.customer?.payment || 'При получении (демо)';
+		if (![...paymentSelect.options].some((option) => option.value === currentPayment)) { const option = document.createElement('option'); option.value = currentPayment; option.textContent = currentPayment; paymentSelect.append(option); }
+		paymentSelect.value = currentPayment;
+	}
+	const paymentMessage = root.querySelector('[data-order-payment-message]');
+	root.querySelector('[data-order-payment-save]')?.addEventListener('click', () => {
+		const nextPayment = paymentSelect?.value || '';
+		const orders = getOrders().map((item) => item.number === order.number ? { ...item, customer: { ...item.customer, payment: nextPayment } } : item);
+		write(ORDERS_KEY, orders);
+		if (payment) payment.textContent = nextPayment;
+		if (paymentMessage) { paymentMessage.textContent = 'Способ оплаты сохранён локально.'; paymentMessage.hidden = false; }
+	});
+	root.querySelector('[data-order-pay]')?.addEventListener('click', () => { if (paymentMessage) { paymentMessage.textContent = 'Платёжный сервис не подключён. Оплата не выполнялась.'; paymentMessage.hidden = false; } });
 	if (customer) customer.textContent = [order.customer?.name, order.customer?.email, order.customer?.phone].filter(Boolean).join(' · ');
 	const list = root.querySelector('[data-order-items]');
 	if (list) {

@@ -314,6 +314,18 @@ function renderCheckout(app) {
 		return p ? `${p.title} · ${v?.label || ''} × ${item.quantity} — ${formatPrice(p.price * item.quantity)}` : '';
 	}).filter(Boolean).join('\n');
 	if (totalNode) totalNode.textContent = formatPrice(amount);
+	const cityInput = form.querySelector('[data-city-input]');
+	const citySuggestions = form.querySelector('[data-city-suggestions]');
+	const cities = ['Москва', 'Санкт-Петербург', 'Екатеринбург', 'Казань', 'Новосибирск', 'Сочи'];
+	if (cityInput && citySuggestions) {
+		cityInput.addEventListener('input', () => {
+			const query = cityInput.value.trim().toLocaleLowerCase('ru');
+			citySuggestions.replaceChildren();
+			const matches = cities.filter((city) => city.toLocaleLowerCase('ru').includes(query));
+			matches.forEach((city) => { const option = document.createElement('button'); option.type = 'button'; option.textContent = city; option.addEventListener('click', () => { cityInput.value = city; citySuggestions.hidden = true; }); citySuggestions.append(option); });
+			citySuggestions.hidden = !query || matches.length === 0;
+		});
+	}
 	form.addEventListener('submit', (event) => {
 		event.preventDefault();
 		if (!form.reportValidity()) return;
