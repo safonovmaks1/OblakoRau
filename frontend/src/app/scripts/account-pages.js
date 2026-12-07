@@ -27,21 +27,20 @@ function orderLabel(order) {
 	return { date, count: order.items.reduce((sum, item) => sum + item.quantity, 0) };
 }
 function createOrderCard(order, app, details = true) {
-	const card = document.createElement('article');
-	card.className = order.status === 'pending' ? 'order-card account-order' : 'history-item account-order';
 	const meta = orderLabel(order);
+	const card = document.createElement('article');
 	const header = document.createElement('div');
-	header.className = 'history-item__header account-order__header';
 	const title = document.createElement('h3');
 	title.textContent = `Заказ № ${order.number}`;
 	const date = document.createElement('p');
 	date.textContent = `${meta.date} · ${meta.count} товар(ов) · ${formatPrice(order.total)}`;
 	const status = document.createElement('span');
-	status.className = 'history-item__status account-order__status';
+	status.className = 'account-order__status';
 	status.textContent = ({ pending: 'Ожидает обработки', delivered: 'Доставлен', canceled: 'Отменён' })[order.status] || 'Принят';
 	header.append(title, date, status);
+
 	const actions = document.createElement('div');
-	actions.className = 'history-item__footer account-order__actions';
+	actions.className = 'account-order__actions';
 	if (details) {
 		const link = document.createElement('a');
 		link.className = 'button';
@@ -62,7 +61,32 @@ function createOrderCard(order, app, details = true) {
 		repeat.textContent = added ? 'Добавлено в корзину' : 'Товары недоступны';
 	});
 	actions.append(repeat);
-	card.append(header, actions);
+
+	if (order.status === 'pending') {
+		card.className = 'order-card account-order';
+		header.className = 'order-card__header account-order__header';
+		title.className = 'order-card__title';
+		const payment = document.createElement('section');
+		payment.className = 'order-card__section';
+		const paymentTitle = document.createElement('h4'); paymentTitle.className = 'order-card__subtitle'; paymentTitle.textContent = 'Оплата';
+		const paymentText = document.createElement('p'); paymentText.className = 'order-card__text'; paymentText.textContent = order.customer?.payment || 'Способ оплаты не выбран';
+		const paymentStatus = document.createElement('span'); paymentStatus.className = 'order-card__status'; paymentStatus.textContent = 'Не оплачено';
+		payment.append(paymentTitle, paymentText, paymentStatus);
+		const delivery = document.createElement('section');
+		delivery.className = 'order-card__section';
+		const deliveryTitle = document.createElement('h4'); deliveryTitle.className = 'order-card__subtitle'; deliveryTitle.textContent = 'Доставка';
+		const deliveryText = document.createElement('p'); deliveryText.className = 'order-card__text'; deliveryText.textContent = [order.customer?.delivery, order.customer?.city, order.customer?.address].filter(Boolean).join(' · ') || 'Данные доставки не указаны';
+		delivery.append(deliveryTitle, deliveryText);
+		actions.className = 'order-card__footer account-order__actions';
+		card.append(header, payment, delivery, actions);
+	} else {
+		card.className = 'history-item account-order';
+		header.className = 'history-item__header account-order__header';
+		title.className = 'history-item__title';
+		status.className = 'history-item__status account-order__status';
+		actions.className = 'history-item__footer account-order__actions';
+		card.append(header, actions);
+	}
 	return card;
 }
 
@@ -70,12 +94,30 @@ function renderOrders(app, status) {
 	const root = document.querySelector('[data-orders-list]');
 	if (!root) return;
 	const orders = getOrders().filter((order) => status === 'all' || (status === 'history' ? ['delivered', 'canceled'].includes(order.status) : order.status === status));
+	orders.sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt));
 	root.replaceChildren();
 	const empty = document.querySelector('[data-orders-empty]');
 	if (empty) empty.hidden = orders.length > 0;
-	orders.sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt)).forEach((order) => root.append(createOrderCard(order, app)));
+	if (status === 'history') {
+		[['delivered', 'Доставленные заказы'], ['canceled', 'Отменённые заказы']].forEach(([key, label]) => {
+			const groupOrders = orders.filter((order) => order.status === key);
+			if (!groupOrders.length) return;
+			const group = document.createElement('section'); group.className = 'orders-group';
+			const heading = document.createElement('h2'); heading.className = 'orders-group__title'; heading.textContent = label;
+			const line = document.createElement('hr'); line.className = 'orders-group__line';
+			group.append(heading, line); root.append(group);
+			groupOrders.forEach((order) => root.append(createOrderCard(order, app)));
+		});
+		return;
+	}
+	if (status === 'pending' && orders.length) {
+		const group = document.createElement('section'); group.className = 'orders-group';
+		const heading = document.createElement('h2'); heading.className = 'orders-group__title'; heading.textContent = 'Заказы в обработке';
+		const line = document.createElement('hr'); line.className = 'orders-group__line';
+		group.append(heading, line); root.append(group);
+	}
+	orders.forEach((order) => root.append(createOrderCard(order, app)));
 }
-
 function renderOrderDetails(app) {
 	const root = document.querySelector('[data-order-details]');
 	if (!root) return;
@@ -232,6 +274,8 @@ export function initAccountPages(app) {
 	}
 	renderOrders(app, document.body.dataset.ordersStatus || 'all');
 	renderOrderDetails(app);
+	const successNumber = document.querySelector('[data-success-order-number]');
+	if (successNumber) successNumber.textContent = getOrders().at(-1)?.number || '—';
 
 	document.querySelectorAll('[data-account-sidebar]').forEach((nav) => nav.querySelectorAll('a').forEach((link) => { if (link.pathname === location.pathname) { link.classList.add('is-active'); link.setAttribute('aria-current', 'page'); } }));
 	document.querySelectorAll('[data-password-toggle]').forEach((button) => button.addEventListener('click', () => { const input = button.parentElement.querySelector('input'); if (input) input.type = input.type === 'password' ? 'text' : 'password'; }));
