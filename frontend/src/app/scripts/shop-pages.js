@@ -350,7 +350,7 @@ function renderFavorites(app) {
 		});
 	};
 	clear?.addEventListener('click', () => {
-		app.favorites.getState().items.forEach((id) => app.favorites.removeItem(id));
+		[...app.favorites.getState().items].forEach((id) => app.favorites.removeItem(id));
 		update();
 	});
 	app.favorites.subscribe(update);
