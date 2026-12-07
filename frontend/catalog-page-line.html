@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="ru">
+<head>
+	<meta charset="UTF-8" />
+	<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+	<meta name="theme-color" content="#ffffff" />
+	<meta name="description" content="Каталог OBLAKO RAI — одежда, обувь, сумки и аксессуары." />
+	<title>Каталог — OBLAKO RAI</title>
+</head>
+<body data-catalog-view="line"><div class="site">
+{{> header}}
+<main class="shop-page" data-page="catalog"><div class="container">
+	<header class="shop-page__header"><h1>Брендовая женская одежда</h1></header>
+	<nav class="breadcrumbs" aria-label="Хлебные крошки"><a href="/">Главная</a><span>Каталог</span></nav>
+	<section class="shop-section shop-section--categories" data-catalog-categories><div class="shop-category-grid" data-category-grid></div></section>
+	<section class="shop-section shop-section--products" data-catalog-products hidden>
+		<div class="shop-section__heading"><h2 data-catalog-title>Популярные товары</h2><span data-catalog-count></span></div>
+		<div class="catalog-controls" data-catalog-controls>
+			<label>Бренд<select class="shop-select" data-filter-brand><option value="">Все бренды</option></select></label>
+			<label>Сортировка<select class="shop-select" data-sort-products><option value="default">По умолчанию</option><option value="price-asc">Сначала дешевле</option><option value="price-desc">Сначала дороже</option><option value="title">По названию</option></select></label>
+			<label>Цена от<input class="shop-select" type="number" min="0" placeholder="0 ₽" data-price-min></label>
+			<label>Цена до<input class="shop-select" type="number" min="0" placeholder="Без ограничения" data-price-max></label>
+			<button class="text-button" type="button" data-filter-clear>Сбросить</button>
+		</div>
+		<div class="product-grid" data-product-grid></div><div data-demo-note></div>
+	</section>
+</div></main>
+{{> footer}}
+</div><script type="module" src="/src/main.js"></script></body></html>

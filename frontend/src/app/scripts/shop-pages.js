@@ -91,7 +91,11 @@ function renderCatalog(app) {
 	const categorySection = document.querySelector('[data-catalog-categories]');
 	const productSection = document.querySelector('[data-catalog-products]');
 	const params = new URLSearchParams(location.search);
-	const filter = params.get('category') || 'all';
+	const isLegacyCategoryPage = location.pathname.includes('catalog-page');
+	const filter = params.get('category') || (isLegacyCategoryPage ? 'clothing' : 'all');
+	const view = document.body.dataset.catalogView || 'grid';
+	productGrid.classList.toggle('product-grid--line', view === 'line');
+	productGrid.classList.toggle('product-grid--compact', view === 'compact');
 	const query = (params.get('q') || '').trim().toLocaleLowerCase('ru');
 	if (categoryGrid) categories.forEach((category) => {
 		const link = el('a', 'shop-category');
