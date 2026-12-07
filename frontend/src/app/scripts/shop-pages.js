@@ -265,6 +265,22 @@ function renderProduct(app) {
 		});
 	}
 	updateQuantity();
+	try {
+		const viewed = JSON.parse(localStorage.getItem('oblako-rau-viewed-products') || '[]');
+		localStorage.setItem('oblako-rau-viewed-products', JSON.stringify([product.id, ...viewed.filter((id) => id !== product.id)].slice(0, 8)));
+	} catch {}
+}
+
+function renderViewedProducts(app) {
+	const section = document.querySelector('[data-viewed-section]');
+	const grid = document.querySelector('[data-viewed-grid]');
+	if (!section || !grid) return;
+	let ids = [];
+	try { ids = JSON.parse(localStorage.getItem('oblako-rau-viewed-products') || '[]'); } catch {}
+	const viewed = ids.map((id) => products.find((product) => product.id === id)).filter(Boolean).slice(0, 6);
+	grid.replaceChildren();
+	viewed.forEach((product) => grid.append(createProductCard(product, app)));
+	section.hidden = viewed.length === 0;
 }
 
 function renderFavorites(app) {
@@ -444,6 +460,7 @@ function renderCheckout(app) {
 export function initShopPages(app) {
 	renderCatalog(app);
 	renderProduct(app);
+	renderViewedProducts(app);
 	renderFavorites(app);
 	renderCart(app);
 	renderCheckout(app);
