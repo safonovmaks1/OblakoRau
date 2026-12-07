@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="ru">
+<head>
+	<meta charset="UTF-8" />
+	<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+	<meta name="theme-color" content="#ffffff" />
+	<meta name="description" content="Демонстрационный вход. Не вводите реальные пароли: форма не отправляет данные на сервер и не создаёт аккаунт." />
+	<title>Авторизация — OBLAKO RAI</title>
+</head>
+<body>
+<div class="site">
+{{> header}}
+<main class="info-page account-page">
+	<div class="container">
+		<nav class="breadcrumbs" aria-label="Хлебные крошки"><a href="/">Главная</a><span>Авторизация</span></nav>
+		<header class="info-page__header"><p class="eyebrow">OBLAKO RAI / DEMO</p><h1>Авторизация</h1></header>
+		<p class="info-page__lead">Демонстрационный вход. Не вводите реальные пароли: форма не отправляет данные на сервер и не создаёт аккаунт.</p>
+		<form class="demo-form" data-auth-form>
+			<label>Email<input type="email" name="email" placeholder="demo@example.com" required></label>
+			<label>Пароль<input type="password" name="password" placeholder="Любой тестовый пароль" required minlength="4"></label>
+			<button class="button" type="submit">Войти в демо-кабинет</button>
+			<p class="demo-form__message" data-form-message aria-live="polite" hidden></p>
+		</form>
+		<nav class="account-auth-links"><a href="/registration.html">Создать аккаунт</a><a href="/reset-password.html">Забыли пароль?</a></nav>
+		<p class="info-page__notice">ДЕМО-РЕЖИМ · Все контакты, условия и пользовательские данные на этой странице тестовые.</p>
+	</div>
+</main>
+{{> footer}}
+</div>
+<script type="module" src="/src/main.js"></script>
+
+</body>
+</html>

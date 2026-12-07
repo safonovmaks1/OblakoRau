@@ -149,7 +149,7 @@ function renderCatalog(app) {
 function renderProduct(app) {
 	const root = document.querySelector('[data-product-detail]');
 	if (!root) return;
-	const product = getProduct(new URLSearchParams(location.search).get('id'));
+	const product = getProduct(new URLSearchParams(location.search).get('id')) || (location.pathname.includes('cart-page') ? products[0] : null);
 	if (!product) {
 		root.replaceChildren(el('div', 'shop-empty-state', 'Товар не найден'));
 		return;
@@ -170,8 +170,18 @@ function renderProduct(app) {
 	const stockLabel = root.querySelector('[data-product-stock]');
 	const quickBuy = root.querySelector('[data-quick-buy]');
 	const breadcrumb = document.querySelector('[data-product-breadcrumb]');
-	image.src = product.image; image.alt = product.imageAlt;
-	if (thumbs) { const thumb = document.createElement('button'); thumb.type = 'button'; thumb.className = 'product-gallery__thumb is-active'; const thumbImage = document.createElement('img'); thumbImage.src = product.image; thumbImage.alt = 'Показать основное изображение'; thumb.append(thumbImage); thumb.addEventListener('click', () => { image.src = product.image; thumbs.querySelectorAll('button').forEach((button) => button.classList.toggle('is-active', button === thumb)); }); thumbs.replaceChildren(thumb); }
+	const galleryImages = product.gallery || product.images || [product.image];
+	image.src = galleryImages[0]; image.alt = product.imageAlt;
+	if (thumbs) {
+		thumbs.replaceChildren();
+		galleryImages.forEach((src, index) => {
+			const thumb = document.createElement('button'); thumb.type = 'button'; thumb.className = 'product-gallery__thumb' + (index === 0 ? ' is-active' : '');
+			const thumbImage = document.createElement('img'); thumbImage.src = src; thumbImage.alt = 'Показать изображение ' + (index + 1); thumb.append(thumbImage);
+			thumb.addEventListener('click', () => { image.src = src; thumbs.querySelectorAll('button').forEach((button) => button.classList.toggle('is-active', button === thumb)); });
+			thumbs.append(thumb);
+		});
+		thumbs.hidden = galleryImages.length < 2;
+	}
 	title.textContent = product.title; document.title = `${product.title} — OBLAKO RAI`;
 	if (breadcrumb) breadcrumb.textContent = product.title;
 	brand.textContent = product.brand; sku.textContent = `Артикул: ${product.sku}`;

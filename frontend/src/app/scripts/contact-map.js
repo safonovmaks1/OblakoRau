@@ -1,4 +1,6 @@
 // ИНТЕРАКТИВНАЯ КАРТА КОНТАКТОВ
+import contactsImage from '../../../../src/assets/images/contacts.webp';
+
 const MAP_API_KEY = '10cf0165-42e9-4e3c-92ee-ee46aaef67c9';
 const MAP_COORDS = [55.76497, 37.59254];
 
@@ -20,6 +22,8 @@ function loadYandexMaps() {
 export function initContactMap() {
 	const mapElement = document.getElementById('map');
 	if (!mapElement) return;
+	const image = document.querySelector('[data-contacts-image]');
+	if (image) image.src = contactsImage;
 	loadYandexMaps().then((ymaps) => ymaps.ready(() => {
 		const map = new ymaps.Map('map', { center: MAP_COORDS, zoom: 16, controls: [] });
 		map.behaviors.disable(['scrollZoom', 'ruler']);
