@@ -125,3 +125,12 @@
 	.info-page__section { margin-top: 28px; }
 	.info-page__section h2 { font-size: 19px; }
 }
+
+
+// КАТАЛОГ БРЕНДОВ
+.info-page__brand-list { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
+.info-page__brand-card { display: flex; min-height: 150px; align-items: center; gap: 22px; padding: 22px; border: 1px solid var(--color-border); border-radius: 12px; color: var(--color-text-primary); text-decoration: none; }
+.info-page__brand-card img { width: 104px; height: 72px; object-fit: contain; }
+.info-page__brand-card span { display: grid; gap: 8px; }
+.info-page__brand-card small { color: var(--color-text-muted); font-size: 12px; }
+@media (max-width: 767.98px) { .info-page__brand-list { grid-template-columns: 1fr; } }

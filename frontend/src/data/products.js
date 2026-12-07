@@ -87,7 +87,7 @@ export const categories = [
 ];
 
 export function getProduct(productId) {
-	return products.find((product) => product.id === productId) ?? products[0];
+	return products.find((product) => product.id === productId) ?? (productId ? null : products[0]);
 }
 
 export function formatPrice(value) {
