@@ -204,7 +204,7 @@
     display: flex;
     min-height: 53px;
     align-items: center;
-    justify-content: space-between;
+    justify-content: flex-start;
     gap: 12px;
   }
 
@@ -275,8 +275,7 @@
   .logo { width: 130px; }
   .header-actions { gap: 12px; }
   .catalog-nav__inner { justify-content: flex-start; overflow: visible; }
-  .catalog-nav a:nth-of-type(n + 7) { display: none; }
-  .catalog-nav__more { display: flex; margin-left: auto; }
+  .catalog-nav__more { margin-left: auto; }
 }
 
 @include bp.down(md) {
@@ -318,7 +317,6 @@
     padding-block: 8px;
     overflow: visible;
   }
-  .catalog-nav a,
-  .catalog-nav a:nth-of-type(n + 7) { display: flex; min-height: 42px; font-size: 11px; }
+  .catalog-nav a { display: flex; min-height: 42px; font-size: 11px; }
   .catalog-nav__more { display: none !important; }
 }
