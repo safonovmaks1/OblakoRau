@@ -1,0 +1,16 @@
+<!doctype html>
+<html lang="ru"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><meta name="theme-color" content="#ffffff"><title>Личный кабинет — OBLAKO RAI</title></head>
+<body><div class="site">{{> header}}<main class="info-page account-page"><div class="container">
+<nav class="breadcrumbs" aria-label="Хлебные крошки"><a href="/">Главная</a><span>Личный кабинет</span></nav>
+<header class="info-page__header"><p class="eyebrow">OBLAKO RAI / ACCOUNT</p><h1>Личный кабинет</h1></header>
+<section class="account-dashboard" data-account-dashboard><div><p class="account-dashboard__eyebrow">Добро пожаловать</p><h2 data-account-name>Гость</h2><p data-account-email></p></div><div><span class="account-dashboard__count" data-account-order-count>0</span><span>заказов</span></div></section>
+<nav class="account-nav" aria-label="Разделы личного кабинета">
+<a href="/user-current-order.html"><strong>Текущие заказы</strong><span>Отслеживание оформления и статуса</span></a>
+<a href="/user-history-order.html"><strong>История заказов</strong><span>Доставленные и отменённые покупки</span></a>
+<a href="/user-profile.html"><strong>Профиль</strong><span>Личные данные и пароль</span></a>
+<a href="/favorites.html"><strong>Избранное</strong><span>Сохранённые товары</span></a>
+<a href="/cart.html"><strong>Корзина</strong><span>Товары, выбранные для покупки</span></a>
+</nav>
+<div class="account-page__footer"><a class="text-button" href="/account.html">Войти / другой пользователь</a><button class="text-button" type="button" data-demo-logout>Выйти из демо-кабинета</button></div>
+<p class="info-page__notice">ДЕМО-РЕЖИМ · Профиль и заказы хранятся только в локальном браузере. Серверной авторизации нет.</p>
+</div></main>{{> footer}}</div><script type="module" src="/src/main.js"></script></body></html>

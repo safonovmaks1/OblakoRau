@@ -367,3 +367,30 @@
 	.checkout-form { padding: 18px; }
 	.checkout-summary { position: static; }
 }
+
+
+// КАРТОЧКА ТОВАРА: ГАЛЕРЕЯ, ВАРИАНТЫ И ДОПОЛНИТЕЛЬНЫЕ СЕКЦИИ
+.product-gallery { display: grid; width: 100%; justify-items: center; gap: 18px; }
+.product-gallery > img { width: auto; max-width: min(100%, 450px); max-height: 450px; object-fit: contain; }
+.product-gallery__thumbs { display: flex; gap: 8px; }
+.product-gallery__thumb { width: 58px; height: 58px; padding: 4px; border: 1px solid var(--color-border); background: #fff; cursor: pointer; }
+.product-gallery__thumb.is-active { border-color: var(--color-text-primary); }
+.product-gallery__thumb img { width: 100%; height: 100%; object-fit: contain; }
+.product-quantity { display: flex; width: max-content; align-items: center; gap: 18px; margin: 18px 0 8px; border: 1px solid var(--color-border); }
+.product-quantity button { width: 42px; height: 42px; border: 0; background: transparent; font-size: 20px; cursor: pointer; }
+.product-quantity output { min-width: 20px; text-align: center; font-size: 13px; }
+.product-stock { margin: 0 0 14px; color: var(--color-text-secondary); font-size: 12px; }
+.product-detail__actions { grid-template-columns: 1fr; }
+.product-detail__actions button:disabled { opacity: .45; cursor: not-allowed; }
+.product-service { display: flex; flex-wrap: wrap; gap: 18px; margin-top: 22px; }
+.product-service button { padding: 0; border: 0; background: transparent; color: var(--color-text-secondary); font: inherit; font-size: 12px; text-decoration: underline dotted; cursor: pointer; }
+.product-extra { margin-top: 60px; border-top: 1px solid var(--color-border); }
+.product-extra__tabs { display: flex; gap: 24px; border-bottom: 1px solid var(--color-border); }
+.product-extra__tabs button { padding: 18px 0; border: 0; border-bottom: 2px solid transparent; background: transparent; color: var(--color-text-secondary); font: inherit; font-size: 13px; cursor: pointer; }
+.product-extra__tabs button.is-active { border-color: var(--color-text-primary); color: var(--color-text-primary); }
+.product-extra__panel { max-width: 760px; padding: 28px 0; }
+.product-extra__panel h2 { margin: 0 0 16px; font-size: 19px; }
+.product-extra__panel dl { display: grid; grid-template-columns: 1fr 1fr; margin: 0; }
+.product-extra__panel dt, .product-extra__panel dd { margin: 0; padding: 12px 0; border-bottom: 1px solid var(--color-border); font-size: 13px; }
+.product-extra__panel dt { color: var(--color-text-secondary); }
+@media (max-width: 767.98px) { .product-gallery > img { max-height: 360px; } .product-extra { margin-top: 36px; } }

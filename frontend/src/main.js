@@ -9,6 +9,7 @@ import { initSeoHome } from './app/scripts/seo-home.js';
 import { initShopPages } from './app/scripts/shop-pages.js';
 import { initNavigation } from './app/scripts/navigation.js';
 import { initHomeProductSliders } from './app/scripts/home-products.js';
+import { initAccountPages } from './app/scripts/account-pages.js';
 
 document.addEventListener('DOMContentLoaded', () => {
 	const app = initApp();
@@ -19,4 +20,5 @@ document.addEventListener('DOMContentLoaded', () => {
 	initHomeProductSliders();
 	initSeoHome();
 	initShopPages(app);
+	initAccountPages(app);
 });

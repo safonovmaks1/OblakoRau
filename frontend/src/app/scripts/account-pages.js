@@ -1,0 +1,185 @@
+import { products, formatPrice } from '../../data/products.js';
+
+const USER_KEY = 'oblako-rau-demo-user';
+const ORDERS_KEY = 'oblako-rau-demo-orders';
+
+function read(key, fallback) {
+	try { return JSON.parse(localStorage.getItem(key) || 'null') ?? fallback; }
+	catch { return fallback; }
+}
+function write(key, value) {
+	try { localStorage.setItem(key, JSON.stringify(value)); return true; }
+	catch { return false; }
+}
+function getUser() { return read(USER_KEY, null); }
+function getOrders() { return read(ORDERS_KEY, []); }
+function getProduct(id) { return products.find((item) => item.id === id); }
+function message(form, text, error = false) {
+	const node = form.querySelector('[data-form-message]');
+	if (!node) return;
+	node.textContent = text;
+	node.classList.toggle('is-error', error);
+	node.hidden = false;
+}
+function orderLabel(order) {
+	const date = new Date(order.createdAt).toLocaleString('ru-RU', { dateStyle: 'medium', timeStyle: 'short' });
+	return { date, count: order.items.reduce((sum, item) => sum + item.quantity, 0) };
+}
+function createOrderCard(order, app, details = true) {
+	const card = document.createElement('article');
+	card.className = 'account-order';
+	const meta = orderLabel(order);
+	const header = document.createElement('div');
+	header.className = 'account-order__header';
+	const title = document.createElement('h3');
+	title.textContent = `Заказ № ${order.number}`;
+	const date = document.createElement('p');
+	date.textContent = `${meta.date} · ${meta.count} товар(ов) · ${formatPrice(order.total)}`;
+	const status = document.createElement('span');
+	status.className = 'account-order__status';
+	status.textContent = ({ pending: 'Ожидает обработки', delivered: 'Доставлен', canceled: 'Отменён' })[order.status] || 'Принят';
+	header.append(title, date, status);
+	const actions = document.createElement('div');
+	actions.className = 'account-order__actions';
+	if (details) {
+		const link = document.createElement('a');
+		link.className = 'button button--secondary';
+		link.href = `/order-details.html?id=${encodeURIComponent(order.number)}`;
+		link.textContent = 'Подробнее о заказе';
+		actions.append(link);
+	}
+	const repeat = document.createElement('button');
+	repeat.type = 'button'; repeat.className = 'button button--secondary'; repeat.textContent = 'Повторить заказ';
+	repeat.addEventListener('click', () => {
+		let added = 0;
+		order.items.forEach((item) => {
+			const product = getProduct(item.productId);
+			const variant = product?.variants.find((v) => v.id === item.variantId);
+			if (!product || !variant) return;
+			try { app.cart.addItem({ id: product.id, variantId: variant.id, stock: variant.stock }, item.quantity); added += item.quantity; } catch {}
+		});
+		repeat.textContent = added ? 'Добавлено в корзину' : 'Товары недоступны';
+	});
+	actions.append(repeat);
+	card.append(header, actions);
+	return card;
+}
+
+function renderOrders(app, status) {
+	const root = document.querySelector('[data-orders-list]');
+	if (!root) return;
+	const orders = getOrders().filter((order) => status === 'all' || order.status === status);
+	root.replaceChildren();
+	const empty = document.querySelector('[data-orders-empty]');
+	if (empty) empty.hidden = orders.length > 0;
+	orders.sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt)).forEach((order) => root.append(createOrderCard(order, app)));
+}
+
+function renderOrderDetails(app) {
+	const root = document.querySelector('[data-order-details]');
+	if (!root) return;
+	const number = new URLSearchParams(location.search).get('id');
+	const order = getOrders().find((item) => item.number === number) || getOrders()[0];
+	if (!order) { root.textContent = 'Заказы пока не оформлялись.'; return; }
+	const title = root.querySelector('[data-order-number]');
+	if (title) title.textContent = `Заказ № ${order.number}`;
+	const customer = root.querySelector('[data-order-customer]');
+	if (customer) customer.textContent = [order.customer?.name, order.customer?.email, order.customer?.phone].filter(Boolean).join(' · ');
+	const list = root.querySelector('[data-order-items]');
+	if (list) {
+		list.replaceChildren();
+		order.items.forEach((item) => {
+			const product = getProduct(item.productId);
+			if (!product) return;
+			const variant = product.variants.find((v) => v.id === item.variantId);
+			const row = document.createElement('div'); row.className = 'account-order-line';
+			const name = document.createElement('span'); name.textContent = `${product.title} · ${variant?.label || ''} × ${item.quantity}`;
+			const price = document.createElement('strong'); price.textContent = formatPrice(product.price * item.quantity);
+			row.append(name, price); list.append(row);
+		});
+	}
+	const total = root.querySelector('[data-order-total]');
+	if (total) total.textContent = formatPrice(order.total);
+	const status = root.querySelector('[data-order-status]');
+	if (status) status.textContent = ({ pending: 'Ожидает обработки', delivered: 'Доставлен', canceled: 'Отменён' })[order.status] || 'Принят';
+	const cancel = root.querySelector('[data-order-cancel]');
+	if (cancel) {
+		cancel.hidden = order.status !== 'pending';
+		cancel.addEventListener('click', () => {
+			const orders = getOrders().map((item) => item.number === order.number ? { ...item, status: 'canceled' } : item);
+			write(ORDERS_KEY, orders); location.reload();
+		});
+	}
+}
+
+export function initAccountPages(app) {
+	const login = document.querySelector('[data-auth-form]');
+	login?.addEventListener('submit', (event) => {
+		event.preventDefault();
+		if (!login.reportValidity()) return;
+		const data = new FormData(login);
+		const user = getUser() || { name: 'Покупатель', email: String(data.get('email') || '') };
+		user.email = String(data.get('email') || user.email);
+		write(USER_KEY, user);
+		message(login, 'Демо-вход выполнен. Данные не отправлялись на сервер.');
+		setTimeout(() => { location.href = '/user.html'; }, 700);
+	});
+
+	const registration = document.querySelector('[data-registration-form]');
+	registration?.addEventListener('submit', (event) => {
+		event.preventDefault();
+		if (!registration.reportValidity()) return;
+		const data = Object.fromEntries(new FormData(registration));
+		if (data.password !== data.confirm_password) { message(registration, 'Пароли не совпадают.', true); return; }
+		write(USER_KEY, { name: data.name, email: data.email, phone: data.phone });
+		message(registration, 'Демо-профиль создан в этом браузере. Пароль не сохраняется.');
+		setTimeout(() => { location.href = '/user.html'; }, 900);
+	});
+
+	const reset = document.querySelector('[data-reset-form]');
+	reset?.addEventListener('submit', (event) => {
+		event.preventDefault();
+		if (!reset.reportValidity()) return;
+		message(reset, 'Это демонстрация: письмо не отправлено, восстановление пароля на сервере не подключено.');
+	});
+
+	const profile = document.querySelector('[data-profile-form]');
+	if (profile) {
+		const user = getUser() || {};
+		['name', 'email', 'phone'].forEach((key) => { const field = profile.elements.namedItem(key); if (field) field.value = user[key] || ''; });
+		profile.addEventListener('submit', (event) => {
+			event.preventDefault();
+			if (!profile.reportValidity()) return;
+			const data = Object.fromEntries(new FormData(profile));
+			write(USER_KEY, { ...getUser(), ...data });
+			message(profile, 'Изменения сохранены в этом браузере.');
+		});
+	}
+
+	const passwordForm = document.querySelector('[data-password-form]');
+	passwordForm?.addEventListener('submit', (event) => {
+		event.preventDefault();
+		if (!passwordForm.reportValidity()) return;
+		const data = new FormData(passwordForm);
+		if (data.get('password') !== data.get('confirm_password')) { message(passwordForm, 'Пароли не совпадают.', true); return; }
+		message(passwordForm, 'В демо-режиме пароль не сохраняется и не меняется на сервере.');
+		passwordForm.reset();
+	});
+
+	const dashboard = document.querySelector('[data-account-dashboard]');
+	if (dashboard) {
+		const user = getUser();
+		const name = dashboard.querySelector('[data-account-name]');
+		if (name) name.textContent = user?.name || 'Гость';
+		const count = dashboard.querySelector('[data-account-order-count]');
+		if (count) count.textContent = String(getOrders().length);
+		const email = dashboard.querySelector('[data-account-email]');
+		if (email) email.textContent = user?.email || 'Войдите или создайте демо-профиль';
+	}
+	renderOrders(app, document.body.dataset.ordersStatus || 'all');
+	renderOrderDetails(app);
+
+	document.querySelectorAll('[data-demo-logout]').forEach((button) => button.addEventListener('click', () => {
+		localStorage.removeItem(USER_KEY); location.href = '/account.html';
+	}));
+}

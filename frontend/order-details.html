@@ -1,0 +1,7 @@
+<!doctype html>
+<html lang="ru"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><title>Информация о заказе — OBLAKO RAI</title></head>
+<body><div class="site">{{> header}}<main class="info-page account-page"><div class="container">
+<nav class="breadcrumbs" aria-label="Хлебные крошки"><a href="/">Главная</a><a href="/user.html">Личный кабинет</a><a href="/user-current-order.html">Заказы</a><span>Информация о заказе</span></nav>
+<header class="info-page__header"><p class="eyebrow">OBLAKO RAI / ORDER</p><h1 data-order-number>Информация о заказе</h1></header>
+<section class="account-order-detail" data-order-details><div class="account-order-detail__meta"><span>Статус заказа</span><strong data-order-status></strong></div><h2>Покупатель</h2><p data-order-customer></p><h2>Товары</h2><div data-order-items></div><div class="account-order-detail__total"><span>Итого</span><strong data-order-total></strong></div><div class="account-order__actions"><button class="button button--secondary" type="button" data-order-cancel>Отменить заказ</button><a class="button" href="/user-current-order.html">К заказам</a></div></section>
+<p class="info-page__notice">ДЕМО-РЕЖИМ · Заказ и его статус существуют только в локальном браузере.</p></div></main>{{> footer}}</div><script type="module" src="/src/main.js"></script></body></html>

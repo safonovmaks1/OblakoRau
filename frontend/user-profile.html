@@ -1,0 +1,10 @@
+<!doctype html>
+<html lang="ru"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><title>Профиль — OBLAKO RAI</title></head>
+<body><div class="site">{{> header}}<main class="info-page account-page"><div class="container">
+<nav class="breadcrumbs" aria-label="Хлебные крошки"><a href="/">Главная</a><a href="/user.html">Личный кабинет</a><span>Профиль</span></nav>
+<header class="info-page__header"><p class="eyebrow">OBLAKO RAI / ACCOUNT</p><h1>Профиль пользователя</h1></header>
+<div class="account-layout"><aside class="account-sidebar"><a href="/user.html">Личный кабинет</a><a href="/user-current-order.html">Текущие заказы</a><a href="/user-history-order.html">История заказов</a><a class="is-active" href="/user-profile.html">Профиль</a></aside>
+<div class="account-content"><section class="account-section"><h2>Личные данные</h2><form class="demo-form" data-profile-form><label>Фамилия, имя и отчество<input name="name" required autocomplete="name"></label><label>Email<input name="email" type="email" required autocomplete="email"></label><label>Телефон<input name="phone" type="tel" required autocomplete="tel"></label><button class="button" type="submit">Сохранить изменения</button><p class="demo-form__message" data-form-message aria-live="polite" hidden></p></form></section>
+<section class="account-section"><h2>Сменить пароль</h2><form class="demo-form" data-password-form><label>Новый пароль<input name="password" type="password" required minlength="6" autocomplete="new-password"></label><label>Подтверждение пароля<input name="confirm_password" type="password" required minlength="6" autocomplete="new-password"></label><button class="button button--secondary" type="submit">Сохранить пароль</button><p class="demo-form__message" data-form-message aria-live="polite" hidden></p></form></section></div></div>
+<p class="info-page__notice">ДЕМО-РЕЖИМ · Личные данные сохраняются только в localStorage этого браузера. Для реального магазина потребуется backend и защищённая авторизация.</p>
+</div></main>{{> footer}}</div><script type="module" src="/src/main.js"></script></body></html>

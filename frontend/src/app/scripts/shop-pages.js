@@ -131,6 +131,7 @@ function renderProduct(app) {
 		return;
 	}
 	const image = root.querySelector('[data-product-image]');
+	const thumbs = root.querySelector('[data-product-thumbs]');
 	const title = root.querySelector('[data-product-title]');
 	const brand = root.querySelector('[data-product-brand]');
 	const sku = root.querySelector('[data-product-sku]');
@@ -139,16 +140,29 @@ function renderProduct(app) {
 	const variants = root.querySelector('[data-product-variant]');
 	const favorite = root.querySelector('[data-product-favorite]');
 	const add = root.querySelector('[data-product-add]');
+	const qtyOutput = root.querySelector('[data-product-quantity]');
+	const qtyMinus = root.querySelector('[data-quantity-minus]');
+	const qtyPlus = root.querySelector('[data-quantity-plus]');
+	const stockLabel = root.querySelector('[data-product-stock]');
+	const quickBuy = root.querySelector('[data-quick-buy]');
 	const breadcrumb = document.querySelector('[data-product-breadcrumb]');
 	image.src = product.image; image.alt = product.imageAlt;
+	if (thumbs) { const thumb = document.createElement('button'); thumb.type = 'button'; thumb.className = 'product-gallery__thumb is-active'; const thumbImage = document.createElement('img'); thumbImage.src = product.image; thumbImage.alt = 'Показать основное изображение'; thumb.append(thumbImage); thumb.addEventListener('click', () => { image.src = product.image; thumbs.querySelectorAll('button').forEach((button) => button.classList.toggle('is-active', button === thumb)); }); thumbs.replaceChildren(thumb); }
 	title.textContent = product.title; document.title = `${product.title} — OBLAKO RAI`;
 	if (breadcrumb) breadcrumb.textContent = product.title;
 	brand.textContent = product.brand; sku.textContent = `Артикул: ${product.sku}`;
 	price.textContent = formatPrice(product.price); description.textContent = product.description;
 	variants.replaceChildren();
+	let quantity = 1;
 	product.variants.forEach((variant) => {
 		const option = document.createElement('option'); option.value = variant.id; option.textContent = variant.label; variants.append(option);
 	});
+	const selectedVariant = () => product.variants.find((v) => v.id === variants.value) || product.variants[0];
+	const updateStock = () => { const variant = selectedVariant(); if (stockLabel) stockLabel.textContent = variant.stock > 0 ? `В наличии: ${variant.stock} шт.` : 'Нет в наличии'; if (qtyPlus) qtyPlus.disabled = quantity >= variant.stock; if (add) add.disabled = variant.stock < 1; };
+	const updateQuantity = () => { if (qtyOutput) qtyOutput.textContent = String(quantity); updateStock(); };
+	qtyMinus?.addEventListener('click', () => { quantity = Math.max(1, quantity - 1); updateQuantity(); });
+	qtyPlus?.addEventListener('click', () => { quantity = Math.min(selectedVariant().stock, quantity + 1); updateQuantity(); });
+	variants.addEventListener('change', () => { quantity = 1; updateQuantity(); });
 	const updateFavorite = () => {
 		const active = app.favorites.hasItem(product.id);
 		favorite.classList.toggle('is-active', active);
@@ -158,10 +172,28 @@ function renderProduct(app) {
 	favorite.addEventListener('click', () => { app.favorites.toggleItem(product.id); updateFavorite(); });
 	updateFavorite();
 	add.addEventListener('click', () => {
-		const variant = product.variants.find((v) => v.id === variants.value) || product.variants[0];
-		try { app.cart.addItem({ id: product.id, variantId: variant.id, stock: variant.stock }); add.textContent = 'Добавлено в корзину'; }
+		const variant = selectedVariant();
+		try { app.cart.addItem({ id: product.id, variantId: variant.id, stock: variant.stock }, quantity); add.textContent = 'Добавлено в корзину'; }
 		catch (error) { add.textContent = error.message; }
 	});
+	quickBuy?.addEventListener('click', () => {
+		try { app.cart.addItem({ id: product.id, variantId: selectedVariant().id, stock: selectedVariant().stock }, quantity); location.href = '/checkout.html'; }
+		catch (error) { quickBuy.textContent = error.message; }
+	});
+	document.querySelectorAll('[data-product-tab]').forEach((button) => button.addEventListener('click', () => {
+		document.querySelectorAll('[data-product-tab]').forEach((node) => node.classList.toggle('is-active', node === button));
+		document.querySelectorAll('[data-product-panel]').forEach((node) => node.hidden = node.dataset.productPanel !== button.dataset.productTab);
+	}));
+	const characteristics = document.querySelector('[data-product-characteristics]');
+	if (characteristics) {
+		characteristics.replaceChildren();
+		[['Бренд', product.brand], ['Артикул', product.sku], ['Категория', product.categoryLabel], ['Варианты', product.variants.map((v) => v.label).join(', ')]].forEach(([label, value]) => {
+			const dt = document.createElement('dt'); dt.textContent = label;
+			const dd = document.createElement('dd'); dd.textContent = value;
+			characteristics.append(dt, dd);
+		});
+	}
+	updateQuantity();
 }
 
 function renderFavorites(app) {
@@ -250,7 +282,7 @@ function renderCheckout(app) {
 		event.preventDefault();
 		if (!form.reportValidity()) return;
 		const data = Object.fromEntries(new FormData(form).entries());
-		const order = { number: `DEMO-${Date.now().toString().slice(-6)}`, createdAt: new Date().toISOString(), customer: data, items: app.cart.getState().items, total: amount };
+		const order = { number: `DEMO-${Date.now().toString().slice(-6)}`, createdAt: new Date().toISOString(), status: 'pending', customer: data, items: app.cart.getState().items, total: amount };
 		try {
 			const orders = JSON.parse(localStorage.getItem('oblako-rau-demo-orders') || '[]');
 			orders.push(order); localStorage.setItem('oblako-rau-demo-orders', JSON.stringify(orders));
@@ -261,6 +293,7 @@ function renderCheckout(app) {
 		if (result) {
 			result.hidden = false;
 			result.querySelector('[data-order-number]').textContent = order.number;
+			const link = document.createElement('a'); link.className = 'button'; link.href = `/order-details.html?id=${encodeURIComponent(order.number)}`; link.textContent = 'Посмотреть заказ'; result.append(link);
 		}
 	});
 }
