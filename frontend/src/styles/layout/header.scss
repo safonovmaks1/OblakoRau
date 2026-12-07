@@ -106,8 +106,8 @@
     cursor: pointer;
 
     svg {
-      width: 18px;
-      height: 18px;
+      width: 1.2rem;
+      height: 1.2rem;
       fill: none;
       stroke: currentColor;
       stroke-width: 1.5;
@@ -155,6 +155,45 @@
     line-height: 1;
   }
 }
+
+ 
+// ВСПЛЫВАЮЩАЯ КОРЗИНА
+.header-actions__cart-wrap { position: relative; display: flex; align-items: center; }
+.cart-popover {
+  position: absolute;
+  top: calc(100% + 14px);
+  right: -12px;
+  z-index: 120;
+  width: min(360px, calc(100vw - 32px));
+  padding: 20px;
+  border: 1px solid var(--color-border);
+  background: var(--color-surface);
+  color: var(--color-text-primary);
+  box-shadow: var(--shadow-md);
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transform: translateY(8px);
+  transition: opacity 160ms ease, visibility 160ms ease, transform 160ms ease;
+}
+.cart-popover::before { position: absolute; right: 0; bottom: 100%; left: 0; height: 15px; content: ''; }
+.header-actions__cart-wrap:hover .cart-popover,
+.header-actions__cart-wrap:focus-within .cart-popover {
+  opacity: 1; visibility: visible; pointer-events: auto; transform: translateY(0);
+}
+.cart-popover__content { display: grid; gap: 14px; }
+.cart-popover__title { margin: 0; font-size: 15px; font-weight: 600; }
+.cart-popover__text { margin: 0; color: var(--color-text-secondary); font-size: 12px; line-height: 1.6; }
+.cart-popover__button { width: 100%; min-height: 42px; justify-content: center; font-size: 10px; }
+.cart-popover__list { display: grid; max-height: 300px; gap: 12px; overflow-y: auto; }
+.cart-popover__item { display: grid; grid-template-columns: 52px minmax(0,1fr) auto; align-items: center; gap: 10px; color: inherit; text-decoration: none; }
+.cart-popover__item img { width: 52px; height: 58px; object-fit: cover; background: var(--color-surface-secondary); }
+.cart-popover__item-info { display: grid; gap: 5px; min-width: 0; }
+.cart-popover__item-info strong { overflow: hidden; font-size: 11px; line-height: 1.4; text-overflow: ellipsis; }
+.cart-popover__item-info small { color: var(--color-text-muted); font-size: 10px; }
+.cart-popover__item-price { font-size: 11px; white-space: nowrap; }
+.cart-popover__footer { display: flex; justify-content: space-between; gap: 12px; padding-top: 13px; border-top: 1px solid var(--color-border); font-size: 12px; }
+@media (max-width: 767.98px) { .cart-popover { display: none; } }
 
 .catalog-nav {
   background: var(--color-text-primary);
