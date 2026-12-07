@@ -274,7 +274,7 @@
   .header-main__inner { grid-template-columns: 130px minmax(0, 1fr) 110px; gap: 18px; }
   .logo { width: 130px; }
   .header-actions { gap: 12px; }
-  .catalog-nav__inner { justify-content: flex-start; overflow: hidden; }
+  .catalog-nav__inner { justify-content: flex-start; overflow: visible; }
   .catalog-nav a:nth-of-type(n + 7) { display: none; }
   .catalog-nav__more { display: flex; margin-left: auto; }
 }
