@@ -1,29 +1,24 @@
 <!doctype html>
-<html lang="ru">
-<head>
-	<meta charset="UTF-8" />
-	<meta name="viewport" content="width=device-width, initial-scale=1.0" />
-	<meta name="theme-color" content="#ffffff" />
-	<meta name="description" content="Каталог OBLAKO RAI — одежда, обувь, сумки и аксессуары." />
-	<title>Каталог — OBLAKO RAI</title>
-</head>
-<body data-catalog-view="line"><div class="site">
-{{> header}}
+<html lang="ru"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><meta name="theme-color" content="#ffffff"><meta name="description" content="Каталог OBLAKO RAI — одежда, обувь, сумки и аксессуары."><title>Брендовая женская одежда — OBLAKO RAI</title></head>
+<body data-catalog-view="line"><div class="site">{{> header}}
 <main class="shop-page" data-page="catalog"><div class="container">
-	<header class="shop-page__header"><h1>Брендовая женская одежда</h1></header>
-	<nav class="breadcrumbs" aria-label="Хлебные крошки"><a href="/">Главная</a><span>Каталог</span></nav>
-	<section class="shop-section shop-section--categories" data-catalog-categories><div class="shop-category-grid" data-category-grid></div></section>
-	<section class="shop-section shop-section--products" data-catalog-products hidden>
-		<div class="shop-section__heading"><h2 data-catalog-title>Популярные товары</h2><span data-catalog-count></span></div>
-		<div class="catalog-controls" data-catalog-controls>
-			<label>Бренд<select class="shop-select" data-filter-brand><option value="">Все бренды</option></select></label>
-			<label>Сортировка<select class="shop-select" data-sort-products><option value="default">По умолчанию</option><option value="price-asc">Сначала дешевле</option><option value="price-desc">Сначала дороже</option><option value="title">По названию</option></select></label>
-			<label>Цена от<input class="shop-select" type="number" min="0" placeholder="0 ₽" data-price-min></label>
-			<label>Цена до<input class="shop-select" type="number" min="0" placeholder="Без ограничения" data-price-max></label>
-			<button class="text-button" type="button" data-filter-clear>Сбросить</button>
-		</div>
-		<div class="product-grid" data-product-grid></div><div data-demo-note></div>
-	</section>
-</div></main>
-{{> footer}}
-</div><script type="module" src="/src/main.js"></script></body></html>
+<header class="shop-page__header"><p class="eyebrow">OBLAKO RAI / CATALOG</p><h1>Брендовая женская одежда</h1></header>
+<nav class="breadcrumbs" aria-label="Хлебные крошки"><a href="/">Главная</a><a href="/catalog.html">Каталог</a><span>Брендовая женская одежда</span></nav>
+<div class="catalog-content">
+<aside class="catalog-sidebar"><section class="catalog-sidebar__section"><h2>Категории</h2><nav class="catalog-sidebar__links" aria-label="Категории каталога">
+<a href="/catalog.html">Весь каталог</a><a href="/catalog.html?category=clothing">Женская одежда</a><a href="/catalog.html?category=men-clothing">Мужская одежда</a><a href="/catalog.html?category=women-shoes">Женская обувь</a><a href="/catalog.html?category=men-shoes">Мужская обувь</a><a href="/catalog.html?category=bags">Женские сумки</a><a href="/catalog.html?category=men-bags">Мужские сумки</a><a href="/catalog.html?category=kids">Детская одежда</a><a href="/catalog.html?category=glasses">Очки</a><a href="/catalog.html?category=accessories">Аксессуары</a><a href="/catalog.html?category=sale">Распродажа</a>
+</nav></section></aside>
+<div class="catalog-main">
+<section class="shop-section shop-section--categories" data-catalog-categories><div class="shop-section__heading"><h2>Категории каталога</h2></div><div class="shop-category-grid" data-category-grid></div></section>
+<section class="shop-section shop-section--products" data-catalog-products hidden>
+<div class="catalog-toolbar"><div class="shop-section__heading"><h2 data-catalog-title>Брендовая женская одежда</h2><span data-catalog-count></span></div>
+<div class="view-switcher" aria-label="Вид каталога"><a class="view-switcher__btn " data-catalog-view-link="grid" href="/catalog-page.html?category=clothing">Сетка</a><span></span><a class="view-switcher__btn " data-catalog-view-link="compact" href="/catalog-page-md.html?category=clothing">Компактно</a><span></span><a class="view-switcher__btn is-active" data-catalog-view-link="line" href="/catalog-page-line.html?category=clothing">Списком</a></div></div>
+<button class="catalog-filter-toggle" type="button" data-filter-toggle aria-expanded="false">Фильтры и сортировка</button>
+<div class="catalog-controls" data-catalog-controls>
+<label>Бренд<select class="shop-select" data-filter-brand><option value="">Все бренды</option></select></label>
+<label>Размер<select class="shop-select" data-filter-size><option value="">Все размеры</option></select></label>
+<label>Сортировка<select class="shop-select" data-sort-products><option value="default">По популярности</option><option value="price-asc">Сначала дешевле</option><option value="price-desc">Сначала дороже</option><option value="title">По алфавиту</option></select></label>
+<label>Цена от<input class="shop-select" data-price-min type="number" min="0" placeholder="0"></label>
+<label>Цена до<input class="shop-select" data-price-max type="number" min="0" placeholder="Без ограничения"></label>
+<button class="text-button" type="button" data-filter-clear>Сбросить фильтры</button>
+</div><div class="product-grid" data-product-grid></div></section></div></div></div></main>{{> footer}}</div><script type="module" src="/src/main.js"></script></body></html>

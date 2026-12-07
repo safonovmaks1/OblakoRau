@@ -99,6 +99,11 @@ function renderCatalog(app) {
 	const isLegacyCategoryPage = location.pathname.includes('catalog-page');
 	const filter = params.get('category') || (isLegacyCategoryPage ? 'clothing' : 'all');
 	const view = document.body.dataset.catalogView || 'grid';
+	const viewPages = { grid: '/catalog-page.html', compact: '/catalog-page-md.html', line: '/catalog-page-line.html' };
+	document.querySelectorAll('[data-catalog-view-link]').forEach((link) => {
+		const target = viewPages[link.dataset.catalogViewLink];
+		if (target) link.href = target + '?category=' + encodeURIComponent(filter);
+	});
 	productGrid.classList.toggle('product-grid--line', view === 'line');
 	productGrid.classList.toggle('product-grid--compact', view === 'compact');
 	const query = (params.get('q') || '').trim().toLocaleLowerCase('ru');
@@ -119,7 +124,19 @@ function renderCatalog(app) {
 	const sortSelect = controls?.querySelector('[data-sort-products]');
 	const minPrice = controls?.querySelector('[data-price-min]');
 	const maxPrice = controls?.querySelector('[data-price-max]');
+	const sizeSelect = controls?.querySelector('[data-filter-size]');
+	const filterToggle = document.querySelector('[data-filter-toggle]');
 	const clear = controls?.querySelector('[data-filter-clear]');
+	if (sizeSelect && !sizeSelect.dataset.ready) {
+		[...new Set(products.flatMap((product) => product.variants.map((variant) => variant.label)))].sort((a,b) => a.localeCompare(b, 'ru', { numeric: true })).forEach((size) => {
+			const option = document.createElement('option'); option.value = size; option.textContent = size; sizeSelect.append(option);
+		});
+		sizeSelect.dataset.ready = 'true';
+	}
+	filterToggle?.addEventListener('click', () => {
+		const open = controls?.classList.toggle('is-open');
+		filterToggle.setAttribute('aria-expanded', String(Boolean(open)));
+	});
 	if (brandSelect && !brandSelect.dataset.ready) {
 		[...new Set(products.map((p) => p.brand))].sort().forEach((brand) => {
 			const option = document.createElement('option'); option.value = brand; option.textContent = brand; brandSelect.append(option);
@@ -131,6 +148,7 @@ function renderCatalog(app) {
 		let list = filter === 'all' ? [...products] : products.filter((p) => p.category === filter);
 		if (query) list = list.filter((p) => [p.title, p.brand, p.categoryLabel, p.sku].join(' ').toLocaleLowerCase('ru').includes(query));
 		if (brandSelect?.value) list = list.filter((p) => p.brand === brandSelect.value);
+		if (sizeSelect?.value) list = list.filter((p) => p.variants.some((variant) => variant.label === sizeSelect.value));
 		const min = Number(minPrice?.value || 0), max = Number(maxPrice?.value || 0);
 		if (min > 0) list = list.filter((p) => p.price >= min);
 		if (max > 0) list = list.filter((p) => p.price <= max);
@@ -144,12 +162,13 @@ function renderCatalog(app) {
 		const count = document.querySelector('[data-catalog-count]');
 		if (count) count.textContent = `${list.length} товаров`;
 	};
-	[brandSelect, sortSelect, minPrice, maxPrice].forEach((node) => node?.addEventListener('change', render));
+	[brandSelect, sizeSelect, sortSelect, minPrice, maxPrice].forEach((node) => node?.addEventListener('change', render));
 	clear?.addEventListener('click', () => {
 		if (brandSelect) brandSelect.value = '';
 		if (sortSelect) sortSelect.value = 'default';
 		if (minPrice) minPrice.value = '';
 		if (maxPrice) maxPrice.value = '';
+		if (sizeSelect) sizeSelect.value = '';
 		render();
 	});
 	render();
