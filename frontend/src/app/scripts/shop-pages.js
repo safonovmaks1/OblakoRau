@@ -295,7 +295,6 @@ function renderCheckout(app) {
 			result.hidden = false;
 			result.querySelector('[data-order-number]').textContent = order.number;
 			const link = document.createElement('a'); link.className = 'button'; link.href = `/order-details.html?id=${encodeURIComponent(order.number)}`; link.textContent = 'Посмотреть заказ'; result.append(link);
-			const link = document.createElement('a'); link.className = 'button'; link.href = `/order-details.html?id=${encodeURIComponent(order.number)}`; link.textContent = 'Посмотреть заказ'; result.append(link);
 		}
 	});
 }

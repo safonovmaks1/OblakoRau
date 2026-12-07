@@ -1,0 +1,8 @@
+<!doctype html>
+<html lang="ru"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><title>Отмена заказа — OBLAKO RAI</title></head>
+<body><div class="site">{{> header}}<main class="info-page account-page"><div class="container">
+<nav class="breadcrumbs" aria-label="Хлебные крошки"><a href="/">Главная</a><a href="/user.html">Личный кабинет</a><a href="/user-current-order.html">Текущие заказы</a><span>Отмена заказа</span></nav>
+<header class="info-page__header"><p class="eyebrow">OBLAKO RAI / ORDER</p><h1>Отмена заказа</h1></header>
+<section class="account-order-detail"><h2>Вы действительно хотите отменить заказ № <span data-cancel-order-number>—</span>?</h2><p>Укажите причину отмены заказа (необязательно).</p><form class="demo-form" data-cancel-order-form><label>Причина отмены<textarea name="reason" rows="4" placeholder="Напишите причину отмены..."></textarea></label><button class="button" type="submit">Подтвердить отмену</button><a href="/user-current-order.html">Вернуться к заказам</a><p class="demo-form__message" data-form-message aria-live="polite" hidden></p></form></section>
+<p class="info-page__notice">ДЕМО-РЕЖИМ · Отмена изменит только локальный статус тестового заказа.</p>
+</div></main>{{> footer}}</div><script type="module" src="/src/main.js"></script></body></html>

@@ -82,9 +82,13 @@ function renderOrderDetails(app) {
 	const number = new URLSearchParams(location.search).get('id');
 	const order = getOrders().find((item) => item.number === number) || getOrders()[0];
 	if (!order) { root.textContent = 'Заказы пока не оформлялись.'; return; }
-	const title = root.querySelector('[data-order-number]');
+	const title = document.querySelector('[data-order-number]');
 	if (title) title.textContent = `Заказ № ${order.number}`;
 	const customer = root.querySelector('[data-order-customer]');
+	const delivery = root.querySelector('[data-order-delivery]');
+	if (delivery) delivery.textContent = [order.customer?.delivery, order.customer?.address].filter(Boolean).join(' · ') || 'Не указано';
+	const payment = root.querySelector('[data-order-payment]');
+	if (payment) payment.textContent = order.customer?.payment || 'Не указано';
 	if (customer) customer.textContent = [order.customer?.name, order.customer?.email, order.customer?.phone].filter(Boolean).join(' · ');
 	const list = root.querySelector('[data-order-items]');
 	if (list) {
@@ -103,14 +107,14 @@ function renderOrderDetails(app) {
 	if (total) total.textContent = formatPrice(order.total);
 	const status = root.querySelector('[data-order-status]');
 	if (status) status.textContent = ({ pending: 'Ожидает обработки', delivered: 'Доставлен', canceled: 'Отменён' })[order.status] || 'Принят';
+	const repeat = root.querySelector('[data-order-repeat]');
+	if (repeat) repeat.addEventListener('click', () => {
+		let added = 0;
+		order.items.forEach((item) => { const product = getProduct(item.productId); const variant = product?.variants.find((v) => v.id === item.variantId); if (!product || !variant) return; try { app.cart.addItem({ id: product.id, variantId: variant.id, stock: variant.stock }, item.quantity); added += item.quantity; } catch {} });
+		repeat.textContent = added ? 'Добавлено в корзину' : 'Товары недоступны';
+	});
 	const cancel = root.querySelector('[data-order-cancel]');
-	if (cancel) {
-		cancel.hidden = order.status !== 'pending';
-		cancel.addEventListener('click', () => {
-			const orders = getOrders().map((item) => item.number === order.number ? { ...item, status: 'canceled' } : item);
-			write(ORDERS_KEY, orders); location.reload();
-		});
-	}
+	if (cancel) { cancel.hidden = order.status !== 'pending'; cancel.href = '/order-canceled.html?id=' + encodeURIComponent(order.number); }
 }
 
 export function initAccountPages(app) {
@@ -186,6 +190,21 @@ export function initAccountPages(app) {
 		passwordForm.reset();
 	});
 
+	const cancelForm = document.querySelector('[data-cancel-order-form]');
+	if (cancelForm) {
+		const number = new URLSearchParams(location.search).get('id');
+		const orders = getOrders();
+		const order = orders.find((item) => item.number === number);
+		const title = document.querySelector('[data-cancel-order-number]');
+		if (title) title.textContent = order ? order.number : '—';
+		cancelForm.addEventListener('submit', (event) => {
+			event.preventDefault();
+			if (!order) { message(cancelForm, 'Заказ не найден в локальном хранилище.', true); return; }
+			const reason = new FormData(cancelForm).get('reason') || '';
+			write(ORDERS_KEY, orders.map((item) => item.number === number ? { ...item, status: 'canceled', cancelReason: reason } : item));
+			location.href = '/order-details.html?id=' + encodeURIComponent(number);
+		});
+	}
 	const dashboard = document.querySelector('[data-account-dashboard]');
 	if (dashboard) {
 		const user = getUser();
