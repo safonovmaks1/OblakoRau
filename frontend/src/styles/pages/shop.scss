@@ -527,3 +527,14 @@
 .viewed-products .product-grid{grid-auto-flow:column;grid-auto-columns:minmax(220px,1fr);grid-template-columns:none;overflow-x:auto;padding:4px 2px 16px;scroll-snap-type:x mandatory}
 .viewed-products .product-card{scroll-snap-align:start}
 @media(max-width:767.98px){.viewed-products{padding-block:24px 40px}.viewed-products .product-grid{grid-auto-columns:minmax(72vw,1fr)}}
+
+/* ГАЛЕРЕЯ ТОВАРА — ДВА ВАРИАНТА СТАРОГО СЛАЙДЕРА */
+.product-gallery{position:relative;width:100%}
+.product-gallery__nav{position:absolute;z-index:2;top:50%;display:grid;width:38px;height:38px;place-items:center;border:1px solid var(--color-border);border-radius:50%;background:#fff;color:var(--color-text-primary);font-size:20px;transform:translateY(-50%);cursor:pointer}
+.product-gallery__nav[hidden]{display:none}
+.product-gallery__nav--prev{left:8px}.product-gallery__nav--next{right:8px}
+.product-gallery--overlay .product-gallery__nav{border:0;background:rgb(255 255 255 / 88%);box-shadow:0 2px 12px rgb(0 0 0 / 10%)}
+.product-gallery__thumbs{display:flex;justify-content:center;flex-wrap:wrap;gap:8px;margin-top:16px}
+.product-gallery__thumb{width:58px;height:68px;padding:3px;border:1px solid transparent;background:#fff;cursor:pointer}
+.product-gallery__thumb.is-active{border-color:var(--color-text-primary)}
+.product-gallery__thumb img{width:100%;height:100%;object-fit:cover}

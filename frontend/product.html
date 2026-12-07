@@ -7,7 +7,7 @@
 	<meta name="description" content="OBLAKO RAI — каталог брендовой одежды, обуви, сумок и аксессуаров." />
 	<title>Товар — OBLAKO RAI</title>
 </head>
-<body>
+<body data-product-gallery-style="side">
 <div class="site">
 {{> header}}
 <main class="shop-page" data-page="product">
@@ -15,7 +15,7 @@
 		<header class="shop-page__header product-page__header"><h1 data-product-title></h1></header>
 		<nav class="breadcrumbs" aria-label="Хлебные крошки"><a href="/">Главная</a><a href="/catalog.html">Каталог</a><span>Брендовая женская одежда</span><span data-product-breadcrumb></span></nav>
 		<section class="product-detail" data-product-detail>
-			<div class="product-detail__media"><p class="product-detail__sku" data-product-sku></p><div class="product-gallery"><img data-product-image src="/images/catalog/women-bags.jpg" alt="" /><div class="product-gallery__thumbs" data-product-thumbs></div></div></div>
+			<div class="product-detail__media"><p class="product-detail__sku" data-product-sku></p><div class="product-gallery product-gallery--side"><button class="product-gallery__nav product-gallery__nav--prev" type="button" data-product-gallery-prev aria-label="Предыдущее изображение">‹</button><img data-product-image src="/images/catalog/women-bags.jpg" alt="" /><button class="product-gallery__nav product-gallery__nav--next" type="button" data-product-gallery-next aria-label="Следующее изображение">›</button><div class="product-gallery__thumbs" data-product-thumbs></div></div></div>
 			<div class="product-detail__content"><p class="eyebrow" data-product-brand></p><p class="product-detail__price" data-product-price></p><p class="product-detail__description" data-product-description></p><label class="field-label" for="product-variant">Размер / вариант</label><select id="product-variant" class="shop-select" data-product-variant></select><div class="product-quantity"><button type="button" data-quantity-minus aria-label="Уменьшить количество">−</button><output data-product-quantity>1</output><button type="button" data-quantity-plus aria-label="Увеличить количество">+</button></div><p class="product-stock" data-product-stock></p><div class="product-detail__actions"><button class="button" type="button" data-product-add>Добавить в корзину</button><button class="button button--secondary" type="button" data-product-favorite aria-pressed="false">♡ В избранное</button><button class="button button--secondary" type="button" data-quick-buy>Купить в 1 клик</button></div><div class="product-service"><button type="button" data-product-info="delivery">Условия доставки</button><button type="button" data-product-info="gift">Подарочная упаковка</button></div><p class="shop-note">Демо-каталог: цены, характеристики и остатки тестовые. Заказы и оплата не подключены.</p><p class="shop-note" data-product-info-message hidden></p></div>
 		</section>
 		<section class="product-extra"><div class="product-extra__tabs"><button type="button" class="is-active" data-product-tab="description">Описание</button><button type="button" data-product-tab="delivery">Доставка и оплата</button></div><div class="product-extra__panel" data-product-panel="description"><h2>Характеристики</h2><dl data-product-characteristics></dl></div><div class="product-extra__panel" data-product-panel="delivery" hidden><h2>Доставка</h2><p>Условия доставки будут подключены после настройки магазина и службы доставки.</p><h2>Оплата</h2><p>Платёжные способы в демонстрационной версии не подключены.</p></div></section>

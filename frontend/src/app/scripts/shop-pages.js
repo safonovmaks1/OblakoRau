@@ -184,6 +184,8 @@ function renderProduct(app) {
 	}
 	const image = root.querySelector('[data-product-image]');
 	const thumbs = root.querySelector('[data-product-thumbs]');
+	const galleryPrev = root.querySelector('[data-product-gallery-prev]');
+	const galleryNext = root.querySelector('[data-product-gallery-next]');
 	const title = document.querySelector('[data-product-title]');
 	const brand = root.querySelector('[data-product-brand]');
 	const sku = root.querySelector('[data-product-sku]');
@@ -199,13 +201,22 @@ function renderProduct(app) {
 	const quickBuy = root.querySelector('[data-quick-buy]');
 	const breadcrumb = document.querySelector('[data-product-breadcrumb]');
 	const galleryImages = product.gallery || product.images || [product.image];
-	image.src = galleryImages[0]; image.alt = product.imageAlt;
+	let activeImageIndex = 0;
+	const showGalleryImage = (index) => {
+		activeImageIndex = (index + galleryImages.length) % galleryImages.length;
+		image.src = galleryImages[activeImageIndex];
+		image.alt = product.imageAlt + ' — изображение ' + (activeImageIndex + 1);
+		if (thumbs) thumbs.querySelectorAll('button').forEach((button, i) => button.classList.toggle('is-active', i === activeImageIndex));
+	};
+	showGalleryImage(0);
+	if (galleryPrev) { galleryPrev.hidden = galleryImages.length < 2; galleryPrev.addEventListener('click', () => showGalleryImage(activeImageIndex - 1)); }
+	if (galleryNext) { galleryNext.hidden = galleryImages.length < 2; galleryNext.addEventListener('click', () => showGalleryImage(activeImageIndex + 1)); }
 	if (thumbs) {
 		thumbs.replaceChildren();
 		galleryImages.forEach((src, index) => {
 			const thumb = document.createElement('button'); thumb.type = 'button'; thumb.className = 'product-gallery__thumb' + (index === 0 ? ' is-active' : '');
 			const thumbImage = document.createElement('img'); thumbImage.src = src; thumbImage.alt = 'Показать изображение ' + (index + 1); thumb.append(thumbImage);
-			thumb.addEventListener('click', () => { image.src = src; thumbs.querySelectorAll('button').forEach((button) => button.classList.toggle('is-active', button === thumb)); });
+			thumb.addEventListener('click', () => showGalleryImage(index));
 			thumbs.append(thumb);
 		});
 		thumbs.hidden = galleryImages.length < 2;
