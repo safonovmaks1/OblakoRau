@@ -3,15 +3,9 @@
 export function initHomeNavigation() {
 	const navigation = document.querySelector('.catalog-nav');
 	const navigationInner = navigation?.querySelector('.catalog-nav__inner');
-	const mobileToggle = document.querySelector('[data-mobile-menu-toggle]');
 
 	if (!navigationInner) return;
 
-	mobileToggle?.addEventListener('click', () => {
-		const isOpen = navigation.classList.toggle('is-mobile-open');
-		mobileToggle.setAttribute('aria-expanded', String(isOpen));
-		mobileToggle.setAttribute('aria-label', isOpen ? 'Закрыть меню' : 'Открыть меню');
-	});
 
 	const links = [...navigationInner.querySelectorAll(':scope > a')];
 	const moreButton = navigationInner.querySelector('.catalog-nav__more');

@@ -8,6 +8,7 @@ import { initReviewsSlider } from './app/scripts/reviews-slider.js';
 import { initSeoHome } from './app/scripts/seo-home.js';
 import { initShopPages } from './app/scripts/shop-pages.js';
 import { initNavigation } from './app/scripts/navigation.js';
+import { initHomeProductSliders } from './app/scripts/home-products.js';
 
 document.addEventListener('DOMContentLoaded', () => {
 	const app = initApp();
@@ -15,6 +16,7 @@ document.addEventListener('DOMContentLoaded', () => {
 	initHomeNavigation();
 	initCategoryExpand();
 	initReviewsSlider();
+	initHomeProductSliders();
 	initSeoHome();
 	initShopPages(app);
 });

@@ -124,3 +124,20 @@ body.menu-is-open { overflow: hidden; }
 	.mobile-menu-toggle { gap: 4px; }
 	.mobile-menu-toggle span { width: 17px; }
 }
+
+// ДОСТУПНОСТЬ И ПОВЕДЕНИЕ МОБИЛЬНОГО МЕНЮ
+.mobile-menu-overlay { pointer-events: none; }
+.mobile-menu-overlay.is-visible { pointer-events: auto; }
+.mobile-menu { pointer-events: none; }
+.mobile-menu.is-open { pointer-events: auto; }
+.mobile-menu__panel { display: none; }
+.mobile-menu__panel.is-active { display: block; }
+.mobile-menu__link { cursor: pointer; }
+.mobile-menu__quick a { border-bottom: 1px solid var(--color-border); }
+.mobile-menu__quick span { color: var(--color-text-primary); font-weight: 700; }
+@media (max-width: 767.98px) {
+	.header-main__inner { grid-template-columns: 28px 100px minmax(0, 1fr) auto; gap: 8px; }
+	.header-actions { gap: 11px; }
+	.header-actions__item:first-child { display: none; }
+	.mobile-menu { width: min(390px, 88vw); }
+}
