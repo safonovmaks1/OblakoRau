@@ -91,3 +91,59 @@
 .order-card__payment-message { width: 100%; margin: 0; padding: 12px; border: 1px solid var(--color-border); color: var(--color-text-secondary); font-size: 12px; line-height: 1.5; }
 .order-card__status { display: inline-flex; padding: 5px 9px; background: var(--color-surface); font-size: 11px; }
 @media (max-width: 767.98px) { .account-tiles__icon { width: 52px; height: 52px; } .account-tiles a { min-height: 138px; } .order-card__payment-actions { align-items: stretch; flex-direction: column; } .order-card__payment-change { flex-direction: column; align-items: stretch; } .order-card__payment-change select { width: 100%; } }
+
+ 
+// ЛИЧНЫЙ КАБИНЕТ — ВОССТАНОВЛЕНИЕ ВИЗУАЛЬНОЙ СТРУКТУРЫ СТАРОГО ПРОЕКТА
+.account-layout { grid-template-columns: 278px minmax(0, 1fr); gap: 60px; }
+.account-layout > aside { min-width: 0; }
+.left-menu { display:flex; overflow:hidden; flex-direction:column; border:1px solid var(--color-border); border-radius:10px; background:#fff; }
+.left-menu a { display:flex; min-height:50px; align-items:center; padding:14px 18px; border:0; border-bottom:1px solid var(--color-border); color:var(--color-text-primary); font-size:13px; font-weight:500; text-decoration:none; transition:color .2s,background .2s; }
+.left-menu a:last-child { border-bottom:0; }
+.left-menu a:hover,.left-menu a.is-active { color:var(--color-text-primary); background:var(--color-surface); }
+.left-menu a.is-active { font-weight:700; }
+.account-tiles { grid-template-columns:repeat(auto-fill,minmax(260px,1fr)); gap:20px; }
+.account-tiles a { min-height:210px; padding:30px 22px; border-radius:10px; background:#fff; transition:border-color .3s,box-shadow .3s,background .3s; }
+.account-tiles a:hover { border-color:transparent; background:#fff; box-shadow:0 8px 28px rgb(0 0 0 / 8%); }
+.account-tiles__icon { width:80px; height:80px; color:var(--color-text-muted); font-size:48px; font-weight:300; transition:color .3s,transform .3s; }
+.account-tiles a:hover .account-tiles__icon { color:var(--color-text-primary); transform:scale(1.1); }
+.account-tiles a strong { font-size:13px; font-weight:700; letter-spacing:.02em; }
+.account-section { margin-bottom:48px; }
+.account-section h2 { margin-bottom:28px; font-size:22px; font-weight:700; }
+.legacy-form { max-width:100%; gap:24px; margin:0; }
+.legacy-form__row { grid-template-columns:minmax(260px,1fr) minmax(200px,1fr); gap:32px; }
+.legacy-form__field { gap:0; }
+.legacy-form__field > label,.legacy-form__label { margin-bottom:6px; color:var(--color-text-secondary); font-size:12px; font-weight:400; }
+.legacy-form__input { min-height:42px; padding:10px 16px; border-radius:3px; background:var(--color-surface); font-size:14px; }
+.legacy-form__input:focus { background:#fff; }
+.legacy-form__hint { font-size:12px; line-height:1.4; }
+.legacy-form__actions { margin-top:6px; }
+.legacy-form--narrow { max-width:760px; gap:22px 32px; }
+.account-orders { gap:24px; }
+.account-order { padding:30px; border-radius:10px; }
+.account-order__header h3 { font-size:18px; font-weight:700; }
+.account-order-detail { padding:36px; border-radius:10px; }
+.account-order-detail h2 { font-size:18px; font-weight:700; }
+.account-fieldset { border-radius:6px; }
+@media (max-width:1199.98px) {
+ .account-layout { grid-template-columns:240px minmax(0,1fr); gap:32px; }
+ .account-tiles { grid-template-columns:repeat(auto-fill,minmax(200px,1fr)); }
+}
+@media (max-width:991.98px) {
+ .account-layout { grid-template-columns:1fr; gap:24px; }
+ .account-layout > aside { display:none; }
+ .account-tiles { grid-template-columns:repeat(2,minmax(0,1fr)); }
+ .legacy-form__row { grid-template-columns:minmax(220px,1fr) minmax(180px,1fr); }
+}
+@media (max-width:767.98px) {
+ .account-page { padding-bottom:52px; }
+ .account-layout { margin-top:24px; }
+ .account-tiles { gap:10px; }
+ .account-tiles a { min-height:145px; padding:18px 10px; gap:12px; }
+ .account-tiles__icon { width:58px; height:58px; font-size:36px; }
+ .legacy-form__row { grid-template-columns:1fr; gap:8px; }
+ .legacy-form--narrow { grid-template-columns:1fr; }
+ .account-order { padding:20px; }
+ .account-order-detail { padding:20px; }
+ .account-order__header { flex-direction:column; }
+}
+@media (max-width:420px) { .account-tiles a strong { font-size:10px; } }
