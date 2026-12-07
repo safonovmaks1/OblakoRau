@@ -319,6 +319,30 @@ function renderCheckout(app) {
 	const cities = ['Москва', 'Санкт-Петербург', 'Екатеринбург', 'Казань', 'Новосибирск', 'Сочи'];
 	const savedUser = (() => { try { return JSON.parse(localStorage.getItem('oblako-rau-demo-user') || 'null'); } catch { return null; } })();
 	['name', 'email', 'phone'].forEach((key) => { if (form.elements.namedItem(key) && savedUser?.[key]) form.elements.namedItem(key).value = savedUser[key]; });
+	const registeredBlock = form.querySelector('[data-checkout-registered]');
+	if (registeredBlock) {
+		const card = registeredBlock.querySelector('[data-checkout-user-card]');
+		const fields = registeredBlock.querySelector('[data-checkout-user-fields]');
+		const edit = registeredBlock.querySelector('[data-checkout-edit-user]');
+		const set = (selector, value) => { const node = registeredBlock.querySelector(selector); if (node) node.textContent = value || 'Не указано'; };
+		set('[data-saved-user-name]', savedUser?.name || 'Покупатель');
+		set('[data-saved-user-email]', savedUser?.email);
+		set('[data-saved-user-phone]', savedUser?.phone);
+		const showSaved = Boolean(savedUser);
+		if (card) card.hidden = !showSaved;
+		if (fields) fields.hidden = showSaved;
+		fields?.querySelectorAll('input').forEach((input) => { input.required = !showSaved; });
+		if (edit) {
+			edit.hidden = !showSaved;
+			edit.addEventListener('click', () => {
+				const editing = fields.hidden;
+				fields.hidden = !editing;
+				if (card) card.hidden = editing;
+				fields.querySelectorAll('input').forEach((input) => { input.required = editing; });
+				edit.textContent = editing ? 'Отмена' : 'Изменить';
+			});
+		}
+	}
 	const renderItems = () => {
 		const items = app.cart.getState().items;
 		if (!items.length) {

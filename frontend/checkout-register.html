@@ -6,19 +6,22 @@
 <main class="info-page checkout-page"><div class="container">
 <nav class="breadcrumbs" aria-label="Хлебные крошки"><a href="/">Главная</a><a href="/cart.html">Корзина</a><span>Оформление заказа</span></nav>
 <header class="info-page__header"><h1>Оформление заказа</h1></header>
-<p class="info-page__lead">Проверьте состав заказа, контактные данные, способ получения и оплаты.</p>
+<p class="info-page__lead">Оформление заказа для зарегистрированного покупателя. Проверьте контактные данные и параметры доставки.</p>
 <form class="checkout-page__form" data-checkout-form>
 <div class="checkout-content">
 <section class="checkout__block">
 <div class="checkout__header"><h2 class="checkout__title">Товары</h2><button type="button" class="checkout__clear text-button" data-checkout-clear>Очистить</button></div>
 <ul class="checkout-list" data-checkout-items></ul>
 </section>
-<section class="checkout__block">
-<h2 class="checkout__title">Покупатель</h2>
-<div class="checkout-form-grid">
-<label>Фамилия, имя и отчество<input name="name" autocomplete="name" required placeholder="Ваше имя"></label>
-<label>E-mail<input name="email" type="email" autocomplete="email" required placeholder="E-mail"></label>
-<label>Телефон<input name="phone" type="tel" autocomplete="tel" required placeholder="+7 (___) ___-__-__"></label>
+<section class="checkout__block checkout-buyer" data-checkout-registered>
+<div class="checkout__head"><h2 class="checkout__title">Покупатель</h2><button class="button button--sm button--inverse" type="button" data-checkout-edit-user>Изменить</button></div>
+<div class="checkout-card__user" data-checkout-user-card>
+<div class="checkout-card__user-column"><strong class="checkout-card__user-title" data-saved-user-name>Данные покупателя</strong><span class="checkout-card__user-text" data-saved-user-email></span><span class="checkout-card__user-text" data-saved-user-phone></span></div>
+<span class="checkout-card__user-label" aria-hidden="true">✓</span></div>
+<div class="checkout-form-grid" data-checkout-user-fields hidden>
+<label>Фамилия, имя и отчество<input name="name" autocomplete="name" placeholder="Ваше имя"></label>
+<label>E-mail<input name="email" type="email" autocomplete="email" placeholder="E-mail"></label>
+<label>Телефон<input name="phone" type="tel" autocomplete="tel" placeholder="+7 (___) ___-__-__"></label>
 </div>
 </section>
 <section class="checkout__block">
