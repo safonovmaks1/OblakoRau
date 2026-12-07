@@ -37,10 +37,15 @@
 	color: var(--color-text-primary);
 }
 .catalog-nav .catalog-nav__dropdown a:hover { background: var(--color-surface-secondary); opacity: 1; }
-.catalog-nav__dropdown--more { top: 100%; right: 0; left: auto; }
-.catalog-nav__more { display: flex; }
+.catalog-nav__dropdown--more { top: 100%; right: 0; left: auto; min-width: 250px; max-height: min(70vh, 520px); overflow-y: auto; padding: 8px 0; }
+.catalog-nav__more-group { display: grid; padding: 4px 0; border-bottom: 1px solid var(--color-border); }
+.catalog-nav__more-group:last-child { border-bottom: 0; }
+.catalog-nav__more-link { display: flex; min-height: 38px; align-items: center; padding: 9px 16px; color: var(--color-text-primary); font-size: 12px; text-decoration: none; text-transform: none; }
+.catalog-nav__more-link--sub { padding-left: 28px; color: var(--color-text-secondary); font-size: 11px; font-weight: 400; }
+.catalog-nav__more-link:hover { background: var(--color-surface-secondary); opacity: 1; }
+.catalog-nav__more { display: none; }\n.catalog-nav__more.is-visible { display: flex; }
 .catalog-nav__dropdown--more { display: none; }
-.catalog-nav__dropdown--more.is-open { display: grid; }
+.catalog-nav__dropdown--more.is-open { display: grid; }\n.catalog-nav__item.is-overflowed { display: none !important; }\n.catalog-nav__inner > a.is-overflowed { display: none !important; }
 
 // МОБИЛЬНОЕ МЕНЮ
 .mobile-menu-overlay {
