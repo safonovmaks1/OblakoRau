@@ -394,3 +394,16 @@
 .product-extra__panel dt, .product-extra__panel dd { margin: 0; padding: 12px 0; border-bottom: 1px solid var(--color-border); font-size: 13px; }
 .product-extra__panel dt { color: var(--color-text-secondary); }
 @media (max-width: 767.98px) { .product-gallery > img { max-height: 360px; } .product-extra { margin-top: 36px; } }
+
+
+/* ДЕЙСТВИЯ В КАРТОЧКЕ ТОВАРА */
+.product-card__actions { display: none; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 16px; }
+.product-card:hover .product-card__actions { display: grid; }
+.product-card__variant { grid-column: 1 / -1; width: 100%; min-height: 36px; padding: 0 9px; border: 1px solid var(--color-border); border-radius: 3px; background: #fff; color: var(--color-text-primary); font: inherit; font-size: 11px; }
+.product-card__counter { display: flex; min-height: 36px; align-items: center; justify-content: space-between; border: 1px solid var(--color-border); }
+.product-card__counter button { width: 30px; height: 34px; border: 0; background: transparent; cursor: pointer; }
+.product-card__counter button:disabled { opacity: .35; cursor: not-allowed; }
+.product-card__counter output { font-size: 12px; }
+.product-card__actions > .button { min-height: 36px; padding: 0 8px; font-size: 10px; }
+.product-card__quick-buy { grid-column: 1 / -1; min-height: 34px; border: 1px solid var(--color-border); background: #fff; color: var(--color-text-primary); font: inherit; font-size: 10px; cursor: pointer; }
+@media (max-width: 767.98px) { .product-card__actions { display: grid; } .product-card:hover .product-card__actions { display: grid; } }
