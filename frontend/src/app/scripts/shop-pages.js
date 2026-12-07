@@ -238,10 +238,10 @@ function renderProduct(app) {
 		try { app.cart.addItem({ id: product.id, variantId: variant.id, stock: variant.stock }, quantity); add.textContent = 'Добавлено в корзину'; }
 		catch (error) { add.textContent = error.message; }
 	});
-	quickBuy?.addEventListener('click', () => {
-		try { app.cart.addItem({ id: product.id, variantId: selectedVariant().id, stock: selectedVariant().stock }, quantity); location.href = '/checkout.html'; }
-		catch (error) { quickBuy.textContent = error.message; }
-	});
+	if (quickBuy) {
+		quickBuy.dataset.modalOpen = '#buy';
+		quickBuy.dataset.buyProduct = product.title;
+	}
 	document.querySelectorAll('[data-product-info]').forEach((button) => button.addEventListener('click', () => {
 		if (button.dataset.productInfo === 'delivery') {
 			const tab = document.querySelector('[data-product-tab="delivery"]');
