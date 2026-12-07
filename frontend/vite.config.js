@@ -6,50 +6,22 @@ import handlebars from 'vite-plugin-handlebars';
 const rootDir = fileURLToPath(new URL('.', import.meta.url));
 
 export default defineConfig({
-	plugins: [
-		handlebars({
-			partialDirectory: resolve(rootDir, 'src/partials'),
-			context: {
-				siteName: 'OBLAKO RAI',
-			},
-		}),
-	],
-
-	server: {
-		host: '127.0.0.1',
-		port: 5173,
-		strictPort: true,
-	},
-
+	plugins: [handlebars({ partialDirectory: resolve(rootDir, 'src/partials'), context: { siteName: 'OBLAKO RAI' } })],
+	server: { host: '127.0.0.1', port: 5173, strictPort: true },
 	build: {
-		outDir: 'dist',
-		emptyOutDir: true,
-		assetsDir: 'assets',
-		sourcemap: true,
-
-		rollupOptions: {
-			input: {
-				main: resolve(rootDir, 'index.html'),
-				catalog: resolve(rootDir, 'catalog.html'),
-				product: resolve(rootDir, 'product.html'),
-				favorites: resolve(rootDir, 'favorites.html'),
-				cart: resolve(rootDir, 'cart.html'),
-				account: resolve(rootDir, 'account.html'),
-				about: resolve(rootDir, 'about.html'),
-				payment: resolve(rootDir, 'payment.html'),
-				delivery: resolve(rootDir, 'delivery.html'),
-				brands: resolve(rootDir, 'brands.html'),
-				contacts: resolve(rootDir, 'contacts.html'),
-				policy: resolve(rootDir, 'policy.html'),
-				reviews: resolve(rootDir, 'reviews.html'),
-				faq: resolve(rootDir, 'faq.html'),
-				warranty: resolve(rootDir, 'warranty.html'),
-				blog: resolve(rootDir, 'blog.html'),
-				blogCapsule: resolve(rootDir, 'blog/capsule-wardrobe.html'),
-				blogCare: resolve(rootDir, 'blog/care-for-clothes.html'),
-				valentino: resolve(rootDir, 'brands/valentino.html'),
-				uiKit: resolve(rootDir, 'src/pages/ui-kit/index.html'),
-			},
-		},
+		outDir: 'dist', emptyOutDir: true, assetsDir: 'assets', sourcemap: true,
+		rollupOptions: { input: {
+			main: resolve(rootDir, 'index.html'), catalog: resolve(rootDir, 'catalog.html'),
+			product: resolve(rootDir, 'product.html'), favorites: resolve(rootDir, 'favorites.html'),
+			cart: resolve(rootDir, 'cart.html'), checkout: resolve(rootDir, 'checkout.html'),
+			account: resolve(rootDir, 'account.html'), about: resolve(rootDir, 'about.html'),
+			payment: resolve(rootDir, 'payment.html'), delivery: resolve(rootDir, 'delivery.html'),
+			brands: resolve(rootDir, 'brands.html'), contacts: resolve(rootDir, 'contacts.html'),
+			policy: resolve(rootDir, 'policy.html'), reviews: resolve(rootDir, 'reviews.html'),
+			faq: resolve(rootDir, 'faq.html'), warranty: resolve(rootDir, 'warranty.html'),
+			blog: resolve(rootDir, 'blog.html'), blogCapsule: resolve(rootDir, 'blog/capsule-wardrobe.html'),
+			blogCare: resolve(rootDir, 'blog/care-for-clothes.html'), valentino: resolve(rootDir, 'brands/valentino.html'),
+			uiKit: resolve(rootDir, 'src/pages/ui-kit/index.html'),
+		} },
 	},
 });

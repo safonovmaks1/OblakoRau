@@ -1,18 +1,13 @@
 <!doctype html>
 <html lang="ru">
-<head>
-	<meta charset="UTF-8" />
-	<meta name="viewport" content="width=device-width, initial-scale=1.0" />
-	<meta name="theme-color" content="#ffffff" />
-	<meta name="description" content="OBLAKO RAI — каталог брендовой одежды, обуви, сумок и аксессуаров." />
-	<title>Корзина — OBLAKO RAI</title>
-</head>
-<body>
-<div class="site">
+<head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><meta name="theme-color" content="#ffffff"><meta name="description" content="Корзина OBLAKO RAI."><title>Корзина — OBLAKO RAI</title></head>
+<body><div class="site">
 {{> header}}
-<main class="shop-page" data-page="cart"><div class="container"><nav class="breadcrumbs" aria-label="Хлебные крошки"><a href="/">Главная</a><span>Корзина</span></nav><header class="shop-page__header shop-page__header--row"><div><p class="eyebrow">ВАШ ЗАКАЗ</p><h1>Корзина</h1><p class="shop-page__lead" data-cart-page-count>0 товаров</p></div><button class="text-button" type="button" data-cart-clear>Очистить корзину</button></header><div class="cart-layout"><section class="cart-list" data-cart-items></section><aside class="cart-summary" data-cart-summary hidden><p class="eyebrow">ИТОГО</p><div class="cart-summary__row"><span>Сумма заказа</span><strong data-cart-total>0 ₽</strong></div><p class="cart-summary__hint">Стоимость доставки рассчитывается при оформлении.</p><button class="button cart-summary__checkout" type="button" disabled>Оформление заказа — скоро</button></aside></div><div class="shop-empty-state" data-cart-empty hidden><h2>Корзина пока пуста</h2><p>Добавьте товары из каталога, чтобы продолжить покупки.</p><a class="button" href="/catalog.html">Перейти в каталог</a></div><div data-demo-note></div></div></main>
+<main class="shop-page" data-page="cart"><div class="container">
+<nav class="breadcrumbs" aria-label="Хлебные крошки"><a href="/">Главная</a><span>Корзина</span></nav>
+<header class="shop-page__header shop-page__header--row"><div><p class="eyebrow">ВАШ ЗАКАЗ</p><h1>Корзина</h1><p class="shop-page__lead" data-cart-page-count>0 товаров</p></div><button class="text-button" type="button" data-cart-clear>Очистить корзину</button></header>
+<div class="cart-layout"><section class="cart-list" data-cart-items></section><aside class="cart-summary" data-cart-summary hidden><p class="eyebrow">ИТОГО</p><div class="cart-summary__row"><span>Сумма заказа</span><strong data-cart-total>0 ₽</strong></div><p class="cart-summary__hint">Доставка и оплата в этой версии демонстрационные.</p><a class="button cart-summary__checkout" data-go-checkout href="/checkout.html">Перейти к оформлению</a></aside></div>
+<div class="shop-empty-state" data-cart-empty hidden><h2>Корзина пока пуста</h2><p>Добавьте товары из каталога, чтобы продолжить покупки.</p><a class="button" href="/catalog.html">Перейти в каталог</a></div><div data-demo-note></div>
+</div></main>
 {{> footer}}
-</div>
-<script type="module" src="/src/main.js"></script>
-</body>
-</html>
+</div><script type="module" src="/src/main.js"></script></body></html>
