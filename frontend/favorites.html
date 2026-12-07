@@ -4,13 +4,42 @@
 	<meta charset="UTF-8" />
 	<meta name="viewport" content="width=device-width, initial-scale=1.0" />
 	<meta name="theme-color" content="#ffffff" />
-	<meta name="description" content="OBLAKO RAI — каталог брендовой одежды, обуви, сумок и аксессуаров." />
-	<title>Избранное — OBLAKO RAI</title>
+	<meta name="description" content="Избранные товары OBLAKO RAI." />
+	<title>Избранные товары — OBLAKO RAI</title>
 </head>
 <body>
 <div class="site">
 {{> header}}
-<main class="shop-page" data-page="favorites"><div class="container"><header class="shop-page__header shop-page__header--row"><div><h1>Избранные товары</h1></div><button class="text-button" type="button" data-favorites-clear>Очистить список</button></header><nav class="breadcrumbs" aria-label="Хлебные крошки"><a href="/">Главная</a><span>Личный кабинет</span><span>Избранные товары</span></nav><div class="favorites-layout"><aside class="favorites-sidebar"><a class="favorites-sidebar__link" href="/account.html">Личный кабинет</a></aside><div class="product-grid" data-favorites-grid></div></div><div class="shop-empty-state" data-favorites-empty hidden><h2>Пока ничего не сохранено</h2><p>Добавляйте понравившиеся товары в избранное — они появятся здесь.</p><a class="button" href="/catalog.html">Перейти в каталог</a></div></div></main>
+<main class="shop-page favorites-page" data-page="favorites">
+	<section class="container">
+		<header class="shop-page__header shop-page__header--row favorites-page__header">
+			<h1>Избранные товары</h1>
+			<button class="text-button" type="button" data-favorites-clear>Очистить</button>
+		</header>
+		<nav class="breadcrumbs" aria-label="Хлебные крошки">
+			<a href="/">Главная</a>
+			<a href="/account.html">Личный кабинет</a>
+			<span aria-current="page">Избранные товары</span>
+		</nav>
+		<div class="favorites-layout">
+			<aside class="favorites-sidebar">
+				<nav class="left-menu" aria-label="Дополнительное меню">
+					<ul class="left-menu__list">
+						<li class="left-menu__item"><a class="left-menu__link" href="/account.html">Личный кабинет</a></li>
+					</ul>
+				</nav>
+			</aside>
+			<div class="favorites-content">
+				<ul class="favorite__list product-grid" data-favorites-grid></ul>
+				<div class="shop-empty-state" data-favorites-empty hidden>
+					<h2>Список избранных элементов пуст</h2>
+					<p>Добавляйте понравившиеся товары в избранное — они появятся здесь.</p>
+					<a class="button" href="/catalog.html">Перейти в каталог</a>
+				</div>
+			</div>
+		</div>
+	</section>
+</main>
 {{> footer}}
 </div>
 <script type="module" src="/src/main.js"></script>
