@@ -52,7 +52,7 @@ export function initContactMap() {
 		frame.title = 'Карта расположения OBLAKO RAI';
 		frame.loading = 'lazy';
 		frame.src = 'https://yandex.ru/map-widget/v1/?ll=37.59254%2C55.76497&z=16&pt=37.59254%2C55.76497%2Cpm2rdm';
-		frame.style.cssText = 'width:100%;height:100%;min-height:620px;border:0;';
+		frame.style.cssText = 'display:block;width:100%;height:100%;min-height:inherit;border:0;';
 		mapElement.replaceChildren(frame);
 	});
 }

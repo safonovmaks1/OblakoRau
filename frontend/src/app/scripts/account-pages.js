@@ -36,7 +36,7 @@ function createOrderCard(order, app, details = true) {
 	date.textContent = `${meta.date} · ${meta.count} товар(ов) · ${formatPrice(order.total)}`;
 	const status = document.createElement('span');
 	status.className = 'account-order__status';
-	status.textContent = ({ pending: 'Ожидает обработки', delivered: 'Доставлен', canceled: 'Отменён' })[order.status] || 'Принят';
+	status.textContent = order.status === 'delivered' ? 'Заказ доставлен ' + new Date(order.createdAt).toLocaleDateString('ru-RU') : order.status === 'canceled' ? 'Заказ отменён ' + new Date(order.createdAt).toLocaleDateString('ru-RU') : 'Ожидает обработки';
 	header.append(title, date, status);
 
 	const actions = document.createElement('div');
@@ -71,13 +71,28 @@ function createOrderCard(order, app, details = true) {
 		const paymentTitle = document.createElement('h4'); paymentTitle.className = 'order-card__subtitle'; paymentTitle.textContent = 'Оплата';
 		const paymentText = document.createElement('p'); paymentText.className = 'order-card__text'; paymentText.textContent = order.customer?.payment || 'Способ оплаты не выбран';
 		const paymentStatus = document.createElement('span'); paymentStatus.className = 'order-card__status'; paymentStatus.textContent = 'Не оплачено';
-		payment.append(paymentTitle, paymentText, paymentStatus);
+		const paymentActions = document.createElement('div'); paymentActions.className = 'order-card__payment-actions';
+		const payButton = document.createElement('button'); payButton.type = 'button'; payButton.className = 'button button--sm'; payButton.textContent = 'Оплатить';
+		const payMessage = document.createElement('p'); payMessage.className = 'order-card__payment-message'; payMessage.hidden = true; payMessage.textContent = 'Платёжный сервис не подключён. Оплата по этому заказу не выполнялась.';
+		payButton.addEventListener('click', () => { payMessage.hidden = !payMessage.hidden; });
+		const changeButton = document.createElement('button'); changeButton.type = 'button'; changeButton.className = 'text-button'; changeButton.textContent = 'Сменить способ оплаты';
+		const changeWrap = document.createElement('div'); changeWrap.className = 'order-card__payment-change'; changeWrap.hidden = true;
+		const select = document.createElement('select'); select.className = 'shop-select';
+		['Наличные курьеру (демо)', 'Перевод на карту (демо)', 'Онлайн-оплата — не подключена'].forEach((value) => { const option = document.createElement('option'); option.value = value; option.textContent = value; select.append(option); });
+		select.value = order.customer?.payment || select.options[0].value;
+		const save = document.createElement('button'); save.type = 'button'; save.className = 'button button--inverse button--sm'; save.textContent = 'Сохранить';
+		save.addEventListener('click', () => { const orders = getOrders().map((item) => item.number === order.number ? { ...item, customer: { ...item.customer, payment: select.value } } : item); write(ORDERS_KEY, orders); paymentText.textContent = select.value; changeWrap.hidden = true; changeButton.textContent = 'Способ оплаты сохранён'; });
+		changeButton.addEventListener('click', () => { changeWrap.hidden = !changeWrap.hidden; });
+		changeWrap.append(select, save); paymentActions.append(payButton, changeButton, changeWrap, payMessage);
+		payment.append(paymentTitle, paymentText, paymentStatus, paymentActions);
 		const delivery = document.createElement('section');
 		delivery.className = 'order-card__section';
 		const deliveryTitle = document.createElement('h4'); deliveryTitle.className = 'order-card__subtitle'; deliveryTitle.textContent = 'Доставка';
 		const deliveryText = document.createElement('p'); deliveryText.className = 'order-card__text'; deliveryText.textContent = [order.customer?.delivery, order.customer?.city, order.customer?.address].filter(Boolean).join(' · ') || 'Данные доставки не указаны';
 		delivery.append(deliveryTitle, deliveryText);
 		actions.className = 'order-card__footer account-order__actions';
+		const cancel = document.createElement('a'); cancel.className = 'button button--inverse'; cancel.href = '/order-canceled.html?id=' + encodeURIComponent(order.number); cancel.textContent = 'Отменить заказ';
+		actions.append(cancel);
 		card.append(header, payment, delivery, actions);
 	} else {
 		card.className = 'history-item account-order';
