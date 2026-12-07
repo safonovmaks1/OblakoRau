@@ -132,7 +132,7 @@ function renderProduct(app) {
 	}
 	const image = root.querySelector('[data-product-image]');
 	const thumbs = root.querySelector('[data-product-thumbs]');
-	const title = root.querySelector('[data-product-title]');
+	const title = document.querySelector('[data-product-title]');
 	const brand = root.querySelector('[data-product-brand]');
 	const sku = root.querySelector('[data-product-sku]');
 	const price = root.querySelector('[data-product-price]');
@@ -259,8 +259,8 @@ function renderCart(app) {
 function renderCheckout(app) {
 	const form = document.querySelector('[data-checkout-form]');
 	if (!form) return;
-	const summary = form.querySelector('[data-checkout-summary]');
-	const totalNode = form.querySelector('[data-checkout-total]');
+	const summary = document.querySelector('[data-checkout-summary]');
+	const totalNode = document.querySelector('[data-checkout-total]');
 	const items = app.cart.getState().items;
 	const amount = items.reduce((sum, item) => {
 		const p = products.find((product) => product.id === item.productId);
@@ -286,6 +286,7 @@ function renderCheckout(app) {
 		try {
 			const orders = JSON.parse(localStorage.getItem('oblako-rau-demo-orders') || '[]');
 			orders.push(order); localStorage.setItem('oblako-rau-demo-orders', JSON.stringify(orders));
+			localStorage.setItem('oblako-rau-demo-user', JSON.stringify({ name: data.name, email: data.email, phone: data.phone }));
 		} catch { /* Хранилище браузера может быть недоступно */ }
 		app.cart.clear();
 		form.hidden = true;
@@ -293,6 +294,7 @@ function renderCheckout(app) {
 		if (result) {
 			result.hidden = false;
 			result.querySelector('[data-order-number]').textContent = order.number;
+			const link = document.createElement('a'); link.className = 'button'; link.href = `/order-details.html?id=${encodeURIComponent(order.number)}`; link.textContent = 'Посмотреть заказ'; result.append(link);
 			const link = document.createElement('a'); link.className = 'button'; link.href = `/order-details.html?id=${encodeURIComponent(order.number)}`; link.textContent = 'Посмотреть заказ'; result.append(link);
 		}
 	});

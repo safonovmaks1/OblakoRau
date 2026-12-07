@@ -2,6 +2,7 @@ import { products, formatPrice } from '../../data/products.js';
 
 const USER_KEY = 'oblako-rau-demo-user';
 const ORDERS_KEY = 'oblako-rau-demo-orders';
+const SUBSCRIPTION_KEY = 'oblako-rau-demo-subscription';
 
 function read(key, fallback) {
 	try { return JSON.parse(localStorage.getItem(key) || 'null') ?? fallback; }
@@ -68,7 +69,7 @@ function createOrderCard(order, app, details = true) {
 function renderOrders(app, status) {
 	const root = document.querySelector('[data-orders-list]');
 	if (!root) return;
-	const orders = getOrders().filter((order) => status === 'all' || order.status === status);
+	const orders = getOrders().filter((order) => status === 'all' || (status === 'history' ? ['delivered', 'canceled'].includes(order.status) : order.status === status));
 	root.replaceChildren();
 	const empty = document.querySelector('[data-orders-empty]');
 	if (empty) empty.hidden = orders.length > 0;
@@ -153,6 +154,25 @@ export function initAccountPages(app) {
 			const data = Object.fromEntries(new FormData(profile));
 			write(USER_KEY, { ...getUser(), ...data });
 			message(profile, 'Изменения сохранены в этом браузере.');
+		});
+	}
+
+	const subscription = document.querySelector('[data-subscription-form]');
+	if (subscription) {
+		const saved = read(SUBSCRIPTION_KEY, {});
+		if (saved.email) subscription.elements.email.value = saved.email;
+		if (saved.news) subscription.elements.news.checked = true;
+		if (saved.format) {
+			const format = subscription.querySelector('[name="format"][value="' + saved.format + '"]');
+			if (format) format.checked = true;
+		}
+		subscription.addEventListener('submit', (event) => {
+			event.preventDefault();
+			if (!subscription.reportValidity()) return;
+			const data = Object.fromEntries(new FormData(subscription));
+			data.news = subscription.elements.news.checked;
+			write(SUBSCRIPTION_KEY, data);
+			message(subscription, 'Настройки подписки сохранены локально. Рассылка не подключена.');
 		});
 	}
 
