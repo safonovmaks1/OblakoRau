@@ -1,0 +1,26 @@
+// ХЛЕБНЫЕ КРОШКИ — СТИЛЬ СТАРОГО ПРОЕКТА В НОВОЙ СИСТЕМЕ
+.breadcrumbs {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0;
+  margin: 0 0 2.5rem;
+  color: var(--color-text-muted);
+  font-size: 13px;
+  line-height: 1.5;
+}
+.breadcrumbs > * { display: inline-flex; align-items: center; }
+.breadcrumbs > * + *::before {
+  margin: 0 .5rem;
+  color: var(--color-text-muted);
+  content: '—';
+  user-select: none;
+}
+.breadcrumbs a {
+  color: var(--color-text-muted);
+  text-decoration: none;
+  transition: color .2s ease;
+}
+.breadcrumbs a:hover { color: var(--color-text-primary); }
+.breadcrumbs span { color: var(--color-text-primary); pointer-events: none; }
+@media (max-width: 600px) { .breadcrumbs { margin-bottom: 1.75rem; font-size: 11px; } }
