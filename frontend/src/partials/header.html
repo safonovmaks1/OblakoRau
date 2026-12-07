@@ -2,57 +2,26 @@
 	<div class="header-top">
 		<div class="container header-top__inner">
 			<nav class="header-top__links" aria-label="Информация">
-				<a href="/about.html">О нас</a>
-				<a href="/payment.html">Оплата</a>
-				<a href="/delivery.html">Доставка</a>
-				<a href="/brands.html">Бренды</a>
-				<a href="/blog.html">Блог</a>
-				<a href="/contacts.html">Контакты</a>
+				<a href="/about.html">О нас</a><a href="/payment.html">Оплата</a><a href="/delivery.html">Доставка</a>
+				<a href="/brands.html">Бренды</a><a href="/blog.html">Блог</a><a href="/contacts.html">Контакты</a>
 			</nav>
 		</div>
 	</div>
 
 	<div class="header-main">
 		<div class="container header-main__inner">
-			<button class="mobile-menu-toggle" type="button" aria-label="Открыть меню" aria-expanded="false" data-mobile-menu-toggle><span></span><span></span></button>
-			<a class="logo" href="/" aria-label="OBLAKO RAI — главная">
-				<span class="logo__name">OBLAKO</span>
-				<span class="logo__sub">RAI</span>
-			</a>
-
+			<button class="mobile-menu-toggle" type="button" aria-label="Открыть меню" aria-expanded="false" aria-controls="mobile-menu" data-mobile-menu-toggle>
+				<span></span><span></span><span></span>
+			</button>
+			<a class="logo" href="/" aria-label="OBLAKO RAI — главная"><span class="logo__name">OBLAKO</span><span class="logo__sub">RAI</span></a>
 			<form class="search" role="search" action="/catalog.html">
 				<input class="search__input" type="search" name="q" placeholder="Поиск" aria-label="Поиск товаров" />
-				<button class="search__button" type="submit" aria-label="Найти">
-					<svg viewBox="0 0 24 24" aria-hidden="true">
-						<circle cx="10.8" cy="10.8" r="6.3" />
-						<path d="m16 16 4.2 4.2" />
-					</svg>
-				</button>
+				<button class="search__button" type="submit" aria-label="Найти"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.3" /><path d="m16 16 4.2 4.2" /></svg></button>
 			</form>
-
 			<div class="header-actions">
-				<a class="header-actions__item" href="/account.html" aria-label="Личный кабинет">
-					<svg viewBox="0 0 24 24" aria-hidden="true">
-						<circle cx="12" cy="8" r="3.5" />
-						<path d="M5 20c.5-3.4 3.2-5.5 7-5.5s6.5 2.1 7 5.5" />
-					</svg>
-				</a>
-
-				<a class="header-actions__item header-actions__favorites" href="/favorites.html" aria-label="Избранное">
-					<svg viewBox="0 0 24 24" aria-hidden="true">
-						<path d="M20.4 4.8a5 5 0 0 0-7.1 0L12 6.1l-1.3-1.3a5 5 0 0 0-7.1 7.1l1.3 1.3L12 20.3l7.1-7.1 1.3-1.3a5 5 0 0 0 0-7.1Z" />
-					</svg>
-					<span class="header-actions__count" data-favorites-count aria-hidden="true">0</span>
-				</a>
-
-				<a class="header-actions__item header-actions__cart" href="/cart.html" aria-label="Корзина">
-					<svg viewBox="0 0 24 24" aria-hidden="true">
-						<path d="M3 4h2l2.2 11.2h10.5L20 7H6" />
-						<circle cx="9" cy="19" r="1.3" />
-						<circle cx="17" cy="19" r="1.3" />
-					</svg>
-					<span class="header-actions__count" data-cart-count>0</span>
-				</a>
+				<a class="header-actions__item" href="/account.html" aria-label="Личный кабинет"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="3.5" /><path d="M5 20c.5-3.4 3.2-5.5 7-5.5s6.5 2.1 7 5.5" /></svg></a>
+				<a class="header-actions__item header-actions__favorites" href="/favorites.html" aria-label="Избранное"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.4 4.8a5 5 0 0 0-7.1 0L12 6.1l-1.3-1.3a5 5 0 0 0-7.1 7.1l1.3 1.3L12 20.3l7.1-7.1 1.3-1.3a5 5 0 0 0 0-7.1Z" /></svg><span class="header-actions__count" data-favorites-count aria-hidden="true">0</span></a>
+				<a class="header-actions__item header-actions__cart" href="/cart.html" aria-label="Корзина"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4h2l2.2 11.2h10.5L20 7H6" /><circle cx="9" cy="19" r="1.3" /><circle cx="17" cy="19" r="1.3" /></svg><span class="header-actions__count" data-cart-count>0</span></a>
 			</div>
 		</div>
 	</div>
@@ -60,18 +29,45 @@
 	<nav class="catalog-nav" aria-label="Категории товаров">
 		<div class="container catalog-nav__inner">
 			<a href="/catalog.html">Каталог</a>
-			<a href="/catalog.html?category=clothing">Женская одежда</a>
-			<a href="/catalog.html?category=men-clothing">Мужская одежда</a>
-			<a href="/catalog.html?category=women-shoes">Женская обувь</a>
-			<a href="/catalog.html?category=men-shoes">Мужская обувь</a>
-			<a href="/catalog.html?category=bags">Женские сумки</a>
-			<a href="/catalog.html?category=men-bags">Мужские сумки</a>
-			<a href="/catalog.html?category=kids">Детская одежда</a>
-			<a href="/catalog.html?category=glasses">Очки</a>
-			<a href="/catalog.html?category=accessories">Аксессуары</a>
-			<a href="/catalog.html?category=sale">Sale</a>
-
-			<button class="catalog-nav__more" type="button" aria-label="Другие категории" aria-expanded="false" aria-haspopup="true">•••</button>
+			<div class="catalog-nav__item"><a href="/catalog.html?category=clothing">Женская одежда</a><div class="catalog-nav__dropdown"><a href="/catalog.html?category=clothing">Вся женская одежда</a><a href="/catalog.html?category=clothing&sub=outerwear">Верхняя одежда</a><a href="/catalog.html?category=clothing&sub=dresses">Платья</a><a href="/catalog.html?category=clothing&sub=trousers">Брюки и джинсы</a><a href="/catalog.html?category=clothing&sub=knitwear">Свитера и трикотаж</a><a href="/catalog.html?category=clothing&sub=shirts">Рубашки и блузы</a></div></div>
+			<div class="catalog-nav__item"><a href="/catalog.html?category=men-clothing">Мужская одежда</a><div class="catalog-nav__dropdown"><a href="/catalog.html?category=men-clothing">Вся мужская одежда</a><a href="/catalog.html?category=men-clothing&sub=outerwear">Верхняя одежда</a><a href="/catalog.html?category=men-clothing&sub=tshirts">Футболки и поло</a><a href="/catalog.html?category=men-clothing&sub=trousers">Брюки и джинсы</a><a href="/catalog.html?category=men-clothing&sub=shirts">Рубашки</a></div></div>
+			<div class="catalog-nav__item"><a href="/catalog.html?category=women-shoes">Женская обувь</a><div class="catalog-nav__dropdown"><a href="/catalog.html?category=women-shoes">Вся женская обувь</a><a href="/catalog.html?category=women-shoes&sub=boots">Сапоги и ботинки</a><a href="/catalog.html?category=women-shoes&sub=sneakers">Кроссовки и кеды</a><a href="/catalog.html?category=women-shoes&sub=shoes">Туфли и босоножки</a></div></div>
+			<div class="catalog-nav__item"><a href="/catalog.html?category=men-shoes">Мужская обувь</a><div class="catalog-nav__dropdown"><a href="/catalog.html?category=men-shoes">Вся мужская обувь</a><a href="/catalog.html?category=men-shoes&sub=boots">Ботинки</a><a href="/catalog.html?category=men-shoes&sub=sneakers">Кроссовки и кеды</a><a href="/catalog.html?category=men-shoes&sub=shoes">Туфли и мокасины</a></div></div>
+			<div class="catalog-nav__item"><a href="/catalog.html?category=bags">Женские сумки</a><div class="catalog-nav__dropdown"><a href="/catalog.html?category=bags">Все женские сумки</a><a href="/catalog.html?category=bags&sub=handbags">Сумки</a><a href="/catalog.html?category=bags&sub=clutches">Клатчи</a><a href="/catalog.html?category=bags&sub=backpacks">Рюкзаки</a><a href="/catalog.html?category=bags&sub=wallets">Кошельки</a></div></div>
+			<div class="catalog-nav__item"><a href="/catalog.html?category=men-bags">Мужские сумки</a><div class="catalog-nav__dropdown"><a href="/catalog.html?category=men-bags">Все мужские сумки</a><a href="/catalog.html?category=men-bags&sub=bags">Сумки и портфели</a><a href="/catalog.html?category=men-bags&sub=backpacks">Рюкзаки</a><a href="/catalog.html?category=men-bags&sub=wallets">Кошельки</a></div></div>
+			<div class="catalog-nav__item"><a href="/catalog.html?category=kids">Детская одежда</a><div class="catalog-nav__dropdown"><a href="/catalog.html?category=kids">Вся детская одежда</a><a href="/catalog.html?category=kids&sub=girls">Для девочек</a><a href="/catalog.html?category=kids&sub=boys">Для мальчиков</a></div></div>
+			<a href="/catalog.html?category=glasses">Очки</a><a href="/catalog.html?category=accessories">Аксессуары</a><a href="/catalog.html?category=sale">Sale</a>
+			<button class="catalog-nav__more" type="button" aria-label="Другие категории" aria-expanded="false" aria-haspopup="true" data-nav-more>•••</button>
+			<div class="catalog-nav__dropdown catalog-nav__dropdown--more" data-nav-more-menu><a href="/catalog.html?category=glasses">Очки</a><a href="/catalog.html?category=accessories">Аксессуары</a><a href="/catalog.html?category=sale">Распродажа</a></div>
 		</div>
 	</nav>
 </header>
+
+<div class="mobile-menu-overlay" data-mobile-menu-overlay></div>
+<aside class="mobile-menu" id="mobile-menu" aria-label="Мобильная навигация" aria-hidden="true" data-mobile-menu>
+	<div class="mobile-menu__head"><a class="mobile-menu__logo" href="/">OBLAKO RAI</a><button type="button" class="mobile-menu__close" aria-label="Закрыть меню" data-mobile-menu-close>×</button></div>
+	<div class="mobile-menu__viewport">
+		<section class="mobile-menu__panel is-active" data-menu-panel="main">
+			<p class="mobile-menu__caption">Меню</p>
+			<a class="mobile-menu__link" href="/catalog.html">Весь каталог <span>→</span></a>
+			<button class="mobile-menu__link" type="button" data-menu-open="catalog">Категории товаров <span>→</span></button>
+			<a class="mobile-menu__link" href="/about.html">О нас</a><a class="mobile-menu__link" href="/delivery.html">Доставка</a><a class="mobile-menu__link" href="/payment.html">Оплата</a><a class="mobile-menu__link" href="/brands.html">Бренды</a><a class="mobile-menu__link" href="/blog.html">Блог</a><a class="mobile-menu__link" href="/contacts.html">Контакты</a>
+			<div class="mobile-menu__quick"><a href="/account.html">Личный кабинет</a><a href="/favorites.html">Избранное <span data-favorites-count>0</span></a><a href="/cart.html">Корзина <span data-cart-count>0</span></a></div>
+		</section>
+		<section class="mobile-menu__panel" data-menu-panel="catalog">
+			<button class="mobile-menu__back" type="button" data-menu-back>← Назад</button><p class="mobile-menu__caption">Каталог</p>
+			<a class="mobile-menu__link" href="/catalog.html">Все товары</a>
+			<button class="mobile-menu__link" type="button" data-menu-open="women">Женская одежда <span>→</span></button>
+			<button class="mobile-menu__link" type="button" data-menu-open="men">Мужская одежда <span>→</span></button>
+			<a class="mobile-menu__link" href="/catalog.html?category=women-shoes">Женская обувь</a><a class="mobile-menu__link" href="/catalog.html?category=men-shoes">Мужская обувь</a><a class="mobile-menu__link" href="/catalog.html?category=bags">Женские сумки</a><a class="mobile-menu__link" href="/catalog.html?category=men-bags">Мужские сумки</a><a class="mobile-menu__link" href="/catalog.html?category=kids">Детская одежда</a><a class="mobile-menu__link" href="/catalog.html?category=glasses">Очки</a><a class="mobile-menu__link" href="/catalog.html?category=accessories">Аксессуары</a><a class="mobile-menu__link" href="/catalog.html?category=sale">Sale</a>
+		</section>
+		<section class="mobile-menu__panel" data-menu-panel="women">
+			<button class="mobile-menu__back" type="button" data-menu-back>← Каталог</button><p class="mobile-menu__caption">Женская одежда</p>
+			<a class="mobile-menu__link" href="/catalog.html?category=clothing">Вся женская одежда</a><a class="mobile-menu__link" href="/catalog.html?category=clothing&sub=outerwear">Верхняя одежда</a><a class="mobile-menu__link" href="/catalog.html?category=clothing&sub=dresses">Платья</a><a class="mobile-menu__link" href="/catalog.html?category=clothing&sub=trousers">Брюки и джинсы</a><a class="mobile-menu__link" href="/catalog.html?category=clothing&sub=knitwear">Свитера и трикотаж</a><a class="mobile-menu__link" href="/catalog.html?category=clothing&sub=shirts">Рубашки и блузы</a>
+		</section>
+		<section class="mobile-menu__panel" data-menu-panel="men">
+			<button class="mobile-menu__back" type="button" data-menu-back>← Каталог</button><p class="mobile-menu__caption">Мужская одежда</p>
+			<a class="mobile-menu__link" href="/catalog.html?category=men-clothing">Вся мужская одежда</a><a class="mobile-menu__link" href="/catalog.html?category=men-clothing&sub=outerwear">Верхняя одежда</a><a class="mobile-menu__link" href="/catalog.html?category=men-clothing&sub=tshirts">Футболки и поло</a><a class="mobile-menu__link" href="/catalog.html?category=men-clothing&sub=trousers">Брюки и джинсы</a><a class="mobile-menu__link" href="/catalog.html?category=men-clothing&sub=shirts">Рубашки</a>
+		</section>
+	</div>
+</aside>
