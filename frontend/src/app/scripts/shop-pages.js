@@ -336,15 +336,25 @@ function renderFavorites(app) {
 	const empty = document.querySelector('[data-favorites-empty]');
 	const clear = document.querySelector('[data-favorites-clear]');
 	if (!grid) return;
+	const layout = document.querySelector('.favorites-layout');
 	const update = () => {
 		grid.replaceChildren();
 		const ids = app.favorites.getState().items;
-		const items = products.filter((p) => ids.includes(p.id));
+		const items = products.filter((product) => ids.includes(product.id));
 		empty.hidden = items.length > 0;
-		items.forEach((p) => grid.append(createProductCard(p, app)));
+		layout?.classList.toggle('is-empty', items.length === 0);
+		items.forEach((product) => {
+			const item = el('li', 'favorite__item');
+			item.append(createProductCard(product, app));
+			grid.append(item);
+		});
 	};
-	clear?.addEventListener('click', () => { app.favorites.getState().items.forEach((id) => app.favorites.removeItem(id)); update(); });
-	app.favorites.subscribe(update); update();
+	clear?.addEventListener('click', () => {
+		app.favorites.getState().items.forEach((id) => app.favorites.removeItem(id));
+		update();
+	});
+	app.favorites.subscribe(update);
+	update();
 }
 
 function renderCart(app) {
