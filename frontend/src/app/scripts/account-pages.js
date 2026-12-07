@@ -28,29 +28,29 @@ function orderLabel(order) {
 }
 function createOrderCard(order, app, details = true) {
 	const card = document.createElement('article');
-	card.className = 'account-order';
+	card.className = order.status === 'pending' ? 'order-card account-order' : 'history-item account-order';
 	const meta = orderLabel(order);
 	const header = document.createElement('div');
-	header.className = 'account-order__header';
+	header.className = 'history-item__header account-order__header';
 	const title = document.createElement('h3');
 	title.textContent = `Заказ № ${order.number}`;
 	const date = document.createElement('p');
 	date.textContent = `${meta.date} · ${meta.count} товар(ов) · ${formatPrice(order.total)}`;
 	const status = document.createElement('span');
-	status.className = 'account-order__status';
+	status.className = 'history-item__status account-order__status';
 	status.textContent = ({ pending: 'Ожидает обработки', delivered: 'Доставлен', canceled: 'Отменён' })[order.status] || 'Принят';
 	header.append(title, date, status);
 	const actions = document.createElement('div');
-	actions.className = 'account-order__actions';
+	actions.className = 'history-item__footer account-order__actions';
 	if (details) {
 		const link = document.createElement('a');
-		link.className = 'button button--secondary';
+		link.className = 'button';
 		link.href = `/order-details.html?id=${encodeURIComponent(order.number)}`;
 		link.textContent = 'Подробнее о заказе';
 		actions.append(link);
 	}
 	const repeat = document.createElement('button');
-	repeat.type = 'button'; repeat.className = 'button button--secondary'; repeat.textContent = 'Повторить заказ';
+	repeat.type = 'button'; repeat.className = 'button button--inverse'; repeat.textContent = 'Повторить заказ';
 	repeat.addEventListener('click', () => {
 		let added = 0;
 		order.items.forEach((item) => {
@@ -233,6 +233,8 @@ export function initAccountPages(app) {
 	renderOrders(app, document.body.dataset.ordersStatus || 'all');
 	renderOrderDetails(app);
 
+	document.querySelectorAll('[data-account-sidebar]').forEach((nav) => nav.querySelectorAll('a').forEach((link) => { if (link.pathname === location.pathname) { link.classList.add('is-active'); link.setAttribute('aria-current', 'page'); } }));
+	document.querySelectorAll('[data-password-toggle]').forEach((button) => button.addEventListener('click', () => { const input = button.parentElement.querySelector('input'); if (input) input.type = input.type === 'password' ? 'text' : 'password'; }));
 	document.querySelectorAll('[data-demo-logout]').forEach((button) => button.addEventListener('click', () => {
 		localStorage.removeItem(USER_KEY); location.href = '/account.html';
 	}));

@@ -1,10 +1,25 @@
 <!doctype html>
-<html lang="ru"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><title>Профиль — OBLAKO RAI</title></head>
-<body><div class="site">{{> header}}<main class="info-page account-page"><div class="container">
+<html lang="ru"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><meta name="theme-color" content="#ffffff"><title>Профиль пользователя — OBLAKO RAI</title></head>
+<body ><div class="site">{{> header}}<main class="info-page account-page"><div class="container">
 <nav class="breadcrumbs" aria-label="Хлебные крошки"><a href="/">Главная</a><a href="/user.html">Личный кабинет</a><span>Профиль</span></nav>
-<header class="info-page__header"><p class="eyebrow">OBLAKO RAI / ACCOUNT</p><h1>Профиль пользователя</h1></header>
-<div class="account-layout"><aside class="account-sidebar"><a href="/user.html">Личный кабинет</a><a href="/user-current-order.html">Текущие заказы</a><a href="/user-history-order.html">История заказов</a><a class="is-active" href="/user-profile.html">Профиль</a></aside>
-<div class="account-content"><section class="account-section"><h2>Личные данные</h2><form class="demo-form" data-profile-form><label>Фамилия, имя и отчество<input name="name" required autocomplete="name"></label><label>Email<input name="email" type="email" required autocomplete="email"></label><label>Телефон<input name="phone" type="tel" required autocomplete="tel"></label><button class="button" type="submit">Сохранить изменения</button><p class="demo-form__message" data-form-message aria-live="polite" hidden></p></form></section>
-<section class="account-section"><h2>Сменить пароль</h2><form class="demo-form" data-password-form><label>Новый пароль<input name="password" type="password" required minlength="6" autocomplete="new-password"></label><label>Подтверждение пароля<input name="confirm_password" type="password" required minlength="6" autocomplete="new-password"></label><button class="button button--secondary" type="submit">Сохранить пароль</button><p class="demo-form__message" data-form-message aria-live="polite" hidden></p></form></section></div></div>
-<p class="info-page__notice">ДЕМО-РЕЖИМ · Личные данные сохраняются только в localStorage этого браузера. Для реального магазина потребуется backend и защищённая авторизация.</p>
+<header class="info-page__header"><h1>Профиль пользователя</h1></header>
+<div class="account-layout"><aside><nav class="left-menu" aria-label="Дополнительное меню" data-account-sidebar>
+<a href="/user.html">Личный кабинет</a>
+<a href="/user-current-order.html">Текущие заказы</a>
+<a href="/user-profile.html">Профиль</a>
+<a href="/user-history-order.html">История заказов</a>
+<a href="/favorites.html">Избранные товары</a>
+<a href="/cart.html">Корзина</a>
+<a href="/user-subscribe.html">Подписки</a>
+<a href="/contacts.html">Контакты</a>
+</nav></aside><div class="account-content"><section class="account-section"><h2>Личные данные</h2><form class="legacy-form" data-profile-form>
+<div class="legacy-form__item"><div class="legacy-form__row"><div class="legacy-form__field"><label for="profile-name">Фамилия Имя Отчество</label><input id="profile-name" name="name" class="legacy-form__input" type="text" required autocomplete="name"></div><p class="legacy-form__hint">Заполните, чтобы мы знали, как к вам обращаться</p></div></div>
+<div class="legacy-form__item"><div class="legacy-form__row"><div class="legacy-form__field"><label for="profile-email">E-mail</label><input id="profile-email" name="email" class="legacy-form__input" type="email" required autocomplete="email"></div><p class="legacy-form__hint">Для отправки уведомлений о статусе заказа. Логин для входа.</p></div></div>
+<div class="legacy-form__item"><div class="legacy-form__row"><div class="legacy-form__field"><label for="profile-phone">Телефон</label><input id="profile-phone" name="phone" class="legacy-form__input" type="tel" required autocomplete="tel" placeholder="+7 (___) ___-__-__"></div><p class="legacy-form__hint">Необходим для уточнения деталей заказа</p></div></div>
+<div class="legacy-form__actions"><button type="submit" class="button">Сохранить изменения</button><p class="demo-form__message" data-form-message aria-live="polite" hidden></p></div></form></section>
+<section class="account-section"><h2>Сменить пароль</h2><form class="legacy-form legacy-form--narrow" data-password-form>
+<div class="legacy-form__item"><div class="legacy-form__field"><label for="new-password">Новый пароль</label><div class="legacy-form__password"><input id="new-password" name="password" class="legacy-form__input" type="password" minlength="6" required autocomplete="new-password"><button type="button" data-password-toggle aria-label="Показать пароль">◉</button></div><p class="legacy-form__hint">Длина пароля не менее 6 символов.</p></div></div>
+<div class="legacy-form__item"><div class="legacy-form__field"><label for="confirm-password">Подтверждение пароля</label><div class="legacy-form__password"><input id="confirm-password" name="confirm_password" class="legacy-form__input" type="password" minlength="6" required autocomplete="new-password"><button type="button" data-password-toggle aria-label="Показать пароль">◉</button></div></div></div>
+<div class="legacy-form__actions"><button type="submit" class="button">Сохранить изменения</button><p class="demo-form__message" data-form-message aria-live="polite" hidden></p></div></form></section>
+<p class="info-page__notice">ДЕМО-РЕЖИМ · Пароль не сохраняется и не меняется на сервере.</p></div></div>
 </div></main>{{> footer}}</div><script type="module" src="/src/main.js"></script></body></html>

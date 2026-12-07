@@ -1,60 +1,66 @@
-// ЛИЧНЫЙ КАБИНЕТ И ФОРМЫ
+// ЛИЧНЫЙ КАБИНЕТ — ПЕРЕНОС СТРУКТУРЫ СТАРОГО ПРОЕКТА В НОВУЮ СИСТЕМУ
 .account-page { padding-bottom: 80px; }
-.demo-form, .account-form { display: grid; max-width: 520px; gap: 17px; margin-top: 30px; }
-.demo-form label { display: grid; gap: 7px; color: var(--color-text-secondary); font-size: 13px; }
-.demo-form input, .demo-form textarea, .demo-form select { width: 100%; min-height: 46px; padding: 11px 13px; border: 1px solid var(--color-border); border-radius: 5px; background: #fff; color: var(--color-text-primary); font: inherit; }
-.demo-form input:focus, .demo-form textarea:focus, .demo-form select:focus { outline: 1px solid var(--color-text-primary); outline-offset: 1px; }
-.demo-form__message { margin: 0; padding: 12px 14px; border: 1px solid var(--color-border); color: var(--color-text-primary); font-size: 13px; line-height: 1.6; }
-.demo-form__message.is-error { border-color: #b34c4c; color: #b34c4c; }
-.account-auth-links { display: flex; flex-wrap: wrap; gap: 20px; margin-top: 20px; font-size: 13px; }
-.account-auth-links a, .account-sidebar a { color: inherit; text-underline-offset: 4px; }
-.account-dashboard { display: flex; justify-content: space-between; align-items: center; gap: 25px; margin: 32px 0; padding: 28px; border: 1px solid var(--color-border); border-radius: 12px; }
-.account-dashboard h2 { margin: 5px 0; font-size: 25px; }
-.account-dashboard p { margin: 0; color: var(--color-text-secondary); font-size: 13px; }
-.account-dashboard__count { display: block; font-size: 30px; font-weight: 700; }
-.account-dashboard__eyebrow { text-transform: uppercase; letter-spacing: .08em; }
-.account-nav { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 10px; }
-.account-nav a { display: grid; gap: 8px; padding: 22px; border: 1px solid var(--color-border); border-radius: 10px; color: var(--color-text-primary); text-decoration: none; }
-.account-nav a:hover { border-color: var(--color-text-primary); }
-.account-nav strong { font-size: 15px; }
-.account-nav span { color: var(--color-text-secondary); font-size: 12px; }
+.account-layout { display: grid; grid-template-columns: 250px minmax(0,1fr); gap: 42px; align-items: start; margin-top: 34px; }
+.left-menu { display: grid; border-top: 1px solid var(--color-border); }
+.left-menu a { display: flex; min-height: 48px; align-items: center; padding: 12px 16px; border-bottom: 1px solid var(--color-border); color: var(--color-text-secondary); font-size: 13px; text-decoration: none; transition: color .2s, background .2s; }
+.left-menu a:hover, .left-menu a.is-active { color: var(--color-text-primary); background: var(--color-surface); }
+.left-menu a.is-active { font-weight: 700; }
+.account-content { min-width: 0; }
+.account-home { display: flex; justify-content: space-between; align-items: center; gap: 24px; margin-bottom: 28px; padding: 24px 0; border-bottom: 1px solid var(--color-border); }
+.account-home__eyebrow { color: var(--color-text-muted); font-size: 10px; letter-spacing: .12em; text-transform: uppercase; }
+.account-home h2 { margin: 8px 0; font-size: clamp(21px,2vw,28px); font-weight: 600; }
+.account-home p { margin: 0; color: var(--color-text-secondary); font-size: 13px; }
+.account-home__count { display: grid; justify-items: center; gap: 3px; min-width: 100px; }
+.account-home__count strong { font-size: 30px; font-weight: 600; }
+.account-home__count span { color: var(--color-text-muted); font-size: 11px; }
+.account-tiles { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 16px; }
+.account-tiles a { display: flex; min-height: 175px; flex-direction: column; justify-content: center; align-items: center; gap: 18px; padding: 22px; border: 1px solid var(--color-border); border-radius: 12px; color: var(--color-text-primary); text-align: center; text-decoration: none; transition: border-color .2s, box-shadow .2s, background .2s; }
+.account-tiles a:hover { border-color: var(--color-text-primary); background: #fff; box-shadow: 0 8px 28px rgb(0 0 0 / 5%); }
+.account-tiles__icon { display: grid; width: 54px; height: 54px; place-items: center; color: var(--color-text-muted); font-size: 35px; font-weight: 300; }
+.account-tiles a strong { font-size: 12px; font-weight: 600; letter-spacing: .04em; text-transform: uppercase; }
 .account-page__footer { display: flex; justify-content: space-between; gap: 20px; margin-top: 24px; }
-.account-layout { display: grid; grid-template-columns: 240px minmax(0,1fr); gap: 42px; align-items: start; margin-top: 34px; }
-.account-sidebar { display: grid; gap: 0; border-top: 1px solid var(--color-border); }
-.account-sidebar a { padding: 15px 12px; border-bottom: 1px solid var(--color-border); color: var(--color-text-secondary); font-size: 13px; text-decoration: none; }
-.account-sidebar a.is-active { color: var(--color-text-primary); font-weight: 700; }
-.account-content { display: grid; gap: 35px; }
-.account-section { padding-bottom: 30px; border-bottom: 1px solid var(--color-border); }
-.account-section h2 { margin: 0 0 20px; font-size: 20px; }
-.account-section .demo-form { margin-top: 0; }
-.account-orders { display: grid; gap: 12px; }
-.account-order { padding: 22px; border: 1px solid var(--color-border); border-radius: 10px; }
-.account-order__header { display: grid; grid-template-columns: 1fr auto; gap: 5px 20px; align-items: center; }
-.account-order__header h3 { margin: 0; font-size: 17px; }
-.account-order__header p { grid-column: 1; margin: 0; color: var(--color-text-secondary); font-size: 12px; }
-.account-order__status { grid-column: 2; grid-row: 1 / span 2; padding: 7px 10px; background: var(--color-surface); font-size: 11px; }
-.account-order__actions { display: flex; flex-wrap: wrap; gap: 9px; margin-top: 20px; }
-.account-order__actions .button { min-height: 40px; padding: 0 16px; font-size: 11px; }
-.account-order-detail { max-width: 850px; padding: 28px; border: 1px solid var(--color-border); border-radius: 12px; }
+.account-section { margin-bottom: 48px; }
+.account-section h2 { margin: 0 0 28px; font-size: 20px; font-weight: 600; }
+.legacy-form { display: grid; gap: 22px; width: 100%; }
+.legacy-form__item { min-width: 0; }
+.legacy-form__row { display: grid; grid-template-columns: minmax(220px,1fr) minmax(180px,1fr); gap: 28px; align-items: center; }
+.legacy-form__field { display: grid; gap: 8px; min-width: 0; }
+.legacy-form__field > label, .legacy-form__label { color: var(--color-text-primary); font-size: 13px; font-weight: 600; }
+.legacy-form__input { width: 100%; min-height: 44px; padding: 10px 14px; border: 1px solid var(--color-border); border-radius: 3px; background: var(--color-surface); color: var(--color-text-primary); font: inherit; font-size: 13px; transition: border-color .2s, background .2s; }
+.legacy-form__input:focus { border-color: var(--color-text-primary); outline: none; background: #fff; }
+.legacy-form__hint { margin: 0; color: var(--color-text-muted); font-size: 12px; line-height: 1.5; }
+.legacy-form__actions { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
+.legacy-form--narrow { max-width: 720px; grid-template-columns: repeat(2,minmax(0,1fr)); align-items: start; }
+.legacy-form--narrow .legacy-form__actions { grid-column: 1 / -1; }
+.legacy-form__password { position: relative; }
+.legacy-form__password input { padding-right: 48px; }
+.legacy-form__password button { position: absolute; top: 0; right: 0; width: 44px; height: 44px; border: 0; background: transparent; color: var(--color-text-muted); cursor: pointer; }
+.legacy-form__inline { display: flex; align-items: center; gap: 16px; }
+.legacy-check { display: inline-flex; align-items: flex-start; gap: 10px; color: var(--color-text-primary); font-size: 13px; line-height: 1.5; cursor: pointer; }
+.legacy-check input { width: 17px; height: 17px; flex: 0 0 17px; margin: 1px 0 0; accent-color: var(--color-text-primary); }
+.legacy-check a { text-decoration: underline; text-underline-offset: 3px; }
+.account-orders { display: grid; gap: 20px; }
+.account-order { padding: 24px; border: 1px solid var(--color-border); border-radius: 10px; background: #fff; }
+.account-order__header { display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; margin-bottom: 18px; }
+.account-order__header h3 { margin: 0 0 8px; font-size: 17px; font-weight: 600; }
+.account-order__header p { margin: 0; color: var(--color-text-secondary); font-size: 12px; }
+.account-order__status { display: inline-flex; padding: 7px 10px; background: var(--color-surface); color: var(--color-text-secondary); font-size: 11px; white-space: nowrap; }
+.account-order__actions { display: flex; flex-wrap: wrap; gap: 10px; padding-top: 16px; border-top: 1px solid var(--color-border); }
+.account-order__actions .button { min-height: 40px; padding-inline: 16px; font-size: 10px; }
+.account-order-detail { max-width: 100%; padding: 28px; border: 1px solid var(--color-border); border-radius: 10px; background: #fff; }
+.account-order-detail h2 { margin: 28px 0 12px; font-size: 16px; font-weight: 600; }
 .account-order-detail__meta, .account-order-detail__total, .account-order-line { display: flex; justify-content: space-between; gap: 20px; padding: 15px 0; border-bottom: 1px solid var(--color-border); font-size: 13px; }
-.account-order-detail__meta { margin-bottom: 28px; }
 .account-order-detail__total { margin-top: 15px; border-top: 1px solid var(--color-border); border-bottom: 0; font-size: 17px; }
 .account-order-detail__total strong { font-size: 20px; }
 .account-order-detail > p { margin: 0 0 28px; color: var(--color-text-secondary); font-size: 13px; }
-@media (max-width: 767.98px) {
- .account-dashboard { align-items: flex-start; padding: 20px; }
- .account-nav { grid-template-columns: 1fr; }
- .account-layout { grid-template-columns: 1fr; gap: 24px; }
- .account-sidebar { grid-template-columns: repeat(2,minmax(0,1fr)); }
- .account-sidebar a { padding: 12px 8px; font-size: 11px; }
- .account-order { padding: 16px; }
- .account-order__header { grid-template-columns: 1fr; }
- .account-order__status { grid-column: 1; grid-row: auto; justify-self: start; margin-top: 8px; }
- .account-order-detail { padding: 18px; }
- .account-page__footer { flex-direction: column; align-items: flex-start; }
-}
-
 .account-fieldset { display: grid; gap: 10px; margin: 0; padding: 16px; border: 1px solid var(--color-border); }
 .account-fieldset legend { padding: 0 6px; font-size: 13px; font-weight: 600; }
-.demo-form .account-check { display: flex; align-items: flex-start; gap: 10px; margin: 0; }
-.demo-form .account-check input { width: 16px; min-height: 16px; margin-top: 2px; }
+.demo-form, .account-form { display: grid; max-width: 520px; gap: 17px; margin-top: 30px; }
+.demo-form label { display: grid; gap: 7px; color: var(--color-text-secondary); font-size: 13px; }
+.demo-form input, .demo-form textarea, .demo-form select { width: 100%; min-height: 46px; padding: 11px 13px; border: 1px solid var(--color-border); border-radius: 3px; background: #fff; color: var(--color-text-primary); font: inherit; }
+.demo-form__message { margin: 0; padding: 12px 14px; border: 1px solid var(--color-border); color: var(--color-text-primary); font-size: 13px; line-height: 1.6; }
+.demo-form__message.is-error { border-color: #b34c4c; color: #b34c4c; }
+.account-auth-links { display: flex; flex-wrap: wrap; gap: 20px; margin-top: 20px; font-size: 13px; }
+.account-auth-links a { color: inherit; text-underline-offset: 4px; }
+@media (max-width: 991.98px) { .account-layout { grid-template-columns: 1fr; gap: 24px; } .left-menu { grid-template-columns: repeat(4,minmax(0,1fr)); border-left: 1px solid var(--color-border); } .left-menu a { min-height: 42px; border-left: 0; padding: 9px; font-size: 11px; } }
+@media (max-width: 767.98px) { .account-tiles { grid-template-columns: repeat(2,minmax(0,1fr)); gap: 10px; } .account-tiles a { min-height: 135px; padding: 14px 8px; gap: 10px; } .account-tiles__icon { width: 42px; height: 42px; font-size: 29px; } .account-home { align-items: flex-start; padding-block: 16px; } .account-home__count { min-width: 65px; } .account-home__count strong { font-size: 24px; } .legacy-form__row { grid-template-columns: 1fr; gap: 8px; } .legacy-form--narrow { grid-template-columns: 1fr; } .legacy-form--narrow .legacy-form__actions { grid-column: 1; } .legacy-form__actions { align-items: stretch; } .legacy-form__actions .button { width: 100%; } .account-order { padding: 16px; } .account-order__header { flex-direction: column; } .account-order-detail { padding: 18px; } .account-page__footer { flex-direction: column; align-items: flex-start; } .left-menu { grid-template-columns: repeat(2,minmax(0,1fr)); } }
