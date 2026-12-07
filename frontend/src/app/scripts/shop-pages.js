@@ -68,14 +68,19 @@ function createProductCard(product, app) {
 			add.textContent = 'В корзине'; add.classList.add('is-added');
 		} catch (error) { add.textContent = error.message; }
 	});
-	const details = el('a', 'button button--secondary', 'Быстрый просмотр');
-	details.href = media.href;
+	const details = el('button', 'button button--secondary', 'Быстрый просмотр');
+	details.type = 'button';
+	details.dataset.modalOpen = '#checkout-card';
+	details.dataset.quickViewTitle = product.title;
+	details.dataset.quickViewBrand = product.brand;
+	details.dataset.quickViewSku = product.sku;
+	details.dataset.quickViewPrice = formatPrice(product.price);
+	details.dataset.quickViewImage = product.image;
+	details.dataset.productUrl = media.href;
 	const quickBuy = el('button', 'product-card__quick-buy', 'Купить в 1 клик');
 	quickBuy.type = 'button';
-	quickBuy.addEventListener('click', () => {
-		try { const variant = selected(); app.cart.addItem({ id: product.id, variantId: variant.id, stock: variant.stock }, quantity); location.href = '/checkout.html'; }
-		catch (error) { quickBuy.textContent = error.message; }
-	});
+	quickBuy.dataset.modalOpen = '#buy';
+	quickBuy.dataset.buyProduct = product.title;
 	actions.append(variantSelect, counter, add, details, quickBuy);
 	body.append(actions);
 	card.append(media, body);

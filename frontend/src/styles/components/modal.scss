@@ -1,0 +1,23 @@
+@use '../tokens/breakpoints' as bp;
+.modal[hidden]{display:none}
+.modal{position:fixed;z-index:1000;inset:0;display:grid;place-items:center;padding:24px}
+.modal__overlay{position:absolute;inset:0;background:rgb(0 0 0 / 58%)}
+.modal__dialog{position:relative;z-index:1;width:min(100%,560px);max-height:min(90vh,900px);overflow:auto;padding:36px;background:#fff;box-shadow:0 18px 70px rgb(0 0 0 / 20%)}
+.modal__close{position:absolute;top:12px;right:14px;width:38px;height:38px;border:0;background:transparent;color:var(--color-text-primary);font-size:28px;cursor:pointer}
+.modal__content{display:grid;gap:20px}
+.modal__title{margin:0;font-size:24px;font-weight:600}
+.modal-form{display:grid;gap:16px}
+.modal-form label{display:grid;gap:7px;color:var(--color-text-secondary);font-size:12px}
+.modal-form input,.modal-form textarea,.modal-form select{width:100%;min-height:44px;padding:10px 12px;border:1px solid var(--color-border);background:#fff;color:var(--color-text-primary);font:inherit}
+.modal-form textarea{resize:vertical}
+.modal-check{display:flex!important;grid-template-columns:18px 1fr;align-items:start;gap:10px!important}
+.modal-check input{width:16px;height:16px;min-height:0;margin-top:2px}
+.modal-form__message{margin:0;padding:12px;border:1px solid var(--color-border);font-size:12px;line-height:1.6}
+.modal__quick-view{grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:center;gap:26px}
+.modal__quick-view img{width:100%;max-height:360px;object-fit:contain;background:var(--color-surface)}
+.modal__meta{color:var(--color-text-muted);font-size:12px}
+.modal__price{display:block;margin:16px 0;font-size:22px}
+body.modal-open{overflow:hidden}
+.scroll-top{position:fixed;z-index:40;right:24px;bottom:24px;display:grid;width:44px;height:44px;place-items:center;border:1px solid var(--color-border);border-radius:50%;background:#fff;color:var(--color-text-primary);font-size:22px;opacity:0;visibility:hidden;transform:translateY(8px);transition:opacity .2s,visibility .2s,transform .2s;cursor:pointer}
+.scroll-top.is-visible{opacity:1;visibility:visible;transform:translateY(0)}
+@media(max-width:767.98px){.modal{padding:12px}.modal__dialog{padding:28px 20px}.modal__quick-view{grid-template-columns:1fr}.modal__quick-view img{max-height:220px}.scroll-top{right:14px;bottom:14px}}
