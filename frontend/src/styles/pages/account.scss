@@ -178,3 +178,13 @@
 .order-card__footer{display:flex;flex-wrap:wrap;gap:12px;margin-top:22px;padding-top:18px;border-top:1px solid var(--color-border)}
 .order-card__footer .button{min-height:40px;padding-inline:18px;font-size:10px}
 @media(max-width:767.98px){.order-card__section{padding:20px}.order-summary,.order-user-grid{grid-template-columns:1fr}.cart-table__header{display:none}.cart-item{grid-template-columns:1fr 1fr;gap:10px}.cart-item__info{grid-column:1/-1;padding-bottom:10px;border-bottom:1px solid var(--color-border)}.cart-col--sum{text-align:left}.order-card__footer{flex-direction:column}.order-card__footer .button{width:100%}}
+
+
+// ЦЕНТРИРОВАННЫЕ ФОРМЫ АВТОРИЗАЦИИ И РЕГИСТРАЦИИ
+.account-auth-page .container { max-width: 760px; }
+.account-auth-page .info-page__header { max-width: 620px; margin: 34px auto 18px; text-align: center; }
+.account-auth-page .info-page__lead { max-width: 620px; margin-inline: auto; text-align: center; }
+.account-auth-page .demo-form, .account-auth-page .account-form { width: min(100%, 520px); max-width: 520px; margin: 30px auto 0; }
+.account-auth-page .account-auth-links { justify-content: center; }
+.account-auth-page .info-page__notice { max-width: 520px; margin-inline: auto; text-align: center; }
+@media (max-width: 600px) { .account-auth-page .info-page__header { margin-top: 24px; } .account-auth-page .demo-form, .account-auth-page .account-form { margin-top: 22px; } }
