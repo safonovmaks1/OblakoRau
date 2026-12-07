@@ -13,6 +13,7 @@ import { initAccountPages } from './app/scripts/account-pages.js';
 import { initContactMap } from './app/scripts/contact-map.js';
 import { initModals } from './app/scripts/modals.js';
 import { initBrandPages } from './app/scripts/brand-pages.js';
+import { initMobileSearch } from './app/scripts/mobile-search.js';
 
 document.addEventListener('DOMContentLoaded', () => {
 	const app = initApp();
@@ -27,4 +28,5 @@ document.addEventListener('DOMContentLoaded', () => {
 	initContactMap();
 	initModals();
 	initBrandPages();
+	initMobileSearch();
 });
