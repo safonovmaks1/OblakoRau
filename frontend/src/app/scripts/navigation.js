@@ -90,28 +90,21 @@ export function initNavigation() {
 	const moreMenu = document.querySelector('[data-nav-more-menu]');
 	if (navInner && more && moreMenu) {
 		const getTopLevelItems = () => [...navInner.children].filter((node) => node !== more && node !== moreMenu);
-		const appendMoreLink = (href, label, className = '') => {
-			const link = document.createElement('a');
-			link.href = href;
-			link.className = 'catalog-nav__more-link' + (className ? ' ' + className : '');
-			link.textContent = label;
-			moreMenu.append(link);
-		};
 		const renderMoreMenu = (overflowItems) => {
 			moreMenu.replaceChildren();
 			overflowItems.forEach((item) => {
 				const group = document.createElement('div');
 				group.className = 'catalog-nav__more-group';
+				const addLink = (source, className = '') => {
+					const link = document.createElement('a');
+					link.href = source.href;
+					link.className = 'catalog-nav__more-link' + (className ? ' ' + className : '');
+					link.textContent = source.textContent.trim();
+					group.append(link);
+				};
 				const mainLink = item.matches('a') ? item : item.querySelector(':scope > a');
-				if (mainLink) appendMoreLink(mainLink.href, mainLink.textContent.trim());
-				item.querySelectorAll(':scope > .catalog-nav__dropdown a').forEach((link) => {
-					appendMoreLink(link.href, link.textContent.trim(), 'catalog-nav__more-link--sub');
-				});
-				while (moreMenu.lastElementChild && moreMenu.lastElementChild.parentElement === moreMenu) {
-					const node = moreMenu.lastElementChild;
-					if (node.classList.contains('catalog-nav__more-group')) break;
-					group.prepend(node);
-				}
+				if (mainLink) addLink(mainLink);
+				item.querySelectorAll(':scope > .catalog-nav__dropdown a').forEach((link) => addLink(link, 'catalog-nav__more-link--sub'));
 				if (group.childElementCount) moreMenu.append(group);
 			});
 		};
