@@ -12,6 +12,7 @@ import { initHomeProductSliders } from './app/scripts/home-products.js';
 import { initAccountPages } from './app/scripts/account-pages.js';
 import { initContactMap } from './app/scripts/contact-map.js';
 import { initModals } from './app/scripts/modals.js';
+import { initBrandPages } from './app/scripts/brand-pages.js';
 
 document.addEventListener('DOMContentLoaded', () => {
 	const app = initApp();
@@ -25,4 +26,5 @@ document.addEventListener('DOMContentLoaded', () => {
 	initAccountPages(app);
 	initContactMap();
 	initModals();
+	initBrandPages();
 });

@@ -12,17 +12,5 @@
 </div></main>
 {{> footer}}</div>
 <script type="module" src="/src/main.js"></script>
-<script type="module">
-import {{ products }} from '/src/data/products.js';
-const root = document.querySelector('[data-brand-products]');
-products.filter((item) => item.brand === 'Valentino').forEach((item) => {{
-	const card = document.createElement('a');
-	card.className = 'info-page__card';
-	card.href = `/product.html?id=${{encodeURIComponent(item.id)}}`;
-	const image = document.createElement('img'); image.src = item.image; image.alt = item.imageAlt;
-	const title = document.createElement('strong'); title.textContent = item.title;
-	const price = document.createElement('span'); price.textContent = new Intl.NumberFormat('ru-RU').format(item.price) + ' ₽';
-	card.append(image, title, price); root.append(card);
-}});
-</script>
+
 </body></html>
