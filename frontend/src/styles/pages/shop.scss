@@ -593,3 +593,27 @@
   .favorites-page .product-grid { grid-template-columns: repeat(2,minmax(0,1fr)); gap: 10px; }
   .favorite__item .product-card { padding: 8px 8px 14px; }
 }
+
+
+// ПЕРЕКЛЮЧАТЕЛЬ РАЗМЕРОВ В КАРТОЧКЕ ТОВАРА
+.product-card__variant[hidden] { display: none !important; }
+.product-card__sizes { display: grid; grid-column: 1 / -1; gap: 7px; margin-top: 4px; }
+.product-card__sizes .size-options__label { color: var(--color-text-secondary); font-size: 11px; line-height: 1.4; }
+.product-card__sizes .size-options__current { color: var(--color-text-primary); }
+.product-card__sizes .size-options__wrapper { display: flex; flex-wrap: wrap; gap: 6px; }
+.product-card__sizes .size-button {
+  display: inline-flex;
+  min-width: 36px;
+  min-height: 32px;
+  align-items: center;
+  justify-content: center;
+  padding: 0 8px;
+  border: 1px solid #d9d9d9;
+  border-radius: 2px;
+  background: #fff;
+  color: #3f3e3e;
+  font-size: 10px;
+  line-height: 1;
+}
+.product-card__sizes .size-button.active { border-color: #3f3e3e; background: #3f3e3e; color: #fff; }
+.product-card__sizes .size-button:disabled { opacity: .35; cursor: not-allowed; text-decoration: line-through; }
