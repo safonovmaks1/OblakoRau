@@ -44,23 +44,61 @@ function createProductCard(product, app) {
 	const variantSelect = document.createElement('select');
 	variantSelect.className = 'product-card__variant';
 	variantSelect.setAttribute('aria-label', 'Размер или вариант');
+	variantSelect.hidden = true;
+	variantSelect.tabIndex = -1;
+	variantSelect.setAttribute('aria-hidden', 'true');
 	product.variants.forEach((variant) => {
 		const option = document.createElement('option');
 		option.value = variant.id; option.textContent = variant.label; variantSelect.append(option);
 	});
+
 	let quantity = 1;
+	const selected = () => product.variants.find((variant) => variant.id === variantSelect.value) || product.variants[0];
 	const counter = el('div', 'product-card__counter');
 	const minus = el('button', '', '−'); minus.type = 'button'; minus.setAttribute('aria-label', 'Уменьшить количество');
 	const qty = el('output', '', '1');
 	const plus = el('button', '', '+'); plus.type = 'button'; plus.setAttribute('aria-label', 'Увеличить количество');
-	const selected = () => product.variants.find((variant) => variant.id === variantSelect.value) || product.variants[0];
-	const syncCounter = () => { qty.textContent = String(quantity); plus.disabled = quantity >= selected().stock; };
-	minus.addEventListener('click', () => { quantity = Math.max(1, quantity - 1); syncCounter(); });
-	plus.addEventListener('click', () => { quantity = Math.min(selected().stock, quantity + 1); syncCounter(); });
-	variantSelect.addEventListener('change', () => { quantity = 1; syncCounter(); });
 	counter.append(minus, qty, plus);
+
+	const sizeOptions = el('div', 'size-options product-card__sizes');
+	const sizeLabel = el('div', 'size-options__label', 'Размер одежды');
+	const currentSize = el('span', 'size-options__current', ` — ${selected().label}`);
+	sizeLabel.append(currentSize);
+	const sizeWrapper = el('div', 'size-options__wrapper');
+	const sizeButtons = product.variants.map((variant, index) => {
+		const button = el('button', 'button button--inverse size-button', variant.label);
+		button.type = 'button';
+		button.dataset.value = variant.id;
+		button.setAttribute('aria-pressed', String(index === 0));
+		button.disabled = variant.stock < 1;
+		button.addEventListener('click', () => {
+			if (button.disabled) return;
+			variantSelect.value = variant.id;
+			quantity = 1;
+			syncCounter();
+		});
+		sizeWrapper.append(button);
+		return button;
+	});
+	sizeOptions.append(sizeLabel, sizeWrapper);
+
 	const add = el('button', 'button', 'В корзину');
 	add.type = 'button';
+	const syncCounter = () => {
+		const variant = selected();
+		qty.textContent = String(quantity);
+		minus.disabled = quantity <= 1;
+		plus.disabled = quantity >= variant.stock;
+		add.disabled = variant.stock < 1;
+		currentSize.textContent = ` — ${variant.label}`;
+		sizeButtons.forEach((button) => {
+			const active = button.dataset.value === variant.id;
+			button.classList.toggle('active', active);
+			button.setAttribute('aria-pressed', String(active));
+		});
+	};
+	minus.addEventListener('click', () => { quantity = Math.max(1, quantity - 1); syncCounter(); });
+	plus.addEventListener('click', () => { quantity = Math.min(selected().stock, quantity + 1); syncCounter(); });
 	add.addEventListener('click', () => {
 		try {
 			const variant = selected();
@@ -68,6 +106,7 @@ function createProductCard(product, app) {
 			add.textContent = 'В корзине'; add.classList.add('is-added');
 		} catch (error) { add.textContent = error.message; }
 	});
+
 	const details = el('button', 'button button--secondary', 'Быстрый просмотр');
 	details.type = 'button';
 	details.dataset.modalOpen = '#checkout-card';
@@ -81,7 +120,8 @@ function createProductCard(product, app) {
 	quickBuy.type = 'button';
 	quickBuy.dataset.modalOpen = '#buy';
 	quickBuy.dataset.buyProduct = product.title;
-	actions.append(variantSelect, counter, add, details, quickBuy);
+
+	actions.append(variantSelect, counter, add, sizeOptions, details, quickBuy);
 	body.append(actions);
 	card.append(media, body);
 	syncCounter();
