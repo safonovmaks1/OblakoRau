@@ -204,6 +204,15 @@ function renderProduct(app) {
 		try { app.cart.addItem({ id: product.id, variantId: selectedVariant().id, stock: selectedVariant().stock }, quantity); location.href = '/checkout.html'; }
 		catch (error) { quickBuy.textContent = error.message; }
 	});
+	document.querySelectorAll('[data-product-info]').forEach((button) => button.addEventListener('click', () => {
+		if (button.dataset.productInfo === 'delivery') {
+			const tab = document.querySelector('[data-product-tab="delivery"]');
+			if (tab) tab.click();
+		} else {
+			const note = document.querySelector('[data-product-info-message]');
+			if (note) { note.textContent = 'Подарочная упаковка будет доступна после подключения реального магазина.'; note.hidden = false; }
+		}
+	}));
 	document.querySelectorAll('[data-product-tab]').forEach((button) => button.addEventListener('click', () => {
 		document.querySelectorAll('[data-product-tab]').forEach((node) => node.classList.toggle('is-active', node === button));
 		document.querySelectorAll('[data-product-panel]').forEach((node) => node.hidden = node.dataset.productPanel !== button.dataset.productTab);
@@ -266,7 +275,10 @@ function renderCart(app) {
 			plus.addEventListener('click', () => app.cart.setQuantity(item.productId, item.variantId, item.quantity + 1, variant?.stock));
 			controls.append(minus, qty, plus);
 			const price = el('strong', 'cart-line__price', formatPrice(product.price * item.quantity));
-			const remove = el('button', 'cart-line__remove', 'Удалить'); remove.type = 'button'; remove.addEventListener('click', () => app.cart.removeItem(item.productId, item.variantId));
+			const unitPrice = el('p', 'cart-line__unit-price', `Цена за шт.: ${formatPrice(product.price)}`);
+			const discount = el('p', 'cart-line__discount', 'Скидка: 0 ₽');
+			info.append(unitPrice, discount);
+			const remove = el('button', 'cart-line__remove', 'Удалить'); remove.type = 'button'; remove.addEventListener('click', () => { if (confirm('Удалить товар из корзины?')) app.cart.removeItem(item.productId, item.variantId); });
 			row.append(image, info, controls, price, remove); list.append(row);
 			totalPrice += product.price * item.quantity; totalCount += item.quantity;
 		});
@@ -276,7 +288,7 @@ function renderCart(app) {
 		const checkout = document.querySelector('[data-go-checkout]');
 		if (checkout) checkout.href = '/checkout.html';
 	};
-	clear?.addEventListener('click', () => app.cart.clear());
+	clear?.addEventListener('click', () => { if (confirm('Очистить корзину?')) app.cart.clear(); });
 	app.cart.subscribe(update); update();
 }
 

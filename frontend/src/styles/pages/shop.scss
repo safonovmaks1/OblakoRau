@@ -407,3 +407,5 @@
 .product-card__actions > .button { min-height: 36px; padding: 0 8px; font-size: 10px; }
 .product-card__quick-buy { grid-column: 1 / -1; min-height: 34px; border: 1px solid var(--color-border); background: #fff; color: var(--color-text-primary); font: inherit; font-size: 10px; cursor: pointer; }
 @media (max-width: 767.98px) { .product-card__actions { display: grid; } .product-card:hover .product-card__actions { display: grid; } }
+
+.cart-line__unit-price, .cart-line__discount { margin: 5px 0 0; color: var(--color-text-secondary); font-size: 11px; }
