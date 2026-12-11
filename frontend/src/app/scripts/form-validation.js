@@ -69,6 +69,12 @@ export function validateForm(form) {
 }
 
 export function initFormValidation() {
+	document.querySelectorAll([
+		'[data-auth-form]', '[data-registration-form]', '[data-reset-form]',
+		'[data-profile-form]', '[data-subscription-form]', '[data-password-form]',
+		'[data-checkout-form]',
+	].join(',')).forEach((form) => { form.noValidate = true; });
+
 	document.addEventListener('input', (event) => {
 		const input = event.target;
 		if (!(input instanceof HTMLInputElement || input instanceof HTMLTextAreaElement || input instanceof HTMLSelectElement)) return;
@@ -86,7 +92,13 @@ export function initFormValidation() {
 	document.addEventListener('change', (event) => {
 		const input = event.target;
 		if (!(input instanceof HTMLInputElement || input instanceof HTMLSelectElement)) return;
-		if (!input.form || !input.classList.contains('_error')) return;
+		if (!input.form) return;
+		if (input.type === 'radio') {
+			const group = [...input.form.querySelectorAll('input[type="radio"]')].filter((node) => node.name === input.name);
+			if (group.some((node) => node.checked)) group.forEach((node) => setFieldError(node, ''));
+			return;
+		}
+		if (!input.classList.contains('_error')) return;
 		setFieldError(input, getError(input, input.form));
 	});
 }
