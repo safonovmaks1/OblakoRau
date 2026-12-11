@@ -1,4 +1,5 @@
 import { products, formatPrice } from '../../data/products.js';
+import { validateForm } from './form-validation.js';
 
 const USER_KEY = 'oblako-rau-demo-user';
 const ORDERS_KEY = 'oblako-rau-demo-orders';
@@ -215,7 +216,7 @@ export function initAccountPages(app) {
 	const login = document.querySelector('[data-auth-form]');
 	login?.addEventListener('submit', (event) => {
 		event.preventDefault();
-		if (!login.reportValidity()) return;
+		if (!validateForm(login)) return;
 		const data = new FormData(login);
 		const user = getUser() || { name: 'Покупатель', email: String(data.get('email') || '') };
 		user.email = String(data.get('email') || user.email);
@@ -227,7 +228,7 @@ export function initAccountPages(app) {
 	const registration = document.querySelector('[data-registration-form]');
 	registration?.addEventListener('submit', (event) => {
 		event.preventDefault();
-		if (!registration.reportValidity()) return;
+		if (!validateForm(registration)) return;
 		const data = Object.fromEntries(new FormData(registration));
 		if (data.password !== data.confirm_password) { message(registration, 'Пароли не совпадают.', true); return; }
 		write(USER_KEY, { name: data.name, email: data.email, phone: data.phone });
@@ -238,7 +239,7 @@ export function initAccountPages(app) {
 	const reset = document.querySelector('[data-reset-form]');
 	reset?.addEventListener('submit', (event) => {
 		event.preventDefault();
-		if (!reset.reportValidity()) return;
+		if (!validateForm(reset)) return;
 		message(reset, 'Это демонстрация: письмо не отправлено, восстановление пароля на сервере не подключено.');
 	});
 
