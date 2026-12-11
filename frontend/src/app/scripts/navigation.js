@@ -85,25 +85,27 @@ export function initNavigation() {
 		const current = new URL(link.href, location.origin).pathname === location.pathname;
 		if (current) { link.classList.add('is-active'); link.setAttribute('aria-current', 'page'); }
 	});
-	// СВЁРТЫВАНИЕ ПУНКТОВ КАТАЛОГА В МЕНЮ «•••»
+	// ДОПОЛНИТЕЛЬНОЕ МЕНЮ ПО ФАКТИЧЕСКОМУ ПЕРЕПОЛНЕНИЮ
 	const navInner = document.querySelector('.catalog-nav__inner');
 	const more = navInner?.querySelector('[data-nav-more]');
 	const moreMenu = navInner?.querySelector('[data-nav-more-menu]');
 
 	if (navInner && more && moreMenu) {
 		const getTopLevelItems = () => [...navInner.children].filter((node) => node !== more && node !== moreMenu);
-
 		const closeMore = () => {
 			moreMenu.classList.remove('is-open');
 			more.setAttribute('aria-expanded', 'false');
 		};
-
+		const openMore = () => {
+			if (more.hidden) return;
+			moreMenu.classList.add('is-open');
+			more.setAttribute('aria-expanded', 'true');
+		};
 		const renderMoreMenu = (overflowItems) => {
 			moreMenu.replaceChildren();
 			overflowItems.forEach((item) => {
 				const group = document.createElement('div');
 				group.className = 'catalog-nav__more-group';
-
 				const addLink = (source, className = '') => {
 					const link = document.createElement('a');
 					link.href = source.href;
@@ -111,7 +113,6 @@ export function initNavigation() {
 					link.textContent = source.textContent.trim();
 					group.append(link);
 				};
-
 				const mainLink = item.matches('a') ? item : item.querySelector(':scope > a');
 				if (mainLink) addLink(mainLink);
 				item.querySelectorAll(':scope > .catalog-nav__dropdown a').forEach((link) => addLink(link, 'catalog-nav__more-link--sub'));
@@ -134,63 +135,72 @@ export function initNavigation() {
 				item.style.removeProperty('display');
 			});
 
-			// Кнопка временно показывается, чтобы её ширина участвовала в расчёте.
-			more.hidden = false;
-			more.classList.add('is-visible');
-			more.style.display = 'flex';
-
+			const previousJustify = navInner.style.justifyContent;
+			navInner.style.justifyContent = 'flex-start';
 			const styles = getComputedStyle(navInner);
 			const gap = Number.parseFloat(styles.columnGap || styles.gap) || 0;
 			const padding = (Number.parseFloat(styles.paddingLeft) || 0) + (Number.parseFloat(styles.paddingRight) || 0);
-			const buttonWidth = more.getBoundingClientRect().width || 38;
-			const available = Math.max(0, navInner.clientWidth - padding - buttonWidth - gap);
-			let used = 0;
-			let visibleCount = 0;
-			let overflowStarted = false;
-			const overflow = [];
+			const available = Math.max(0, navInner.clientWidth - padding);
+			const widths = items.map((item) => item.getBoundingClientRect().width);
+			const totalWidth = widths.reduce((sum, width) => sum + width, 0) + Math.max(0, items.length - 1) * gap;
 
-			items.forEach((item, index) => {
-				const width = item.getBoundingClientRect().width;
-				const nextUsed = used + width + (visibleCount ? gap : 0);
-				const keepVisible = !overflowStarted && index < items.length - 1 && (index < 2 || nextUsed <= available);
+			let overflow = [];
+			if (totalWidth > available + 1) {
+				more.hidden = false;
+				more.style.display = 'flex';
+				const moreWidth = more.getBoundingClientRect().width || 38;
+				const itemSpace = Math.max(0, available - moreWidth - gap);
+				let used = 0;
+				let visibleCount = 0;
+				items.forEach((item, index) => {
+					const width = widths[index];
+					const nextUsed = used + width + (visibleCount ? gap : 0);
+					if (nextUsed <= itemSpace + 1) {
+						used = nextUsed;
+						visibleCount += 1;
+						return;
+					}
+					overflow.push(item);
+				});
+			}
 
-				if (keepVisible) {
-					used = nextUsed;
-					visibleCount += 1;
-					return;
-				}
-
-				overflowStarted = true;
-				overflow.push(item);
+			overflow.forEach((item) => {
 				item.classList.add('is-overflowed');
 				item.setAttribute('aria-hidden', 'true');
 				item.setAttribute('inert', '');
 			});
-
 			renderMoreMenu(overflow);
 			more.hidden = overflow.length === 0;
 			more.classList.toggle('is-visible', overflow.length > 0);
 			more.style.removeProperty('display');
+			navInner.style.justifyContent = previousJustify;
 			if (!overflow.length) closeMore();
 		};
 
-		more.addEventListener('click', (event) => {
-			event.preventDefault();
-			event.stopPropagation();
-			const open = !moreMenu.classList.contains('is-open');
-			moreMenu.classList.toggle('is-open', open);
-			more.setAttribute('aria-expanded', String(open));
+		more.addEventListener('pointerenter', openMore);
+		more.addEventListener('pointerleave', (event) => {
+			if (event.relatedTarget && moreMenu.contains(event.relatedTarget)) return;
+			closeMore();
 		});
-
+		moreMenu.addEventListener('pointerleave', (event) => {
+			if (event.relatedTarget && more.contains(event.relatedTarget)) return;
+			closeMore();
+		});
+		more.addEventListener('focus', openMore);
+		more.addEventListener('blur', (event) => {
+			if (!moreMenu.contains(event.relatedTarget)) closeMore();
+		});
+		moreMenu.addEventListener('focusout', (event) => {
+			if (!moreMenu.contains(event.relatedTarget) && event.relatedTarget !== more) closeMore();
+		});
 		moreMenu.addEventListener('click', (event) => {
 			if (event.target.closest('a')) closeMore();
 		});
-
-		document.addEventListener('click', (event) => {
-			if (!moreMenu.contains(event.target) && !more.contains(event.target)) closeMore();
-		});
 		document.addEventListener('keydown', (event) => {
-			if (event.key === 'Escape') closeMore();
+			if (event.key === 'Escape') {
+				closeMore();
+				more.blur();
+			}
 		});
 
 		let resizeFrame = 0;
@@ -198,7 +208,6 @@ export function initNavigation() {
 			cancelAnimationFrame(resizeFrame);
 			resizeFrame = requestAnimationFrame(updateOverflow);
 		};
-
 		if ('ResizeObserver' in window) {
 			const observer = new ResizeObserver(scheduleUpdate);
 			observer.observe(navInner);
