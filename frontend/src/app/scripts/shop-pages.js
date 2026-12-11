@@ -1,4 +1,8 @@
 import { categories, formatPrice, getProduct, products } from '../../data/products.js';
+import Swiper from 'swiper';
+import { Navigation } from 'swiper/modules';
+import 'swiper/css';
+import 'swiper/css/navigation';
 import { validateForm } from './form-validation.js';
 
 const DEMO_NOTE = 'Демо-каталог: названия, цены и остатки используются для проверки интерфейса. Реальные заказы и платежи не подключены.';
@@ -589,16 +593,49 @@ function renderProduct(app) {
 	} catch {}
 }
 
-function renderViewedProducts(app) {
+function renderViewedProducts() {
 	const section = document.querySelector('[data-viewed-section]');
-	const grid = document.querySelector('[data-viewed-grid]');
-	if (!section || !grid) return;
+	const slider = section?.querySelector('[data-viewed-slider]');
+	const track = section?.querySelector('[data-viewed-grid]');
+	if (!section || !slider || !track) return;
 	let ids = [];
 	try { ids = JSON.parse(localStorage.getItem('oblako-rau-viewed-products') || '[]'); } catch {}
-	const viewed = ids.map((id) => products.find((product) => product.id === id)).filter(Boolean).slice(0, 6);
-	grid.replaceChildren();
-	viewed.forEach((product) => grid.append(createProductCard(product, app)));
+	const viewed = ids.map((id) => products.find((product) => product.id === id)).filter(Boolean).slice(0, 8);
+	track.replaceChildren();
+	viewed.forEach((product) => {
+		const slide = el('a', 'viewed-product swiper-slide');
+		slide.href = `/product.html?id=${encodeURIComponent(product.id)}`;
+		const media = el('span', 'viewed-product__media');
+		const image = document.createElement('img');
+		image.src = product.image;
+		image.alt = product.imageAlt;
+		image.loading = 'lazy';
+		media.append(image);
+		const info = el('span', 'viewed-product__info');
+		const title = el('strong', 'viewed-product__title', product.title);
+		const price = el('span', 'viewed-product__price', formatPrice(product.price));
+		info.append(title, price);
+		slide.append(media, info);
+		track.append(slide);
+	});
 	section.hidden = viewed.length === 0;
+	if (!viewed.length) return;
+	const prev = section.querySelector('[data-viewed-prev]');
+	const next = section.querySelector('[data-viewed-next]');
+	new Swiper(slider, {
+		modules: [Navigation],
+		slidesPerView: 1.35,
+		spaceBetween: 12,
+		speed: 450,
+		watchOverflow: true,
+		navigation: { prevEl: prev, nextEl: next },
+		breakpoints: {
+			480: { slidesPerView: 2, spaceBetween: 14 },
+			768: { slidesPerView: 3, spaceBetween: 16 },
+			1024: { slidesPerView: 4, spaceBetween: 18 },
+			1280: { slidesPerView: 5, spaceBetween: 20 },
+		},
+	});
 }
 
 function renderFavorites(app) {
