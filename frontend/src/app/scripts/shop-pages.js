@@ -1,4 +1,5 @@
 import { categories, formatPrice, getProduct, products } from '../../data/products.js';
+import { validateForm } from './form-validation.js';
 
 const DEMO_NOTE = 'Демо-каталог: названия, цены и остатки используются для проверки интерфейса. Реальные заказы и платежи не подключены.';
 
@@ -534,10 +535,10 @@ function renderCheckout(app) {
 		});
 		if (citySuggestions) citySuggestions.hidden = !query || matches.length === 0;
 	});
-	clear?.addEventListener('click', () => { if (confirm('Очистить список товаров?')) app.cart.clear(); });
+	clear?.addEventListener('click', () => app.cart.clear());
 	form.addEventListener('submit', (event) => {
 		event.preventDefault();
-		if (!form.reportValidity()) return;
+		if (!validateForm(form)) return;
 		const items = app.cart.getState().items;
 		if (!items.length) return;
 		const data = Object.fromEntries(new FormData(form).entries());
