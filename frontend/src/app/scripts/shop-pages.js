@@ -155,6 +155,7 @@ function renderCatalog(app) {
 	const categoryGrid = document.querySelector('[data-category-grid]');
 	const productGrid = document.querySelector('[data-product-grid]');
 	if (!productGrid) return;
+
 	const title = document.querySelector('[data-catalog-title]');
 	const categorySection = document.querySelector('[data-catalog-categories]');
 	const productSection = document.querySelector('[data-catalog-products]');
@@ -163,89 +164,242 @@ function renderCatalog(app) {
 	const filter = params.get('category') || (isLegacyCategoryPage ? 'clothing' : 'all');
 	const view = document.body.dataset.catalogView || 'grid';
 	const viewPages = { grid: '/catalog-page.html', compact: '/catalog-page-md.html', line: '/catalog-page-line.html' };
+	const query = (params.get('q') || '').trim().toLocaleLowerCase('ru');
+	let currentPage = 1;
+	const pageSize = 8;
+
 	document.querySelectorAll('[data-catalog-view-link]').forEach((link) => {
 		const target = viewPages[link.dataset.catalogViewLink];
 		if (!target) return;
 		const viewParams = new URLSearchParams(params);
 		viewParams.set('category', filter);
 		link.href = target + '?' + viewParams.toString();
+		link.classList.toggle('is-active', link.dataset.catalogViewLink === view);
+		link.setAttribute('aria-current', link.dataset.catalogViewLink === view ? 'page' : 'false');
 	});
 	productGrid.classList.toggle('product-grid--line', view === 'line');
 	productGrid.classList.toggle('product-grid--compact', view === 'compact');
-	const query = (params.get('q') || '').trim().toLocaleLowerCase('ru');
-	if (categoryGrid) categories.forEach((category) => {
-		const link = el('a', 'shop-category');
-		link.href = `/catalog.html?category=${encodeURIComponent(category.filter)}`;
-		const image = document.createElement('img');
-		image.src = category.image; image.alt = ''; image.loading = 'lazy';
-		const content = el('span', 'shop-category__content');
-		content.append(el('strong', '', category.title), el('small', '', category.count));
-		link.append(image, content); categoryGrid.append(link);
-	});
+
+	if (categoryGrid && !categoryGrid.dataset.ready) {
+		categories.forEach((category) => {
+			const link = el('a', 'shop-category');
+			link.href = `/catalog-page.html?category=${encodeURIComponent(category.filter)}`;
+			const image = document.createElement('img');
+			image.src = category.image;
+			image.alt = '';
+			image.loading = 'lazy';
+			const content = el('span', 'shop-category__content');
+			content.append(el('strong', '', category.title), el('small', '', category.count));
+			link.append(image, content);
+			categoryGrid.append(link);
+		});
+		categoryGrid.dataset.ready = 'true';
+	}
 	if (categorySection) categorySection.hidden = filter !== 'all' || Boolean(query);
 	if (productSection) productSection.hidden = filter === 'all' && !query;
 
 	const controls = document.querySelector('[data-catalog-controls]');
-	const brandSelect = controls?.querySelector('[data-filter-brand]');
+	const layer = document.querySelector('[data-filter-layer]');
+	const toggle = document.querySelector('[data-filter-toggle]');
+	const closeButtons = document.querySelectorAll('[data-filter-close]');
+	const applyButton = document.querySelector('[data-filter-apply]');
+	const clear = controls?.querySelector('[data-filter-clear]');
+	const field = (name) => controls?.querySelector(`[data-filter-${name}]`);
+	const brandSelect = field('brand');
+	const sizeSelect = field('size');
+	const typeSelect = field('type');
+	const shoeSizeSelect = field('shoe-size');
+	const clothingSizeSelect = field('clothing-size');
+	const beltSizeSelect = field('belt-size');
+	const colorSelect = field('color');
+	const materialSelect = field('material');
 	const sortSelect = controls?.querySelector('[data-sort-products]');
 	const minPrice = controls?.querySelector('[data-price-min]');
 	const maxPrice = controls?.querySelector('[data-price-max]');
-	const sizeSelect = controls?.querySelector('[data-filter-size]');
-	const filterToggle = document.querySelector('[data-filter-toggle]');
-	const clear = controls?.querySelector('[data-filter-clear]');
-	if (sizeSelect && !sizeSelect.dataset.ready) {
-		[...new Set(products.flatMap((product) => product.variants.map((variant) => variant.label)))].sort((a,b) => a.localeCompare(b, 'ru', { numeric: true })).forEach((size) => {
-			const option = document.createElement('option'); option.value = size; option.textContent = size; sizeSelect.append(option);
+	const filterCount = document.querySelector('[data-filter-count]');
+	const tags = document.querySelector('[data-catalog-tags]');
+	const pagination = document.querySelector('[data-catalog-pagination]');
+	const seo = document.querySelector('[data-catalog-seo]');
+	const seoContent = seo?.querySelector('[data-seo-content]');
+	const seoToggle = seo?.querySelector('[data-seo-toggle]');
+
+	const fillSelect = (select, values, placeholder) => {
+		if (!select || select.dataset.ready) return;
+		const fragment = document.createDocumentFragment();
+		[...new Set(values.filter(Boolean))].sort((a, b) => a.localeCompare(b, 'ru', { numeric: true })).forEach((value) => {
+			const option = document.createElement('option');
+			option.value = value;
+			option.textContent = value;
+			fragment.append(option);
 		});
-		sizeSelect.dataset.ready = 'true';
-	}
-	filterToggle?.addEventListener('click', () => {
-		const open = controls?.classList.toggle('is-open');
-		filterToggle.setAttribute('aria-expanded', String(Boolean(open)));
+		select.append(fragment);
+		select.dataset.ready = 'true';
+		if (placeholder) select.options[0].textContent = placeholder;
+	};
+	fillSelect(brandSelect, products.map((product) => product.brand), 'Все бренды');
+	fillSelect(sizeSelect, products.flatMap((product) => product.variants.map((variant) => variant.label)), 'Все размеры');
+	fillSelect(typeSelect, products.map((product) => product.subcategory).filter(Boolean).map((value) => ({
+		outerwear: 'Верхняя одежда', dresses: 'Платья', trousers: 'Брюки', knitwear: 'Трикотаж',
+		shirts: 'Рубашки', skirts: 'Юбки', sportswear: 'Спортивная одежда', shoes: 'Обувь',
+		sneakers: 'Кроссовки и кеды', boots: 'Ботинки', handbags: 'Сумки', clutches: 'Клатчи',
+		backpacks: 'Рюкзаки', wallets: 'Кошельки', girls: 'Для девочек', boys: 'Для мальчиков',
+		tshirts: 'Футболки и поло', bags: 'Сумки',
+	}[value] || value)), 'Любой вид');
+	fillSelect(shoeSizeSelect, products.filter((p) => p.category.includes('shoes')).flatMap((p) => p.variants.map((v) => v.label)), 'Любой размер');
+	fillSelect(clothingSizeSelect, products.filter((p) => ['clothing', 'men-clothing', 'kids'].includes(p.category)).flatMap((p) => p.variants.map((v) => v.label)), 'Любой размер');
+	fillSelect(beltSizeSelect, products.filter((p) => p.category === 'accessories').flatMap((p) => p.variants.map((v) => v.label)), 'Любой размер');
+	fillSelect(colorSelect, products.map((p) => p.color), 'Любой цвет');
+	fillSelect(materialSelect, products.map((p) => p.material), 'Любой материал');
+
+	const openFilters = () => {
+		layer?.classList.add('is-open');
+		toggle?.setAttribute('aria-expanded', 'true');
+		document.body.classList.add('is-filter-open');
+	};
+	const closeFilters = () => {
+		layer?.classList.remove('is-open');
+		toggle?.setAttribute('aria-expanded', 'false');
+		document.body.classList.remove('is-filter-open');
+	};
+	toggle?.addEventListener('click', openFilters);
+	closeButtons.forEach((button) => button.addEventListener('click', closeFilters));
+	applyButton?.addEventListener('click', closeFilters);
+	document.addEventListener('keydown', (event) => {
+		if (event.key === 'Escape' && layer?.classList.contains('is-open')) closeFilters();
 	});
-	if (brandSelect && !brandSelect.dataset.ready) {
-		[...new Set(products.map((p) => p.brand))].sort().forEach((brand) => {
-			const option = document.createElement('option'); option.value = brand; option.textContent = brand; brandSelect.append(option);
+
+	const labels = {
+		bags: 'Женские сумки', clothing: 'Женская одежда', 'men-clothing': 'Мужская одежда',
+		'women-shoes': 'Женская обувь', 'men-shoes': 'Мужская обувь', 'men-bags': 'Мужские сумки',
+		kids: 'Детская одежда', glasses: 'Очки', accessories: 'Аксессуары', sale: 'Распродажа',
+	};
+	const subLabels = {
+		outerwear: 'Верхняя одежда', dresses: 'Платья', trousers: 'Брюки', knitwear: 'Трикотаж',
+		shirts: 'Рубашки', skirts: 'Юбки', sportswear: 'Спортивная одежда', shoes: 'Обувь',
+		sneakers: 'Кроссовки и кеды', boots: 'Ботинки', handbags: 'Сумки', clutches: 'Клатчи',
+		backpacks: 'Рюкзаки', wallets: 'Кошельки', girls: 'Для девочек', boys: 'Для мальчиков',
+		tshirts: 'Футболки и поло', bags: 'Сумки',
+	};
+	const setActiveFilterCount = () => {
+		const active = [brandSelect, sizeSelect, typeSelect, shoeSizeSelect, clothingSizeSelect, beltSizeSelect, colorSelect, materialSelect]
+			.filter((node) => node?.value).length + Number(Boolean(minPrice?.value)) + Number(Boolean(maxPrice?.value));
+		if (filterCount) filterCount.textContent = active ? String(active) : '';
+		toggle?.classList.toggle('has-active-filters', active > 0);
+	};
+	const renderTags = () => {
+		if (!tags || tags.dataset.ready) return;
+		[...new Set(products.map((product) => product.brand))].sort((a, b) => a.localeCompare(b, 'ru')).forEach((brand) => {
+			const button = el('button', 'catalog-tags__link', brand);
+			button.type = 'button';
+			button.dataset.brandTag = brand;
+			button.addEventListener('click', () => {
+				if (brandSelect) brandSelect.value = brandSelect.value === brand ? '' : brand;
+				currentPage = 1;
+				render();
+			});
+			tags.append(button);
 		});
-		brandSelect.dataset.ready = 'true';
-	}
-	const labels = { bags: 'Женские сумки', clothing: 'Женская одежда', 'men-clothing': 'Мужская одежда', 'women-shoes': 'Женская обувь', 'men-shoes': 'Мужская обувь', 'men-bags': 'Мужские сумки', kids: 'Детская одежда', glasses: 'Очки', accessories: 'Аксессуары', sale: 'Распродажа' };
-	const subLabels = { outerwear: 'Верхняя одежда', dresses: 'Платья', trousers: 'Брюки', knitwear: 'Трикотаж', shirts: 'Рубашки', skirts: 'Юбки', sportswear: 'Спортивная одежда', shoes: 'Обувь', sneakers: 'Кроссовки и кеды', boots: 'Ботинки', handbags: 'Сумки', clutches: 'Клатчи', backpacks: 'Рюкзаки', wallets: 'Кошельки', girls: 'Для девочек', boys: 'Для мальчиков', tshirts: 'Футболки и поло' };
-	const subFilter = params.get('sub');
+		tags.dataset.ready = 'true';
+	};
+	renderTags();
+
+	const renderPagination = (totalPages) => {
+		if (!pagination) return;
+		pagination.replaceChildren();
+		if (totalPages <= 1) {
+			pagination.hidden = true;
+			return;
+		}
+		pagination.hidden = false;
+		const list = el('div', 'pagination__list');
+		const addPage = (page, text, disabled = false) => {
+			const button = el('button', 'pagination__link' + (page === currentPage ? ' pagination__link--current' : ''), text);
+			button.type = 'button';
+			button.disabled = disabled || page === currentPage;
+			if (page === currentPage) button.setAttribute('aria-current', 'page');
+			button.addEventListener('click', () => {
+				currentPage = page;
+				render();
+				productGrid.scrollIntoView({ behavior: 'smooth', block: 'start' });
+			});
+			list.append(button);
+		};
+		addPage(Math.max(1, currentPage - 1), '‹', currentPage === 1);
+		const pages = new Set([1, totalPages, currentPage - 1, currentPage, currentPage + 1]);
+		let previous = 0;
+		[...pages].filter((page) => page >= 1 && page <= totalPages).sort((a, b) => a - b).forEach((page) => {
+			if (previous && page - previous > 1) list.append(el('span', 'pagination__ellipsis', '…'));
+			addPage(page, String(page));
+			previous = page;
+		});
+		addPage(Math.min(totalPages, currentPage + 1), '›', currentPage === totalPages);
+		pagination.append(list);
+	};
+
 	const render = () => {
-		let list = filter === 'all' ? [...products] : products.filter((p) => p.category === filter);
-		if (subFilter) list = list.filter((p) => p.subcategory === subFilter);
-		if (query) list = list.filter((p) => [p.title, p.brand, p.categoryLabel, p.sku].join(' ').toLocaleLowerCase('ru').includes(query));
-		if (brandSelect?.value) list = list.filter((p) => p.brand === brandSelect.value);
-		if (sizeSelect?.value) list = list.filter((p) => p.variants.some((variant) => variant.label === sizeSelect.value));
-		const min = Number(minPrice?.value || 0), max = Number(maxPrice?.value || 0);
-		if (min > 0) list = list.filter((p) => p.price >= min);
-		if (max > 0) list = list.filter((p) => p.price <= max);
+		let list = filter === 'all' ? [...products] : products.filter((product) => product.category === filter);
+		const subFilter = params.get('sub');
+		if (subFilter) list = list.filter((product) => product.subcategory === subFilter);
+		if (query) list = list.filter((product) => [product.title, product.brand, product.categoryLabel, product.sku].join(' ').toLocaleLowerCase('ru').includes(query));
+		if (brandSelect?.value) list = list.filter((product) => product.brand === brandSelect.value);
+		if (sizeSelect?.value) list = list.filter((product) => product.variants.some((variant) => variant.label === sizeSelect.value));
+		if (typeSelect?.value) list = list.filter((product) => product.subcategory === Object.keys(subLabels).find((key) => subLabels[key] === typeSelect.value));
+		if (shoeSizeSelect?.value) list = list.filter((product) => product.category.includes('shoes') && product.variants.some((variant) => variant.label === shoeSizeSelect.value));
+		if (clothingSizeSelect?.value) list = list.filter((product) => ['clothing', 'men-clothing', 'kids'].includes(product.category) && product.variants.some((variant) => variant.label === clothingSizeSelect.value));
+		if (beltSizeSelect?.value) list = list.filter((product) => product.category === 'accessories' && product.variants.some((variant) => variant.label === beltSizeSelect.value));
+		if (colorSelect?.value) list = list.filter((product) => product.color === colorSelect.value);
+		if (materialSelect?.value) list = list.filter((product) => product.material === materialSelect.value);
+		const min = Number(minPrice?.value || 0);
+		const max = Number(maxPrice?.value || 0);
+		if (min > 0) list = list.filter((product) => product.price >= min);
+		if (max > 0) list = list.filter((product) => product.price <= max);
 		if (sortSelect?.value === 'popular-asc') list.reverse();
-		if (sortSelect?.value === 'title-asc') list.sort((a,b) => a.title.localeCompare(b.title, 'ru'));
-		if (sortSelect?.value === 'title-desc') list.sort((a,b) => b.title.localeCompare(a.title, 'ru'));
-		if (sortSelect?.value === 'price-asc') list.sort((a,b) => a.price-b.price);
-		if (sortSelect?.value === 'price-desc') list.sort((a,b) => b.price-a.price);
+		if (sortSelect?.value === 'title-asc') list.sort((a, b) => a.title.localeCompare(b.title, 'ru'));
+		if (sortSelect?.value === 'title-desc') list.sort((a, b) => b.title.localeCompare(a.title, 'ru'));
+		if (sortSelect?.value === 'price-asc') list.sort((a, b) => a.price - b.price);
+		if (sortSelect?.value === 'price-desc') list.sort((a, b) => b.price - a.price);
+
+		const total = list.length;
+		const totalPages = Math.max(1, Math.ceil(total / pageSize));
+		currentPage = Math.min(currentPage, totalPages);
+		const visible = list.slice((currentPage - 1) * pageSize, currentPage * pageSize);
 		productGrid.replaceChildren();
 		if (title) {
 			const categoryTitle = labels[filter] || 'Популярные товары';
 			const subTitle = subLabels[subFilter] || subFilter;
 			title.textContent = query ? `Результаты поиска: «${params.get('q')}»` : subFilter ? `${categoryTitle} — ${subTitle}` : categoryTitle;
 		}
-		list.forEach((p) => productGrid.append(createProductCard(p, app)));
-		if (!list.length) productGrid.append(el('p', 'shop-empty', 'По выбранным условиям товары не найдены. Измените фильтры или сбросьте поиск.'));
+		visible.forEach((product) => productGrid.append(createProductCard(product, app)));
+		if (!total) productGrid.append(el('p', 'shop-empty', 'По выбранным условиям товары не найдены. Измените фильтры или сбросьте поиск.'));
 		const count = document.querySelector('[data-catalog-count]');
-		if (count) count.textContent = `${list.length} товаров`;
+		if (count) count.textContent = `${total} товаров`;
+		document.querySelectorAll('[data-brand-tag]').forEach((button) => button.classList.toggle('is-active', button.dataset.brandTag === brandSelect?.value));
+		setActiveFilterCount();
+		renderPagination(totalPages);
+		if (seo) seo.hidden = Boolean(query) || filter === 'all';
 	};
-	[brandSelect, sizeSelect, sortSelect, minPrice, maxPrice].forEach((node) => node?.addEventListener('change', render));
+	const filterFields = [brandSelect, sizeSelect, typeSelect, shoeSizeSelect, clothingSizeSelect, beltSizeSelect, colorSelect, materialSelect, sortSelect, minPrice, maxPrice];
+	filterFields.forEach((node) => {
+		node?.addEventListener('change', () => { currentPage = 1; render(); });
+		node?.addEventListener('input', () => { currentPage = 1; render(); });
+	});
 	clear?.addEventListener('click', () => {
-		if (brandSelect) brandSelect.value = '';
+		filterFields.forEach((node) => {
+			if (!node) return;
+			if (node.tagName === 'SELECT') node.value = '';
+			else node.value = '';
+		});
 		if (sortSelect) sortSelect.value = 'popular-desc';
-		if (minPrice) minPrice.value = '';
-		if (maxPrice) maxPrice.value = '';
-		if (sizeSelect) sizeSelect.value = '';
+		currentPage = 1;
 		render();
 	});
+	if (seoContent && seoToggle) {
+		seoToggle.addEventListener('click', () => {
+			const expanded = seo.classList.toggle('is-expanded');
+			seoToggle.setAttribute('aria-expanded', String(expanded));
+			seoToggle.textContent = expanded ? 'Свернуть' : 'Читать полностью';
+		});
+	}
 	render();
 }
 
