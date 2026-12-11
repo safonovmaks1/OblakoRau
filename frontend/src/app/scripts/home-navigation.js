@@ -127,7 +127,38 @@ export function initHomeNavigation() {
 // ПРЕВЬЮ КАТЕГОРИЙ
 
 export function initCategoryExpand() {
-	document.querySelectorAll('.category-card').forEach((card) => {
+	document.querySelectorAll('.category-card').forEach((sourceCard) => {
+		let card = sourceCard;
+
+		// Убираем вложенные интерактивные элементы из ссылки-карточки.
+		if (card instanceof HTMLAnchorElement) {
+			const href = card.getAttribute('href');
+			const article = document.createElement('article');
+			article.className = card.className;
+			while (card.firstChild) article.append(card.firstChild);
+
+			const imageWrap = article.querySelector('.category-card__image');
+			if (imageWrap && href) {
+				const imageLink = document.createElement('a');
+				imageLink.className = 'category-card__image-link';
+				imageLink.href = href;
+				imageLink.setAttribute('aria-label', article.querySelector('h2')?.textContent.trim() || 'Открыть категорию');
+				while (imageWrap.firstChild) imageLink.append(imageWrap.firstChild);
+				imageWrap.append(imageLink);
+			}
+
+			const heading = article.querySelector('h2');
+			if (heading && href) {
+				const headingLink = document.createElement('a');
+				headingLink.href = href;
+				headingLink.textContent = heading.textContent.trim();
+				headingLink.setAttribute('aria-label', 'Открыть категорию: ' + headingLink.textContent);
+				heading.replaceChildren(headingLink);
+			}
+			card.replaceWith(article);
+			card = article;
+		}
+
 		const list = card.querySelector('ul');
 		if (!list || list.dataset.teaserReady === 'true') return;
 
@@ -145,9 +176,7 @@ export function initCategoryExpand() {
 		moreButton.type = 'button';
 		moreButton.setAttribute('aria-expanded', 'false');
 		moreButton.textContent = `+ Ещё ${hiddenItems.length}`;
-		moreButton.addEventListener('click', (event) => {
-			event.preventDefault();
-			event.stopPropagation();
+		moreButton.addEventListener('click', () => {
 			const expanded = moreButton.getAttribute('aria-expanded') !== 'true';
 			hiddenItems.forEach((item) => { item.hidden = !expanded; });
 			moreButton.setAttribute('aria-expanded', String(expanded));
