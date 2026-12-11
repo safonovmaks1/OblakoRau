@@ -85,16 +85,25 @@ export function initNavigation() {
 		const current = new URL(link.href, location.origin).pathname === location.pathname;
 		if (current) { link.classList.add('is-active'); link.setAttribute('aria-current', 'page'); }
 	});
+	// СВЁРТЫВАНИЕ ПУНКТОВ КАТАЛОГА В МЕНЮ «•••»
 	const navInner = document.querySelector('.catalog-nav__inner');
-	const more = document.querySelector('[data-nav-more]');
-	const moreMenu = document.querySelector('[data-nav-more-menu]');
+	const more = navInner?.querySelector('[data-nav-more]');
+	const moreMenu = navInner?.querySelector('[data-nav-more-menu]');
+
 	if (navInner && more && moreMenu) {
 		const getTopLevelItems = () => [...navInner.children].filter((node) => node !== more && node !== moreMenu);
+
+		const closeMore = () => {
+			moreMenu.classList.remove('is-open');
+			more.setAttribute('aria-expanded', 'false');
+		};
+
 		const renderMoreMenu = (overflowItems) => {
 			moreMenu.replaceChildren();
 			overflowItems.forEach((item) => {
 				const group = document.createElement('div');
 				group.className = 'catalog-nav__more-group';
+
 				const addLink = (source, className = '') => {
 					const link = document.createElement('a');
 					link.href = source.href;
@@ -102,51 +111,69 @@ export function initNavigation() {
 					link.textContent = source.textContent.trim();
 					group.append(link);
 				};
+
 				const mainLink = item.matches('a') ? item : item.querySelector(':scope > a');
 				if (mainLink) addLink(mainLink);
 				item.querySelectorAll(':scope > .catalog-nav__dropdown a').forEach((link) => addLink(link, 'catalog-nav__more-link--sub'));
 				if (group.childElementCount) moreMenu.append(group);
 			});
 		};
-		const closeMore = () => {
-			moreMenu.classList.remove('is-open');
-			more.setAttribute('aria-expanded', 'false');
-		};
+
 		const updateOverflow = () => {
+			if (window.matchMedia('(max-width: 767.98px)').matches) {
+				closeMore();
+				more.hidden = true;
+				return;
+			}
+
 			const items = getTopLevelItems();
 			items.forEach((item) => {
 				item.classList.remove('is-overflowed');
 				item.removeAttribute('aria-hidden');
 				item.removeAttribute('inert');
+				item.style.removeProperty('display');
 			});
+
+			// Кнопка временно показывается, чтобы её ширина участвовала в расчёте.
+			more.hidden = false;
 			more.classList.add('is-visible');
-			const gap = Number.parseFloat(getComputedStyle(navInner).columnGap || getComputedStyle(navInner).gap) || 0;
+			more.style.display = 'flex';
+
+			const styles = getComputedStyle(navInner);
+			const gap = Number.parseFloat(styles.columnGap || styles.gap) || 0;
+			const padding = (Number.parseFloat(styles.paddingLeft) || 0) + (Number.parseFloat(styles.paddingRight) || 0);
 			const buttonWidth = more.getBoundingClientRect().width || 38;
-			const available = navInner.clientWidth - buttonWidth - gap;
+			const available = Math.max(0, navInner.clientWidth - padding - buttonWidth - gap);
 			let used = 0;
 			let visibleCount = 0;
 			let overflowStarted = false;
 			const overflow = [];
+
 			items.forEach((item, index) => {
 				const width = item.getBoundingClientRect().width;
 				const nextUsed = used + width + (visibleCount ? gap : 0);
 				const keepVisible = !overflowStarted && (index < 2 || nextUsed <= available);
+
 				if (keepVisible) {
 					used = nextUsed;
 					visibleCount += 1;
-				} else {
-					overflowStarted = true;
-					overflow.push(item);
-					item.classList.add('is-overflowed');
-					item.setAttribute('aria-hidden', 'true');
-					item.setAttribute('inert', '');
+					return;
 				}
+
+				overflowStarted = true;
+				overflow.push(item);
+				item.classList.add('is-overflowed');
+				item.setAttribute('aria-hidden', 'true');
+				item.setAttribute('inert', '');
 			});
-			more.classList.toggle('is-visible', overflow.length > 0);
-			more.hidden = overflow.length === 0;
+
 			renderMoreMenu(overflow);
+			more.hidden = overflow.length === 0;
+			more.classList.toggle('is-visible', overflow.length > 0);
+			more.style.removeProperty('display');
 			if (!overflow.length) closeMore();
 		};
+
 		more.addEventListener('click', (event) => {
 			event.preventDefault();
 			event.stopPropagation();
@@ -154,16 +181,28 @@ export function initNavigation() {
 			moreMenu.classList.toggle('is-open', open);
 			more.setAttribute('aria-expanded', String(open));
 		});
+
+		moreMenu.addEventListener('click', (event) => {
+			if (event.target.closest('a')) closeMore();
+		});
+
 		document.addEventListener('click', (event) => {
 			if (!moreMenu.contains(event.target) && !more.contains(event.target)) closeMore();
 		});
-		document.addEventListener('keydown', (event) => { if (event.key === 'Escape') closeMore(); });
+		document.addEventListener('keydown', (event) => {
+			if (event.key === 'Escape') closeMore();
+		});
+
 		let resizeFrame = 0;
 		const scheduleUpdate = () => {
 			cancelAnimationFrame(resizeFrame);
 			resizeFrame = requestAnimationFrame(updateOverflow);
 		};
-		if ('ResizeObserver' in window) new ResizeObserver(scheduleUpdate).observe(navInner);
+
+		if ('ResizeObserver' in window) {
+			const observer = new ResizeObserver(scheduleUpdate);
+			observer.observe(navInner);
+		}
 		window.addEventListener('resize', scheduleUpdate, { passive: true });
 		if (document.fonts?.ready) document.fonts.ready.then(scheduleUpdate);
 		scheduleUpdate();
