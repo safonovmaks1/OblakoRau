@@ -10,7 +10,7 @@
 | Область | Старая версия | Текущая Vite-версия |
 |---|---:|---:|
 | HTML-страницы | 36 в `src/pages` | 41 в `frontend` |
-| Partial-компоненты | 18 в `src/partials` | 3 в `frontend/src/partials` |
+| Partial-компоненты | 17 в `src/partials` | 3 в `frontend/src/partials` |
 | JS-модули | 23 в `src/js/modules` | 13 файлов в `frontend/src/app/scripts` |
 | SCSS | Разделение на blocks/components/helpers и стили страниц | 4 основных файла страниц + layout/components/tokens |
 | Отдельные мобильные partials | bottom-nav, mobile-menu, mobile-filter, mobile-search | отдельные partial-файлы отсутствуют |
