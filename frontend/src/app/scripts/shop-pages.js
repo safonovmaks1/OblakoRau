@@ -74,6 +74,7 @@ function createProductCard(product, app) {
 	quickBuy.dataset.buyProduct = product.title;
 	const details = makeLinkItem('Быстрый просмотр', 'eye', 'M2 12s3.5-6 10-6 10 6 10 6-3.5 6-10 6S2 12 2 12Zm10-3.5a3.5 3.5 0 1 0 0 7 3.5 3.5 0 0 0 0-7Z');
 	details.dataset.modalOpen = '#checkout-card';
+	details.dataset.quickViewId = product.id;
 	details.dataset.quickViewTitle = product.title;
 	details.dataset.quickViewBrand = product.brand;
 	details.dataset.quickViewSku = product.sku;
