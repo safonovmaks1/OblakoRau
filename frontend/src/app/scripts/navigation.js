@@ -1,9 +1,89 @@
 // МОБИЛЬНОЕ МЕНЮ И ВЫПАДАЮЩИЕ КАТЕГОРИИ
+// СОБИРАЕМ МОБИЛЬНОЕ ДЕРЕВО ИЗ АКТУАЛЬНОЙ НАВИГАЦИИ DESKTOP
+function buildMobileCategoryPanels(menu) {
+	const catalogPanel = menu?.querySelector('[data-menu-panel="catalog"]');
+	const desktopNav = document.querySelector('.catalog-nav__inner');
+	const viewport = menu?.querySelector('.mobile-menu__viewport');
+	if (!catalogPanel || !desktopNav || !viewport) return;
+
+	const back = catalogPanel.querySelector('[data-menu-back]');
+	const caption = catalogPanel.querySelector('.mobile-menu__caption');
+	if (!back || !caption) return;
+
+	menu.querySelectorAll('[data-menu-panel]').forEach((panel) => {
+		if (!['main', 'catalog'].includes(panel.dataset.menuPanel)) panel.remove();
+	});
+	catalogPanel.replaceChildren(back, caption);
+
+	const addLink = (parent, source, label = source.textContent.trim()) => {
+		const link = document.createElement('a');
+		link.className = 'mobile-menu__link';
+		link.href = source.getAttribute('href') || source.href;
+		link.textContent = label;
+		parent.append(link);
+		return link;
+	};
+
+	let panelIndex = 0;
+	[...desktopNav.children].forEach((item) => {
+		if (item.matches('.catalog-nav__item--catalog, [data-nav-more], [data-nav-more-menu]')) return;
+
+		if (item.matches('.catalog-nav__item')) {
+			const mainLink = item.querySelector(':scope > a');
+			if (!mainLink) return;
+			const dropdownLinks = [...item.querySelectorAll(':scope > .catalog-nav__dropdown a')];
+			if (!dropdownLinks.length) {
+				addLink(catalogPanel, mainLink);
+				return;
+			}
+
+			const panelName = 'category-' + panelIndex++;
+			const openButton = document.createElement('button');
+			openButton.className = 'mobile-menu__link';
+			openButton.type = 'button';
+			openButton.dataset.menuOpen = panelName;
+			openButton.append(document.createTextNode(mainLink.textContent.trim()));
+			const arrow = document.createElement('span');
+			arrow.textContent = '→';
+			openButton.append(arrow);
+			catalogPanel.append(openButton);
+
+			const panel = document.createElement('section');
+			panel.className = 'mobile-menu__panel';
+			panel.dataset.menuPanel = panelName;
+			panel.setAttribute('aria-hidden', 'true');
+			panel.setAttribute('inert', '');
+			const panelBack = document.createElement('button');
+			panelBack.className = 'mobile-menu__back';
+			panelBack.type = 'button';
+			panelBack.dataset.menuBack = '';
+			panelBack.textContent = '← Каталог';
+			const panelCaption = document.createElement('p');
+			panelCaption.className = 'mobile-menu__caption';
+			panelCaption.textContent = mainLink.textContent.trim();
+			panel.append(panelBack, panelCaption);
+
+			const seen = new Set();
+			[mainLink, ...dropdownLinks].forEach((source) => {
+				const href = source.getAttribute('href') || source.href;
+				if (seen.has(href)) return;
+				seen.add(href);
+				addLink(panel, source);
+			});
+			viewport.append(panel);
+			return;
+		}
+
+		if (item.matches('a[href]')) addLink(catalogPanel, item);
+	});
+}
+
 export function initNavigation() {
 	const menu = document.querySelector('[data-mobile-menu]');
 	const overlay = document.querySelector('[data-mobile-menu-overlay]');
 	const toggle = document.querySelector('[data-mobile-menu-toggle]');
 	const closeButton = document.querySelector('[data-mobile-menu-close]');
+	buildMobileCategoryPanels(menu);
 	const panels = [...document.querySelectorAll('[data-menu-panel]')];
 	const history = ['main'];
 	let lastFocused = null;
