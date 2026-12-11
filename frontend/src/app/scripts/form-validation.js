@@ -1,5 +1,5 @@
 // ПРОВЕРКА ФОРМ С ОФОРМЛЕНИЕМ ОШИБОК КАК В СТАРОМ ПРОЕКТЕ
-const EMAIL_PATTERN = /^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/;
+const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 function getWrapper(input) {
 	return input.closest('label') || input.parentElement;
@@ -28,7 +28,7 @@ function getError(input, form) {
 	if (input.required && !String(input.value || '').trim()) return 'Заполните обязательное поле';
 	if (input.type === 'email' && input.value.trim() && !EMAIL_PATTERN.test(input.value.trim())) return 'Некорректный E-mail';
 	if (input.minLength > 0 && input.value && input.value.length < input.minLength) return `Минимум ${input.minLength} символов`;
-	if (input.type === 'tel' && input.required && input.value.replace(/\\D/g, '').length < 10) return 'Введите корректный телефон';
+	if (input.type === 'tel' && input.required && input.value.replace(/\D/g, '').length < 10) return 'Введите корректный телефон';
 	return '';
 }
 
