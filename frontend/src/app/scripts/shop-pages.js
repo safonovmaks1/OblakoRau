@@ -18,26 +18,65 @@ function createProductCard(product, app) {
 	card.dataset.view = view;
 	card.classList.toggle('product-card--compact', view === 'compact');
 	card.classList.toggle('product-card--line', view === 'line');
-	const media = el('a', 'product-card__media');
-	media.href = `/product.html?id=${encodeURIComponent(product.id)}`;
+	const productUrl = `/product.html?id=${encodeURIComponent(product.id)}`;
+	const media = el('div', 'product-card__media');
+	const imageLink = el('a', 'product-card__image-link');
+	imageLink.href = productUrl;
 	const image = document.createElement('img');
 	image.src = product.image; image.alt = product.imageAlt; image.loading = 'lazy';
-	media.append(image);
+	imageLink.append(image);
+	media.append(imageLink);
 
-	const favorite = el('button', 'product-card__favorite', app.favorites.hasItem(product.id) ? '♥' : '♡');
-	favorite.type = 'button';
-	favorite.setAttribute('aria-label', app.favorites.hasItem(product.id) ? 'Убрать из избранного' : 'Добавить в избранное');
+	const makeIcon = (name, path) => {
+		const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+		svg.setAttribute('viewBox', '0 0 24 24');
+		svg.setAttribute('aria-hidden', 'true');
+		svg.classList.add('icon');
+		const shape = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+		shape.setAttribute('d', path);
+		svg.append(shape);
+		return svg;
+	};
+	const links = el('ul', 'product-links');
+	const makeLinkItem = (label, iconName, path) => {
+		const item = el('li', 'product-links__item');
+		const button = el('button', 'product-links__link');
+		button.type = 'button';
+		button.setAttribute('aria-label', label);
+		button.append(makeIcon(iconName, path));
+		item.append(button);
+		links.append(item);
+		return button;
+	};
+
+	const favorite = makeLinkItem(
+		app.favorites.hasItem(product.id) ? 'Убрать из избранного' : 'Добавить в избранное',
+		'heart',
+		'M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1.1-1.1a5.5 5.5 0 0 0-7.8 7.8l1.1 1.1L12 21l7.8-7.5 1.1-1.1a5.5 5.5 0 0 0-.1-7.8Z'
+	);
+	favorite.classList.add('product-card__favorite');
 	favorite.setAttribute('aria-pressed', String(app.favorites.hasItem(product.id)));
 	favorite.classList.toggle('is-active', app.favorites.hasItem(product.id));
 	favorite.addEventListener('click', () => {
 		app.favorites.toggleItem(product.id);
 		const active = app.favorites.hasItem(product.id);
 		favorite.classList.toggle('is-active', active);
-		favorite.textContent = active ? '♥' : '♡';
 		favorite.setAttribute('aria-pressed', String(active));
 		favorite.setAttribute('aria-label', active ? 'Убрать из избранного' : 'Добавить в избранное');
 	});
-	media.append(favorite);
+
+	const quickBuy = makeLinkItem('Купить в 1 клик', 'shopping-bag', 'M6 7h12l1 14H5L6 7Zm3 0a3 3 0 0 1 6 0');
+	quickBuy.dataset.modalOpen = '#buy';
+	quickBuy.dataset.buyProduct = product.title;
+	const details = makeLinkItem('Быстрый просмотр', 'eye', 'M2 12s3.5-6 10-6 10 6 10 6-3.5 6-10 6S2 12 2 12Zm10-3.5a3.5 3.5 0 1 0 0 7 3.5 3.5 0 0 0 0-7Z');
+	details.dataset.modalOpen = '#checkout-card';
+	details.dataset.quickViewTitle = product.title;
+	details.dataset.quickViewBrand = product.brand;
+	details.dataset.quickViewSku = product.sku;
+	details.dataset.quickViewPrice = formatPrice(product.price);
+	details.dataset.quickViewImage = product.image;
+	details.dataset.productUrl = productUrl;
+	media.append(links);
 
 	const body = el('div', 'product-card__body');
 	body.append(el('p', 'product-card__brand', product.brand));
@@ -112,19 +151,6 @@ function createProductCard(product, app) {
 		} catch (error) { add.textContent = error.message; }
 	});
 
-	const details = el('button', 'button button--secondary', 'Быстрый просмотр');
-	details.type = 'button';
-	details.dataset.modalOpen = '#checkout-card';
-	details.dataset.quickViewTitle = product.title;
-	details.dataset.quickViewBrand = product.brand;
-	details.dataset.quickViewSku = product.sku;
-	details.dataset.quickViewPrice = formatPrice(product.price);
-	details.dataset.quickViewImage = product.image;
-	details.dataset.productUrl = media.href;
-	const quickBuy = el('button', 'product-card__quick-buy', 'Купить в 1 клик');
-	quickBuy.type = 'button';
-	quickBuy.dataset.modalOpen = '#buy';
-	quickBuy.dataset.buyProduct = product.title;
 
 	if (view === 'line') {
 		const lineDetails = el('div', 'product-card__line-details');
@@ -144,7 +170,7 @@ function createProductCard(product, app) {
 		body.append(lineDetails);
 	}
 
-	actions.append(variantSelect, counter, add, sizeOptions, details, quickBuy);
+	actions.append(variantSelect, counter, add, sizeOptions);
 	body.append(actions);
 	card.append(media, body);
 	syncCounter();
