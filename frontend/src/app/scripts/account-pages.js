@@ -249,7 +249,7 @@ export function initAccountPages(app) {
 		['name', 'email', 'phone'].forEach((key) => { const field = profile.elements.namedItem(key); if (field) field.value = user[key] || ''; });
 		profile.addEventListener('submit', (event) => {
 			event.preventDefault();
-			if (!profile.reportValidity()) return;
+			if (!validateForm(profile)) return;
 			const data = Object.fromEntries(new FormData(profile));
 			write(USER_KEY, { ...getUser(), ...data });
 			message(profile, 'Изменения сохранены в этом браузере.');
@@ -267,7 +267,7 @@ export function initAccountPages(app) {
 		}
 		subscription.addEventListener('submit', (event) => {
 			event.preventDefault();
-			if (!subscription.reportValidity()) return;
+			if (!validateForm(subscription)) return;
 			const data = Object.fromEntries(new FormData(subscription));
 			data.news = subscription.elements.news.checked;
 			write(SUBSCRIPTION_KEY, data);
@@ -278,7 +278,7 @@ export function initAccountPages(app) {
 	const passwordForm = document.querySelector('[data-password-form]');
 	passwordForm?.addEventListener('submit', (event) => {
 		event.preventDefault();
-		if (!passwordForm.reportValidity()) return;
+		if (!validateForm(passwordForm)) return;
 		const data = new FormData(passwordForm);
 		if (data.get('password') !== data.get('confirm_password')) { message(passwordForm, 'Пароли не совпадают.', true); return; }
 		message(passwordForm, 'В демо-режиме пароль не сохраняется и не меняется на сервере.');
