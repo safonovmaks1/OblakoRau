@@ -166,7 +166,7 @@ function renderCatalog(app) {
 	const viewPages = { grid: '/catalog-page.html', compact: '/catalog-page-md.html', line: '/catalog-page-line.html' };
 	const query = (params.get('q') || '').trim().toLocaleLowerCase('ru');
 	let currentPage = 1;
-	const pageSize = 8;
+	const pageSize = 12;
 
 	document.querySelectorAll('[data-catalog-view-link]').forEach((link) => {
 		const target = viewPages[link.dataset.catalogViewLink];
