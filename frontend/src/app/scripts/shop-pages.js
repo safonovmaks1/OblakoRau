@@ -221,9 +221,11 @@ function renderCatalog(app) {
 		const min = Number(minPrice?.value || 0), max = Number(maxPrice?.value || 0);
 		if (min > 0) list = list.filter((p) => p.price >= min);
 		if (max > 0) list = list.filter((p) => p.price <= max);
+		if (sortSelect?.value === 'popular-asc') list.reverse();
+		if (sortSelect?.value === 'title-asc') list.sort((a,b) => a.title.localeCompare(b.title, 'ru'));
+		if (sortSelect?.value === 'title-desc') list.sort((a,b) => b.title.localeCompare(a.title, 'ru'));
 		if (sortSelect?.value === 'price-asc') list.sort((a,b) => a.price-b.price);
 		if (sortSelect?.value === 'price-desc') list.sort((a,b) => b.price-a.price);
-		if (sortSelect?.value === 'title') list.sort((a,b) => a.title.localeCompare(b.title, 'ru'));
 		productGrid.replaceChildren();
 		if (title) {
 			const categoryTitle = labels[filter] || 'Популярные товары';
@@ -238,7 +240,7 @@ function renderCatalog(app) {
 	[brandSelect, sizeSelect, sortSelect, minPrice, maxPrice].forEach((node) => node?.addEventListener('change', render));
 	clear?.addEventListener('click', () => {
 		if (brandSelect) brandSelect.value = '';
-		if (sortSelect) sortSelect.value = 'default';
+		if (sortSelect) sortSelect.value = 'popular-desc';
 		if (minPrice) minPrice.value = '';
 		if (maxPrice) maxPrice.value = '';
 		if (sizeSelect) sizeSelect.value = '';
