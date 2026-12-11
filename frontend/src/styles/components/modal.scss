@@ -4,6 +4,7 @@
 .modal__overlay{position:absolute;inset:0;background:rgb(0 0 0 / 58%)}
 .modal__dialog{position:relative;z-index:1;width:min(100%,560px);max-height:min(90vh,900px);overflow:auto;padding:36px;background:#fff;box-shadow:0 18px 70px rgb(0 0 0 / 20%)}
 .modal__dialog--quick-view{width:min(100%,980px);padding:0}
+.modal button:not(.modal__close):not(.quick-view__quantity button){font-size:var(--text-xs)}
 .modal__close{position:absolute;z-index:3;top:12px;right:14px;width:38px;height:38px;border:0;background:transparent;color:var(--color-text-primary);font-size:28px;cursor:pointer}
 .modal__content{display:grid;gap:20px}
 .modal__title{margin:0;font-size:24px;font-weight:600}
