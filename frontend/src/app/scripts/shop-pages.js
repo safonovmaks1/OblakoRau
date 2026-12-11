@@ -476,7 +476,9 @@ function renderProduct(app) {
 	const stockLabel = root.querySelector('[data-product-stock]');
 	const quickBuy = root.querySelector('[data-quick-buy]');
 	const breadcrumb = document.querySelector('[data-product-breadcrumb]');
-	const galleryImages = product.gallery || product.images || [product.image];
+	const categoryBreadcrumb = document.querySelector('[data-product-category]');
+	const categoryLink = document.querySelector('[data-product-category-link]');
+	const galleryImages = [...new Set((product.gallery || product.images || [product.image]).filter(Boolean))];
 	let activeImageIndex = 0;
 	const showGalleryImage = (index) => {
 		activeImageIndex = (index + galleryImages.length) % galleryImages.length;
@@ -497,9 +499,13 @@ function renderProduct(app) {
 		});
 		thumbs.hidden = galleryImages.length < 2;
 	}
-	title.textContent = product.title; document.title = `${product.title} — OBLAKO RAI`;
+	title.textContent = product.title;
+	document.title = `${product.title} — OBLAKO RAI`;
 	if (breadcrumb) breadcrumb.textContent = product.title;
-	brand.textContent = product.brand; sku.textContent = `Артикул: ${product.sku}`;
+	if (categoryBreadcrumb) categoryBreadcrumb.textContent = product.categoryLabel || 'Каталог';
+	if (categoryLink) categoryLink.href = product.category ? `/catalog.html?category=${encodeURIComponent(product.category)}` : '/catalog.html';
+	brand.textContent = product.brand;
+	sku.textContent = `Артикул: ${product.sku}`;
 	price.textContent = formatPrice(product.price); description.textContent = product.description;
 	variants.replaceChildren();
 	variantOptions?.replaceChildren();
@@ -529,6 +535,8 @@ function renderProduct(app) {
 			variantOptions.append(button);
 		}
 	});
+	const firstAvailableVariant = product.variants.find((variant) => variant.stock > 0) || product.variants[0];
+	if (firstAvailableVariant) variants.value = firstAvailableVariant.id;
 	const selectedVariant = () => product.variants.find((v) => v.id === variants.value) || product.variants[0];
 	const updateVariantButtons = () => {
 		variantOptions?.querySelectorAll('.size-button').forEach((button) => {
@@ -540,7 +548,8 @@ function renderProduct(app) {
 	const updateStock = () => {
 		const variant = selectedVariant();
 		if (stockLabel) stockLabel.textContent = variant.stock > 0 ? `В наличии: ${variant.stock} шт.` : 'Нет в наличии';
-		if (qtyPlus) qtyPlus.disabled = quantity >= variant.stock;
+		if (qtyMinus) qtyMinus.disabled = quantity <= 1;
+		if (qtyPlus) qtyPlus.disabled = variant.stock < 1 || quantity >= variant.stock;
 		if (add) add.disabled = variant.stock < 1;
 	};
 	const updateQuantity = () => { if (qtyOutput) qtyOutput.textContent = String(quantity); updateStock(); };
@@ -558,8 +567,18 @@ function renderProduct(app) {
 	updateFavorite();
 	add.addEventListener('click', () => {
 		const variant = selectedVariant();
-		try { app.cart.addItem({ id: product.id, variantId: variant.id, stock: variant.stock }, quantity); add.textContent = 'Добавлено в корзину'; }
-		catch (error) { add.textContent = error.message; }
+		if (!variant || variant.stock < 1) return;
+		try {
+			app.cart.addItem({ id: product.id, variantId: variant.id, stock: variant.stock }, quantity);
+			add.textContent = 'Добавлено в корзину';
+			add.classList.add('is-added');
+			window.setTimeout(() => {
+				add.textContent = 'Добавить в корзину';
+				add.classList.remove('is-added');
+			}, 1800);
+		} catch (error) {
+			add.textContent = error.message;
+		}
 	});
 	if (quickBuy) {
 		quickBuy.dataset.modalOpen = '#buy';
