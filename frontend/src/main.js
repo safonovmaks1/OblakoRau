@@ -14,6 +14,7 @@ import { initContactMap } from './app/scripts/contact-map.js';
 import { initModals } from './app/scripts/modals.js';
 import { initBrandPages } from './app/scripts/brand-pages.js';
 import { initMobileSearch } from './app/scripts/mobile-search.js';
+import { initFormValidation } from './app/scripts/form-validation.js';
 
 document.addEventListener('DOMContentLoaded', () => {
 	const app = initApp();
@@ -29,4 +30,5 @@ document.addEventListener('DOMContentLoaded', () => {
 	initModals();
 	initBrandPages();
 	initMobileSearch();
+	initFormValidation();
 });
