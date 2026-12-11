@@ -3,7 +3,8 @@
 .modal{position:fixed;z-index:1000;inset:0;display:grid;place-items:center;padding:24px}
 .modal__overlay{position:absolute;inset:0;background:rgb(0 0 0 / 58%)}
 .modal__dialog{position:relative;z-index:1;width:min(100%,560px);max-height:min(90vh,900px);overflow:auto;padding:36px;background:#fff;box-shadow:0 18px 70px rgb(0 0 0 / 20%)}
-.modal__close{position:absolute;top:12px;right:14px;width:38px;height:38px;border:0;background:transparent;color:var(--color-text-primary);font-size:28px;cursor:pointer}
+.modal__dialog--quick-view{width:min(100%,980px);padding:0}
+.modal__close{position:absolute;z-index:3;top:12px;right:14px;width:38px;height:38px;border:0;background:transparent;color:var(--color-text-primary);font-size:28px;cursor:pointer}
 .modal__content{display:grid;gap:20px}
 .modal__title{margin:0;font-size:24px;font-weight:600}
 .modal-form{display:grid;gap:16px}
@@ -13,11 +14,29 @@
 .modal-check{display:flex!important;grid-template-columns:18px 1fr;align-items:start;gap:10px!important}
 .modal-check input{width:16px;height:16px;min-height:0;margin-top:2px}
 .modal-form__message{margin:0;padding:12px;border:1px solid var(--color-border);font-size:12px;line-height:1.6}
-.modal__quick-view{grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:center;gap:26px}
-.modal__quick-view img{width:100%;max-height:360px;object-fit:contain;background:var(--color-surface)}
-.modal__meta{color:var(--color-text-muted);font-size:12px}
-.modal__price{display:block;margin:16px 0;font-size:22px}
+.modal__quick-view{grid-template-columns:minmax(0,1.05fr) minmax(0,.95fr);align-items:stretch;gap:0}
+.modal__quick-view-media{display:grid;min-height:520px;place-items:center;padding:36px;background:var(--color-surface)}
+.modal__quick-view img{width:100%;height:100%;max-height:560px;object-fit:contain}
+.modal__quick-view-info{display:flex;flex-direction:column;align-items:flex-start;gap:14px;padding:52px 38px 36px}
+.modal__meta{margin:0;color:var(--color-text-muted);font-size:12px}
+.modal__price{display:block;margin:0;font-size:24px}
+.modal__description{margin:0;color:var(--color-text-secondary);font-size:13px;line-height:1.6}
+.quick-view__variants{display:grid;gap:9px;width:100%;margin-top:4px}
+.quick-view__label{font-size:12px;color:var(--color-text-secondary)}
+.quick-view__variant-list{display:flex;flex-wrap:wrap;gap:8px}
+.quick-view__variant{min-width:44px;min-height:40px;padding:8px 12px;border:1px solid var(--color-border);background:#fff;color:var(--color-text-primary);cursor:pointer}
+.quick-view__variant[aria-pressed=true]{border-color:var(--color-text-primary);background:var(--color-text-primary);color:#fff}
+.quick-view__variant:disabled{opacity:.35;text-decoration:line-through;cursor:not-allowed}
+.quick-view__stock{margin:0;color:var(--color-text-secondary);font-size:12px}
+.quick-view__controls,.quick-view__actions{display:flex;flex-wrap:wrap;gap:10px;width:100%}
+.quick-view__quantity{display:flex;align-items:center;border:1px solid var(--color-border)}
+.quick-view__quantity button{width:40px;height:44px;border:0;background:#fff;font-size:20px;cursor:pointer}
+.quick-view__quantity button:disabled{opacity:.35;cursor:not-allowed}
+.quick-view__quantity output{min-width:28px;text-align:center}
+.quick-view__controls>.button{flex:1}
+.quick-view__actions>.button{flex:1;min-width:130px}
+.quick-view__details{margin-top:auto;color:var(--color-text-primary);font-size:13px;text-decoration:underline;text-underline-offset:3px}
 body.modal-open{overflow:hidden}
 .scroll-top{position:fixed;z-index:40;right:24px;bottom:24px;display:grid;width:44px;height:44px;place-items:center;border:1px solid var(--color-border);border-radius:50%;background:#fff;color:var(--color-text-primary);font-size:22px;opacity:0;visibility:hidden;transform:translateY(8px);transition:opacity .2s,visibility .2s,transform .2s;cursor:pointer}
 .scroll-top.is-visible{opacity:1;visibility:visible;transform:translateY(0)}
-@media(max-width:767.98px){.modal{padding:12px}.modal__dialog{padding:28px 20px}.modal__quick-view{grid-template-columns:1fr}.modal__quick-view img{max-height:220px}.scroll-top{right:14px;bottom:14px}}
+@media(max-width:767.98px){.modal{padding:12px}.modal__dialog{padding:28px 20px}.modal__dialog--quick-view{padding:0}.modal__quick-view{grid-template-columns:1fr}.modal__quick-view-media{min-height:0;height:260px;padding:20px}.modal__quick-view img{max-height:220px}.modal__quick-view-info{gap:12px;padding:24px 20px}.quick-view__controls>.button{min-width:0}.scroll-top{right:14px;bottom:14px}}
