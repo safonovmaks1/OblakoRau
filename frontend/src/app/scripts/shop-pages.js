@@ -303,6 +303,21 @@ function renderCatalog(app) {
 	};
 	renderTags();
 
+	// Одновременно раскрываем только одну группу фильтров, как в старом каталоге.
+	const filterGroups = controls?.querySelectorAll('.catalog-filter-group') || [];
+	filterGroups.forEach((group) => {
+		group.addEventListener('toggle', () => {
+			if (!group.open) return;
+			filterGroups.forEach((other) => {
+				if (other !== group) other.open = false;
+			});
+		});
+	});
+	document.addEventListener('click', (event) => {
+		if (event.target.closest('.catalog-filter-area')) return;
+		filterGroups.forEach((group) => { group.open = false; });
+	});
+
 	const renderPagination = (totalPages) => {
 		if (!pagination) return;
 		pagination.replaceChildren();
