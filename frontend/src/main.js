@@ -2,7 +2,7 @@ import '@a1rth/css-normalize';
 import './styles/main.scss';
 import './styles/layout/navigation.scss';
 
-import { initCategoryExpand, initHomeNavigation } from './app/scripts/home-navigation.js';
+import { initCategoryExpand } from './app/scripts/home-navigation.js';
 import { initApp } from './app/scripts/init.js';
 import { initReviewsSlider } from './app/scripts/reviews-slider.js';
 import { initSeoHome } from './app/scripts/seo-home.js';
@@ -14,11 +14,11 @@ import { initContactMap } from './app/scripts/contact-map.js';
 import { initModals } from './app/scripts/modals.js';
 import { initBrandPages } from './app/scripts/brand-pages.js';
 import { initMobileSearch } from './app/scripts/mobile-search.js';
+import { initFormValidation } from './app/scripts/form-validation.js';
 
 document.addEventListener('DOMContentLoaded', () => {
 	const app = initApp();
 	initNavigation();
-	initHomeNavigation();
 	initCategoryExpand();
 	initReviewsSlider();
 	initHomeProductSliders();
@@ -26,7 +26,8 @@ document.addEventListener('DOMContentLoaded', () => {
 	initShopPages(app);
 	initAccountPages(app);
 	initContactMap();
-	initModals();
+	initModals(app);
 	initBrandPages();
 	initMobileSearch();
+	initFormValidation();
 });

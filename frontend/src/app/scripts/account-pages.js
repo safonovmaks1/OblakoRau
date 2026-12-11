@@ -1,4 +1,5 @@
 import { products, formatPrice } from '../../data/products.js';
+import { validateForm } from './form-validation.js';
 
 const USER_KEY = 'oblako-rau-demo-user';
 const ORDERS_KEY = 'oblako-rau-demo-orders';
@@ -215,7 +216,7 @@ export function initAccountPages(app) {
 	const login = document.querySelector('[data-auth-form]');
 	login?.addEventListener('submit', (event) => {
 		event.preventDefault();
-		if (!login.reportValidity()) return;
+		if (!validateForm(login)) return;
 		const data = new FormData(login);
 		const user = getUser() || { name: 'Покупатель', email: String(data.get('email') || '') };
 		user.email = String(data.get('email') || user.email);
@@ -227,7 +228,7 @@ export function initAccountPages(app) {
 	const registration = document.querySelector('[data-registration-form]');
 	registration?.addEventListener('submit', (event) => {
 		event.preventDefault();
-		if (!registration.reportValidity()) return;
+		if (!validateForm(registration)) return;
 		const data = Object.fromEntries(new FormData(registration));
 		if (data.password !== data.confirm_password) { message(registration, 'Пароли не совпадают.', true); return; }
 		write(USER_KEY, { name: data.name, email: data.email, phone: data.phone });
@@ -238,7 +239,7 @@ export function initAccountPages(app) {
 	const reset = document.querySelector('[data-reset-form]');
 	reset?.addEventListener('submit', (event) => {
 		event.preventDefault();
-		if (!reset.reportValidity()) return;
+		if (!validateForm(reset)) return;
 		message(reset, 'Это демонстрация: письмо не отправлено, восстановление пароля на сервере не подключено.');
 	});
 
@@ -248,7 +249,7 @@ export function initAccountPages(app) {
 		['name', 'email', 'phone'].forEach((key) => { const field = profile.elements.namedItem(key); if (field) field.value = user[key] || ''; });
 		profile.addEventListener('submit', (event) => {
 			event.preventDefault();
-			if (!profile.reportValidity()) return;
+			if (!validateForm(profile)) return;
 			const data = Object.fromEntries(new FormData(profile));
 			write(USER_KEY, { ...getUser(), ...data });
 			message(profile, 'Изменения сохранены в этом браузере.');
@@ -266,7 +267,7 @@ export function initAccountPages(app) {
 		}
 		subscription.addEventListener('submit', (event) => {
 			event.preventDefault();
-			if (!subscription.reportValidity()) return;
+			if (!validateForm(subscription)) return;
 			const data = Object.fromEntries(new FormData(subscription));
 			data.news = subscription.elements.news.checked;
 			write(SUBSCRIPTION_KEY, data);
@@ -277,7 +278,7 @@ export function initAccountPages(app) {
 	const passwordForm = document.querySelector('[data-password-form]');
 	passwordForm?.addEventListener('submit', (event) => {
 		event.preventDefault();
-		if (!passwordForm.reportValidity()) return;
+		if (!validateForm(passwordForm)) return;
 		const data = new FormData(passwordForm);
 		if (data.get('password') !== data.get('confirm_password')) { message(passwordForm, 'Пароли не совпадают.', true); return; }
 		message(passwordForm, 'В демо-режиме пароль не сохраняется и не меняется на сервере.');

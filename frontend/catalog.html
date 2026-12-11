@@ -7,7 +7,7 @@
 	<meta name="description" content="Каталог OBLAKO RAI — одежда, обувь, сумки и аксессуары." />
 	<title>Каталог — OBLAKO RAI</title>
 </head>
-<body><div class="site">
+<body data-catalog-view="grid"><div class="site">
 {{> header}}
 <main class="shop-page" data-page="catalog"><div class="container">
 	<header class="shop-page__header"><h1>Каталог брендовой одежды</h1></header>
@@ -15,8 +15,11 @@
 	<section class="shop-section shop-section--categories" data-catalog-categories><div class="shop-category-grid" data-category-grid></div></section>
 	<section class="shop-section shop-section--products" data-catalog-products hidden>
 		<div class="shop-section__heading"><h2 data-catalog-title>Популярные товары</h2><span data-catalog-count></span></div>
+		<div class="catalog-toolbar"><div class="view-switcher" aria-label="Вид каталога"><a class="view-switcher__btn is-active" data-catalog-view-link="grid" href="/catalog-page.html">Сетка</a><span></span><a class="view-switcher__btn" data-catalog-view-link="compact" href="/catalog-page-md.html">Компактно</a><span></span><a class="view-switcher__btn" data-catalog-view-link="line" href="/catalog-page-line.html">Списком</a></div></div>
+		<button class="catalog-filter-toggle" type="button" data-filter-toggle aria-expanded="false">Фильтры и сортировка</button>
 		<div class="catalog-controls" data-catalog-controls>
 			<label>Бренд<select class="shop-select" data-filter-brand><option value="">Все бренды</option></select></label>
+			<label>Размер<select class="shop-select" data-filter-size><option value="">Все размеры</option></select></label>
 			<label>Сортировка<select class="shop-select" data-sort-products><option value="default">По умолчанию</option><option value="price-asc">Сначала дешевле</option><option value="price-desc">Сначала дороже</option><option value="title">По названию</option></select></label>
 			<label>Цена от<input class="shop-select" type="number" min="0" placeholder="0 ₽" data-price-min></label>
 			<label>Цена до<input class="shop-select" type="number" min="0" placeholder="Без ограничения" data-price-max></label>

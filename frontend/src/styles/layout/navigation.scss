@@ -1,5 +1,24 @@
 @use '../tokens/breakpoints' as bp;
 
+// ПОЛНОШИРИННАЯ НАВИГАЦИЯ КАТАЛОГА
+.catalog-nav__inner {
+	width: 100%;
+	max-width: none;
+	margin-inline: 0;
+	padding-inline: clamp(16px, 3vw, 48px);
+	box-sizing: border-box;
+	justify-content: space-between;
+}
+
+@media (max-width: 767.98px) {
+	.catalog-nav__inner {
+		width: auto;
+		max-width: none;
+		margin-inline: 0;
+		padding-inline: 16px;
+	}
+}
+
 // ВЫПАДАЮЩИЕ МЕНЮ КАТЕГОРИЙ
 .catalog-nav__item { position: relative; display: flex; align-items: center; }
 .catalog-nav__item > a { position: relative; }

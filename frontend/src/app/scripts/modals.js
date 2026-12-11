@@ -1,7 +1,12 @@
 // МОДАЛЬНЫЕ ОКНА И КНОПКА ПРОКРУТКИ НАВЕРХ
-export function initModals() {
+import { getProduct, formatPrice } from '../../data/products.js';
+
+export function initModals(app) {
 	let activeModal = null;
 	let previousFocus = null;
+	let quickViewProduct = null;
+	let quickViewVariant = null;
+	let quickViewQuantity = 1;
 
 	const getFocusable = (modal) => [...modal.querySelectorAll(
 		'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])'
@@ -19,6 +24,108 @@ export function initModals() {
 		if (restore instanceof HTMLElement) restore.focus();
 	};
 
+	const quickView = document.querySelector('#checkout-card');
+	const renderQuickView = (product) => {
+		if (!quickView || !product) return;
+		quickViewProduct = product;
+		quickViewVariant = product.variants.find((variant) => variant.stock > 0) || product.variants[0];
+		quickViewQuantity = 1;
+		const set = (name, value) => {
+			const node = quickView.querySelector('[data-quick-view-' + name + ']');
+			if (node) node.textContent = value || '';
+		};
+		set('title', product.title);
+		set('brand', product.brand);
+		set('sku', 'Артикул: ' + product.sku);
+		set('price', formatPrice(product.price));
+		set('description', product.description);
+		const image = quickView.querySelector('[data-quick-view-image]');
+		if (image) { image.src = product.image; image.alt = product.imageAlt || product.title; }
+		const link = quickView.querySelector('[data-quick-view-link]');
+		if (link) link.href = '/product.html?id=' + encodeURIComponent(product.id);
+		const variants = quickView.querySelector('[data-quick-view-variants]');
+		if (variants) {
+			variants.replaceChildren();
+			const label = document.createElement('span');
+			label.className = 'quick-view__label';
+			label.textContent = product.category.includes('shoes') ? 'Размер обуви' : 'Размер / вариант';
+			const options = document.createElement('div');
+			options.className = 'quick-view__variant-list';
+			product.variants.forEach((variant) => {
+				const button = document.createElement('button');
+				button.type = 'button';
+				button.className = 'quick-view__variant';
+				button.textContent = variant.label;
+				button.dataset.variantId = variant.id;
+				button.disabled = variant.stock < 1;
+				button.setAttribute('aria-pressed', String(variant.id === quickViewVariant?.id));
+				options.append(button);
+			});
+			variants.append(label, options);
+		}
+		const favorite = quickView.querySelector('[data-quick-view-favorite]');
+		if (favorite) {
+			const active = app?.favorites?.hasItem(product.id) || false;
+			favorite.textContent = active ? '♥ В избранном' : '♡ В избранное';
+			favorite.setAttribute('aria-pressed', String(active));
+		}
+		const buy = quickView.querySelector('[data-buy-product]');
+		if (buy) buy.dataset.buyProduct = product.title;
+		updateQuickViewControls();
+	};
+
+	function updateQuickViewControls() {
+		if (!quickView || !quickViewProduct || !quickViewVariant) return;
+		quickView.querySelectorAll('[data-variant-id]').forEach((button) => {
+			button.setAttribute('aria-pressed', String(button.dataset.variantId === quickViewVariant.id));
+		});
+		const quantity = quickView.querySelector('[data-quick-view-quantity]');
+		const stock = quickView.querySelector('[data-quick-view-stock]');
+		const minus = quickView.querySelector('[data-quick-view-minus]');
+		const plus = quickView.querySelector('[data-quick-view-plus]');
+		const add = quickView.querySelector('[data-quick-view-add]');
+		if (quantity) quantity.textContent = String(quickViewQuantity);
+		if (stock) stock.textContent = quickViewVariant.stock > 0 ? 'В наличии' : 'Нет в наличии';
+		if (minus) minus.disabled = quickViewQuantity <= 1;
+		if (plus) plus.disabled = quickViewQuantity >= quickViewVariant.stock;
+		if (add) add.disabled = quickViewVariant.stock < 1;
+	}
+
+	quickView?.addEventListener('click', (event) => {
+		const variantButton = event.target.closest('[data-variant-id]');
+		if (variantButton && quickView.contains(variantButton)) {
+			quickViewVariant = quickViewProduct?.variants.find((variant) => variant.id === variantButton.dataset.variantId) || quickViewVariant;
+			quickViewQuantity = 1;
+			updateQuickViewControls();
+			return;
+		}
+		if (event.target.closest('[data-quick-view-minus]')) {
+			quickViewQuantity = Math.max(1, quickViewQuantity - 1);
+			updateQuickViewControls();
+		}
+		if (event.target.closest('[data-quick-view-plus]')) {
+			quickViewQuantity = Math.min(quickViewVariant.stock, quickViewQuantity + 1);
+			updateQuickViewControls();
+		}
+		if (event.target.closest('[data-quick-view-add]') && quickViewProduct && quickViewVariant) {
+			try {
+				app.cart.addItem({ id: quickViewProduct.id, variantId: quickViewVariant.id, stock: quickViewVariant.stock }, quickViewQuantity);
+				const add = quickView.querySelector('[data-quick-view-add]');
+				add.textContent = 'Добавлено в корзину';
+			} catch (error) {
+				const stock = quickView.querySelector('[data-quick-view-stock]');
+				if (stock) stock.textContent = error.message;
+			}
+		}
+		if (event.target.closest('[data-quick-view-favorite]') && quickViewProduct && app?.favorites) {
+			app.favorites.toggleItem(quickViewProduct.id);
+			const favorite = quickView.querySelector('[data-quick-view-favorite]');
+			const active = app.favorites.hasItem(quickViewProduct.id);
+			favorite.textContent = active ? '♥ В избранном' : '♡ В избранное';
+			favorite.setAttribute('aria-pressed', String(active));
+		}
+	});
+
 	document.addEventListener('click', (event) => {
 		const trigger = event.target.closest('[data-modal-open]');
 		if (!trigger) return;
@@ -27,20 +134,8 @@ export function initModals() {
 		event.preventDefault();
 		if (activeModal && activeModal !== modal) close();
 		previousFocus = trigger;
-
-		const set = (name, value) => {
-			const node = modal.querySelector('[data-quick-view-' + name + ']');
-			if (node) node.textContent = value || '';
-		};
-		if (trigger.dataset.quickViewTitle) {
-			set('title', trigger.dataset.quickViewTitle);
-			set('brand', trigger.dataset.quickViewBrand);
-			set('sku', 'Арт. ' + trigger.dataset.quickViewSku);
-			set('price', trigger.dataset.quickViewPrice);
-			const image = modal.querySelector('[data-quick-view-image]');
-			if (image) { image.src = trigger.dataset.quickViewImage; image.alt = trigger.dataset.quickViewTitle; }
-			const link = modal.querySelector('[data-quick-view-link]');
-			if (link) link.href = trigger.dataset.productUrl || '/product.html';
+		if (modal === quickView && trigger.dataset.quickViewId) {
+			renderQuickView(getProduct(trigger.dataset.quickViewId));
 		}
 		const buyProduct = modal.querySelector('[data-buy-product]');
 		if (buyProduct && trigger.dataset.buyProduct) {
@@ -48,7 +143,6 @@ export function initModals() {
 			const field = modal.querySelector('[name="product"]');
 			if (field) field.value = trigger.dataset.buyProduct;
 		}
-
 		activeModal = modal;
 		modal.hidden = false;
 		modal.classList.add('is-open');
