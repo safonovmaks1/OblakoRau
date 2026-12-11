@@ -13,7 +13,11 @@ function el(tag, className, text) {
 function notice() { return el('p', 'shop-note', DEMO_NOTE); }
 
 function createProductCard(product, app) {
+	const view = document.body.dataset.catalogView || 'grid';
 	const card = el('article', 'product-card');
+	card.dataset.view = view;
+	card.classList.toggle('product-card--compact', view === 'compact');
+	card.classList.toggle('product-card--line', view === 'line');
 	const media = el('a', 'product-card__media');
 	media.href = `/product.html?id=${encodeURIComponent(product.id)}`;
 	const image = document.createElement('img');
@@ -121,6 +125,24 @@ function createProductCard(product, app) {
 	quickBuy.type = 'button';
 	quickBuy.dataset.modalOpen = '#buy';
 	quickBuy.dataset.buyProduct = product.title;
+
+	if (view === 'line') {
+		const lineDetails = el('div', 'product-card__line-details');
+		const description = el('p', 'product-card__line-description', product.description);
+		const facts = el('dl', 'product-card__line-facts');
+		[
+			['Бренд', product.brand],
+			['Категория', product.categoryLabel || 'Аксессуары'],
+			['Артикул', product.sku],
+			['Наличие', product.variants.some((variant) => variant.stock > 0) ? 'В наличии' : 'Нет в наличии'],
+		].forEach(([label, value]) => {
+			const term = el('dt', '', label);
+			const detail = el('dd', '', value);
+			facts.append(term, detail);
+		});
+		lineDetails.append(description, facts);
+		body.append(lineDetails);
+	}
 
 	actions.append(variantSelect, counter, add, sizeOptions, details, quickBuy);
 	body.append(actions);
