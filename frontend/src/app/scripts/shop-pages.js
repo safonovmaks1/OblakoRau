@@ -430,7 +430,7 @@ function renderCart(app) {
 			const unitPrice = el('p', 'cart-line__unit-price', `Цена за шт.: ${formatPrice(product.price)}`);
 			const discount = el('p', 'cart-line__discount', 'Скидка: 0 ₽');
 			info.append(unitPrice, discount);
-			const remove = el('button', 'cart-line__remove', 'Удалить'); remove.type = 'button'; remove.addEventListener('click', () => { if (confirm('Удалить товар из корзины?')) app.cart.removeItem(item.productId, item.variantId); });
+			const remove = el('button', 'cart-line__remove', 'Удалить'); remove.type = 'button'; remove.addEventListener('click', () => app.cart.removeItem(item.productId, item.variantId));
 			row.append(image, info, controls, price, remove); list.append(row);
 			totalPrice += product.price * item.quantity; totalCount += item.quantity;
 		});
@@ -440,7 +440,7 @@ function renderCart(app) {
 		const checkout = document.querySelector('[data-go-checkout]');
 		if (checkout) checkout.href = '/checkout.html';
 	};
-	clear?.addEventListener('click', () => { if (confirm('Очистить корзину?')) app.cart.clear(); });
+	clear?.addEventListener('click', () => app.cart.clear());
 	app.cart.subscribe(update); update();
 }
 
