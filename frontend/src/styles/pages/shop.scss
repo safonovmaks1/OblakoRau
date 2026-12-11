@@ -1849,3 +1849,6 @@ body.is-filter-open { overflow: hidden; }
   .product-extra__panel dl { grid-template-columns: 1fr; gap: 4px; }
   .product-extra__panel dd { margin-bottom: 10px; }
 }
+
+.product-gallery__nav[hidden],
+.product-gallery__thumbs[hidden] { display: none; }
