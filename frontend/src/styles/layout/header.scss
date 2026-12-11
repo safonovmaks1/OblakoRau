@@ -208,6 +208,22 @@
     gap: 12px;
   }
 
+  // ВЫПАДАЮЩЕЕ МЕНЮ КАТАЛОГА
+  &__item {
+    position: relative;
+    flex-shrink: 0;
+
+    &:hover > .catalog-nav__dropdown,
+    &:focus-within > .catalog-nav__dropdown {
+      display: block;
+    }
+
+    > .catalog-nav__dropdown {
+      right: auto;
+      left: 0;
+    }
+  }
+
   a {
     display: flex;
     min-height: 53px;
