@@ -26,7 +26,7 @@ document.addEventListener('DOMContentLoaded', () => {
 	initShopPages(app);
 	initAccountPages(app);
 	initContactMap();
-	initModals();
+	initModals(app);
 	initBrandPages();
 	initMobileSearch();
 	initFormValidation();
