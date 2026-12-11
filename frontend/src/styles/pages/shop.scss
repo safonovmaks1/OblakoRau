@@ -843,3 +843,80 @@
 }
 body.is-filter-open { overflow: hidden; }
 
+// ФИЛЬТРЫ — ВЫПАДАЮЩИЕ ГРУППЫ НА DESKTOP И АККОРДЕОН НА MOBILE
+.catalog-filter-group {
+  position: relative;
+  display: block;
+  min-width: 118px;
+  flex: 0 1 auto;
+  padding: 0;
+  border: 0;
+  color: var(--color-text-primary);
+  font-size: 11px;
+  > summary {
+    display: flex;
+    min-height: 38px;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 0 12px;
+    border: 1px solid var(--color-border);
+    border-radius: 2px;
+    background: #fff;
+    color: var(--color-text-primary);
+    font-size: 11px;
+    list-style: none;
+    cursor: pointer;
+    &::-webkit-details-marker { display: none; }
+    &::after { width: 7px; height: 7px; border-right: 1px solid currentColor; border-bottom: 1px solid currentColor; content: ''; transform: rotate(45deg) translateY(-2px); transition: transform .18s ease; }
+  }
+  &[open] > summary { border-color: var(--color-text-primary); }
+  &[open] > summary::after { transform: rotate(225deg) translate(-2px, -1px); }
+}
+.catalog-filter-group__dropdown {
+  position: absolute;
+  z-index: 30;
+  top: calc(100% + 5px);
+  left: 0;
+  display: none;
+  min-width: 220px;
+  padding: 14px;
+  border: 1px solid var(--color-border);
+  background: #fff;
+  box-shadow: 0 8px 24px rgb(0 0 0 / 9%);
+}
+.catalog-filter-group[open] .catalog-filter-group__dropdown { display: block; }
+.catalog-filter-group--price { min-width: 150px; flex: 0 1 auto; }
+.catalog-filter-group--price .catalog-filter-group__dropdown { min-width: 260px; }
+.catalog-filter-group__dropdown .shop-select { min-height: 38px; }
+.catalog-filter-group__dropdown .catalog-price-inputs { min-width: 230px; }
+
+@media (max-width: 767.98px) {
+  .catalog-filter-group {
+    min-width: 0;
+    flex: 0 0 auto;
+    padding: 0;
+    border-bottom: 1px solid var(--color-border);
+    > summary {
+      min-height: 54px;
+      padding: 0 2px;
+      border: 0;
+      border-radius: 0;
+      background: transparent;
+      font-size: 12px;
+    }
+    &[open] > summary { border: 0; }
+  }
+  .catalog-filter-group__dropdown {
+    position: static;
+    display: none;
+    min-width: 0;
+    padding: 0 0 15px;
+    border: 0;
+    box-shadow: none;
+  }
+  .catalog-filter-group[open] .catalog-filter-group__dropdown { display: block; }
+  .catalog-filter-group--price .catalog-filter-group__dropdown { min-width: 0; }
+  .catalog-filter-group__dropdown .catalog-price-inputs { min-width: 0; }
+}
+
