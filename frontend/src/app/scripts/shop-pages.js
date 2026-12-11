@@ -143,7 +143,10 @@ function renderCatalog(app) {
 	const viewPages = { grid: '/catalog-page.html', compact: '/catalog-page-md.html', line: '/catalog-page-line.html' };
 	document.querySelectorAll('[data-catalog-view-link]').forEach((link) => {
 		const target = viewPages[link.dataset.catalogViewLink];
-		if (target) link.href = target + '?category=' + encodeURIComponent(filter);
+		if (!target) return;
+		const viewParams = new URLSearchParams(params);
+		viewParams.set('category', filter);
+		link.href = target + '?' + viewParams.toString();
 	});
 	productGrid.classList.toggle('product-grid--line', view === 'line');
 	productGrid.classList.toggle('product-grid--compact', view === 'compact');
@@ -185,8 +188,11 @@ function renderCatalog(app) {
 		brandSelect.dataset.ready = 'true';
 	}
 	const labels = { bags: 'Женские сумки', clothing: 'Женская одежда', 'men-clothing': 'Мужская одежда', 'women-shoes': 'Женская обувь', 'men-shoes': 'Мужская обувь', 'men-bags': 'Мужские сумки', kids: 'Детская одежда', glasses: 'Очки', accessories: 'Аксессуары', sale: 'Распродажа' };
+	const subLabels = { outerwear: 'Верхняя одежда', dresses: 'Платья', trousers: 'Брюки', knitwear: 'Трикотаж', shirts: 'Рубашки', skirts: 'Юбки', sportswear: 'Спортивная одежда', shoes: 'Обувь', sneakers: 'Кроссовки и кеды', boots: 'Ботинки', handbags: 'Сумки', clutches: 'Клатчи', backpacks: 'Рюкзаки', wallets: 'Кошельки', girls: 'Для девочек', boys: 'Для мальчиков', tshirts: 'Футболки и поло' };
+	const subFilter = params.get('sub');
 	const render = () => {
 		let list = filter === 'all' ? [...products] : products.filter((p) => p.category === filter);
+		if (subFilter) list = list.filter((p) => p.subcategory === subFilter);
 		if (query) list = list.filter((p) => [p.title, p.brand, p.categoryLabel, p.sku].join(' ').toLocaleLowerCase('ru').includes(query));
 		if (brandSelect?.value) list = list.filter((p) => p.brand === brandSelect.value);
 		if (sizeSelect?.value) list = list.filter((p) => p.variants.some((variant) => variant.label === sizeSelect.value));
@@ -197,7 +203,11 @@ function renderCatalog(app) {
 		if (sortSelect?.value === 'price-desc') list.sort((a,b) => b.price-a.price);
 		if (sortSelect?.value === 'title') list.sort((a,b) => a.title.localeCompare(b.title, 'ru'));
 		productGrid.replaceChildren();
-		if (title) title.textContent = query ? `Результаты поиска: «${params.get('q')}»` : labels[filter] || 'Популярные товары';
+		if (title) {
+			const categoryTitle = labels[filter] || 'Популярные товары';
+			const subTitle = subLabels[subFilter] || subFilter;
+			title.textContent = query ? `Результаты поиска: «${params.get('q')}»` : subFilter ? `${categoryTitle} — ${subTitle}` : categoryTitle;
+		}
 		list.forEach((p) => productGrid.append(createProductCard(p, app)));
 		if (!list.length) productGrid.append(el('p', 'shop-empty', 'По выбранным условиям товары не найдены. Измените фильтры или сбросьте поиск.'));
 		const count = document.querySelector('[data-catalog-count]');
