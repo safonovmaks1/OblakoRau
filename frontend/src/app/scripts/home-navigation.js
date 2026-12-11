@@ -129,26 +129,31 @@ export function initHomeNavigation() {
 export function initCategoryExpand() {
 	document.querySelectorAll('.category-card').forEach((card) => {
 		const list = card.querySelector('ul');
-
 		if (!list || list.dataset.teaserReady === 'true') return;
 
 		const items = [...list.children];
 		const visibleCount = 10;
-
 		if (items.length <= visibleCount) return;
 
-		items.slice(visibleCount).forEach((item) => {
-			item.hidden = true;
-		});
+		const hiddenItems = items.slice(visibleCount);
+		hiddenItems.forEach((item) => { item.hidden = true; });
 
 		const moreItem = document.createElement('li');
 		moreItem.className = 'category-card__more-item';
-
-		const moreLabel = document.createElement('span');
-		moreLabel.className = 'category-card__more';
-		moreLabel.textContent = '+ Ещё';
-
-		moreItem.append(moreLabel);
+		const moreButton = document.createElement('button');
+		moreButton.className = 'category-card__more';
+		moreButton.type = 'button';
+		moreButton.setAttribute('aria-expanded', 'false');
+		moreButton.textContent = `+ Ещё ${hiddenItems.length}`;
+		moreButton.addEventListener('click', (event) => {
+			event.preventDefault();
+			event.stopPropagation();
+			const expanded = moreButton.getAttribute('aria-expanded') !== 'true';
+			hiddenItems.forEach((item) => { item.hidden = !expanded; });
+			moreButton.setAttribute('aria-expanded', String(expanded));
+			moreButton.textContent = expanded ? 'Свернуть' : `+ Ещё ${hiddenItems.length}`;
+		});
+		moreItem.append(moreButton);
 		list.append(moreItem);
 		list.dataset.teaserReady = 'true';
 	});
