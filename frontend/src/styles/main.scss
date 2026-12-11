@@ -18,3 +18,25 @@
 @use './pages/info';
 
 @use './pages/account';
+
+
+// ОШИБКИ ФОРМ — ПОВЕДЕНИЕ КАК В СТАРОМ ПРОЕКТЕ
+.form__error {
+	position: absolute;
+	z-index: 5;
+	top: 0;
+	right: 0;
+	padding-bottom: 4px;
+	color: #c62828;
+	font-size: 0.8rem;
+	line-height: 1;
+	transform: translateY(-100%);
+	pointer-events: none;
+}
+
+label.has-error { position: relative; }
+label.has-error input:not([type='checkbox']):not([type='radio']),
+label.has-error textarea,
+label.has-error select { border-color: #c62828; }
+label.has-error input[type='checkbox'],
+label.has-error input[type='radio'] { outline: 1px solid #c62828; outline-offset: 2px; }
