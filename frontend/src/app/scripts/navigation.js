@@ -152,7 +152,7 @@ export function initNavigation() {
 			items.forEach((item, index) => {
 				const width = item.getBoundingClientRect().width;
 				const nextUsed = used + width + (visibleCount ? gap : 0);
-				const keepVisible = !overflowStarted && (index < 2 || nextUsed <= available);
+				const keepVisible = !overflowStarted && index < items.length - 1 && (index < 2 || nextUsed <= available);
 
 				if (keepVisible) {
 					used = nextUsed;
