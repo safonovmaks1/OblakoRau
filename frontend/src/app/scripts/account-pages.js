@@ -83,7 +83,17 @@ function createOrderCard(order, app, details = true) {
 		['Наличные курьеру (демо)', 'Перевод на карту (демо)', 'Онлайн-оплата — не подключена'].forEach((value) => { const option = document.createElement('option'); option.value = value; option.textContent = value; select.append(option); });
 		select.value = order.customer?.payment || select.options[0].value;
 		const save = document.createElement('button'); save.type = 'button'; save.className = 'button button--inverse button--sm'; save.textContent = 'Сохранить';
-		save.addEventListener('click', () => { const orders = getOrders().map((item) => item.number === order.number ? { ...item, customer: { ...item.customer, payment: select.value } } : item); write(ORDERS_KEY, orders); paymentText.textContent = select.value; changeWrap.hidden = true; changeButton.textContent = 'Способ оплаты сохранён'; });
+		save.addEventListener('click', async () => {
+			try {
+				const result = await mockApi.updateOrderPayment(order.number, select.value);
+				write(ORDERS_KEY, getOrders().map((item) => item.number === order.number ? result.order : item));
+				paymentText.textContent = select.value;
+				changeWrap.hidden = true;
+				changeButton.textContent = 'Способ оплаты сохранён';
+			} catch (error) {
+				paymentText.textContent = error.message;
+			}
+		});
 		changeButton.addEventListener('click', () => { changeWrap.hidden = !changeWrap.hidden; });
 		changeWrap.append(select, save); paymentActions.append(payButton, changeButton, changeWrap, payMessage);
 		payment.append(paymentTitle, paymentText, paymentStatus, paymentActions);
@@ -164,12 +174,16 @@ function renderOrderDetails(app) {
 		paymentSelect.value = currentPayment;
 	}
 	const paymentMessage = root.querySelector('[data-order-payment-message]');
-	root.querySelector('[data-order-payment-save]')?.addEventListener('click', () => {
+	root.querySelector('[data-order-payment-save]')?.addEventListener('click', async () => {
 		const nextPayment = paymentSelect?.value || '';
-		const orders = getOrders().map((item) => item.number === order.number ? { ...item, customer: { ...item.customer, payment: nextPayment } } : item);
-		write(ORDERS_KEY, orders);
-		if (payment) payment.textContent = nextPayment;
-		if (paymentMessage) { paymentMessage.textContent = 'Способ оплаты сохранён локально.'; paymentMessage.hidden = false; }
+		try {
+			const result = await mockApi.updateOrderPayment(order.number, nextPayment);
+			write(ORDERS_KEY, getOrders().map((item) => item.number === order.number ? result.order : item));
+			if (payment) payment.textContent = nextPayment;
+			if (paymentMessage) { paymentMessage.textContent = 'Способ оплаты обновлён в mock backend.'; paymentMessage.hidden = false; }
+		} catch (error) {
+			if (paymentMessage) { paymentMessage.textContent = error.message; paymentMessage.hidden = false; }
+		}
 	});
 	root.querySelector('[data-order-pay]')?.addEventListener('click', () => { if (paymentMessage) { paymentMessage.textContent = 'Платёжный сервис не подключён. Оплата не выполнялась.'; paymentMessage.hidden = false; } });
 	if (customer) customer.textContent = [order.customer?.name, order.customer?.email, order.customer?.phone].filter(Boolean).join(' · ');
