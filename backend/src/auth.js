@@ -58,18 +58,19 @@ async function mergeGuestCart(client, req, customerId) {
   const guestToken = requestCookie(req, "aurel_cart");
   if (!guestToken) return;
   const guest = await client.query("SELECT id FROM carts WHERE guest_key_hash=$1 FOR UPDATE", [digest(guestToken)]);
-  if (!guest.rows[0]) return;
-  const customer = await client.query("SELECT id FROM carts WHERE customer_id=$1 FOR UPDATE", [customerId]);
-  if (!customer.rows[0]) {
-    await client.query("UPDATE carts SET customer_id=$2, guest_key_hash=NULL, updated_at=NOW() WHERE id=$1", [guest.rows[0].id, customerId]);
-  } else {
-    await client.query(
-      `INSERT INTO cart_items (cart_id,variant_id,quantity)
-       SELECT $1,variant_id,LEAST(20,quantity) FROM cart_items WHERE cart_id=$2
-       ON CONFLICT (cart_id,variant_id) DO UPDATE SET quantity=LEAST(20,cart_items.quantity+EXCLUDED.quantity)`,
-      [customer.rows[0].id, guest.rows[0].id]
-    );
-    await client.query("DELETE FROM carts WHERE id=$1", [guest.rows[0].id]);
+  if (guest.rows[0]) {
+    const customer = await client.query("SELECT id FROM carts WHERE customer_id=$1 FOR UPDATE", [customerId]);
+    if (!customer.rows[0]) {
+      await client.query("UPDATE carts SET customer_id=$2, guest_key_hash=NULL, updated_at=NOW() WHERE id=$1", [guest.rows[0].id, customerId]);
+    } else {
+      await client.query(
+        `INSERT INTO cart_items (cart_id,variant_id,quantity)
+         SELECT $1,variant_id,LEAST(20,quantity) FROM cart_items WHERE cart_id=$2
+         ON CONFLICT (cart_id,variant_id) DO UPDATE SET quantity=LEAST(20,cart_items.quantity+EXCLUDED.quantity)`,
+        [customer.rows[0].id, guest.rows[0].id]
+      );
+      await client.query("DELETE FROM carts WHERE id=$1", [guest.rows[0].id]);
+    }
   }
   await client.query(
     "UPDATE orders SET customer_id=$2, guest_key_hash=NULL, updated_at=NOW() WHERE guest_key_hash=$1 AND customer_id IS NULL",
