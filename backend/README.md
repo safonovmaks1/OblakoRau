@@ -24,7 +24,6 @@
 ```sh
 npm install
 DATABASE_URL=postgres://aurel:password@localhost:5432/aurel npm run migrate
-DATABASE_URL=postgres://aurel:password@localhost:5432/aurel npm run migrate
 DATABASE_URL=postgres://aurel:password@localhost:5432/aurel npm run seed:demo
 DATABASE_URL=postgres://aurel:password@localhost:5432/aurel npm run dev
 ```
