@@ -156,7 +156,7 @@ export async function handleAdmin({ req, res, pool, pathname, method, body, json
     const title=String(body.title||"").trim(), sku=String(body.sku||"").trim(), brand=String(body.brand||"").trim();
     const price=Math.round(Number(body.price)*100), oldPrice=Math.round(Number(body.oldPrice||0)*100);
     const variants=Array.isArray(body.variants)?body.variants:[];
-    if(title.length<2||title.length>240||sku.length<2||sku.length>80||!Number.isSafeInteger(price)||price<0||!variants.length||variants.length>100){
+    if(title.length<2||title.length>240||sku.length<2||sku.length>80||!Number.isSafeInteger(price)||price<0||!Number.isSafeInteger(oldPrice)||oldPrice<0||!variants.length||variants.length>100){
       json(res,422,{error:{code:"INVALID_PRODUCT",message:"Проверьте название, артикул, цену и варианты товара"}});
       return true;
     }
@@ -170,7 +170,7 @@ export async function handleAdmin({ req, res, pool, pathname, method, body, json
       );
       const productId=inserted.rows[0].id;
       for(let index=0;index<variants.length;index++){
-        const variant=variants[index], label=String(variant.label||"").trim(), stock=Number(variant.stock)||0;
+        const variant=variants[index], label=String(variant.label||"").trim(), stock=Number(variant.stock);
         if(!label||label.length>120||!Number.isInteger(stock)||stock<0) throw Object.assign(new Error("Проверьте размеры и остатки"),{statusCode:422});
         await client.query(
           "INSERT INTO product_variants(product_id,sku,label,stock_quantity,allow_backorder) VALUES($1,$2,$3,$4,$5)",
@@ -209,7 +209,7 @@ export async function handleAdmin({ req, res, pool, pathname, method, body, json
         const existing=await client.query("SELECT id,label,sku,reserved_quantity FROM product_variants WHERE product_id=$1 FOR UPDATE",[productId]);
         const used=new Set();
         for(let index=0;index<body.variants.length;index++){
-          const variant=body.variants[index],label=String(variant.label||"").trim(),stock=Number(variant.stock)||0;
+          const variant=body.variants[index],label=String(variant.label||"").trim(),stock=Number(variant.stock);
           if(!label||label.length>120||!Number.isInteger(stock)||stock<0) throw Object.assign(new Error("Проверьте размеры и остатки"),{statusCode:422});
           const old=existing.rows.find((row)=>row.id===variant.id||(!variant.id&&row.label===label));
           if(old){
@@ -265,7 +265,10 @@ export async function handleAdmin({ req, res, pool, pathname, method, body, json
       const found=await client.query("SELECT * FROM orders WHERE id::text=$1 OR order_number::text=$1 FOR UPDATE",[orderMatch[1]]);
       const order=found.rows[0];
       if(!order) return null;
-      if(status==="canceled"&&order.status!=="canceled"){
+      if(status===order.status) return order.id;
+      const transitions={pending:["processing","canceled"],processing:["shipped","canceled"],shipped:["completed"],completed:[],canceled:[]};
+      if(!(transitions[order.status]||[]).includes(status)) throw Object.assign(new Error("Недопустимый переход статуса заказа"),{statusCode:409});
+      if(status==="canceled"){
         if(["paid","partially_refunded"].includes(order.payment_status)) throw Object.assign(new Error("Оплаченный заказ нельзя отменить без платёжного возврата"),{statusCode:409});
         if(!order.stock_released_at){
           const items=await client.query("SELECT variant_id,quantity FROM order_items WHERE order_id=$1 AND stock_deducted=TRUE AND variant_id IS NOT NULL",[order.id]);
