@@ -224,7 +224,7 @@ const productionApi = {
   updateOrderPayment: async () => {
     throw new Error('Платёжный провайдер ещё не подключён. Изменение оплаты недоступно.');
   },
-  subscribe: (data) => productionRequest('/subscriptions', { method: 'POST', body: data }),
+  subscribe: (data) => productionRequest('/subscriptions', { method: 'POST', body: { ...data, consent: data.agreement === 'on' || data.agreement === true } }),
   submitReview: (data) => productionRequest('/reviews', { method: 'POST', body: data }),
   contact: (data) => productionRequest('/contact', { method: 'POST', body: data }),
 };
