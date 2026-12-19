@@ -328,7 +328,7 @@ export async function handleCommerce({ req, res, pool, config, pathname, method,
     }
     const result = await transaction(pool, async (client) => {
       const found = await client.query(
-        "SELECT id, order_number, status, payment_status, stock_released_at FROM orders WHERE id=$1 AND customer_id=$2 FOR UPDATE",
+        "SELECT id, order_number, status, payment_status, stock_released_at FROM orders WHERE (id::text=$1 OR order_number::text=$1) AND customer_id=$2 FOR UPDATE",
         [cancelMatch[1], who.customer.id]
       );
       const order = found.rows[0];
@@ -354,6 +354,36 @@ export async function handleCommerce({ req, res, pool, config, pathname, method,
     if (result.error) {
       json(res, result.error === "ORDER_NOT_FOUND" ? 404 : 409, { error: { code: result.error, message: result.error === "ORDER_NOT_FOUND" ? "Заказ не найден" : "Этот заказ уже нельзя отменить" } });
     } else json(res, 200, result);
+    return true;
+  }
+
+
+  const orderMatch = pathname.match(/^\/api\/v1\/orders\/([a-f0-9-]{36}|[0-9]{1,20})$/i);
+  if (orderMatch && method === "GET") {
+    if (!who.customer) {
+      json(res, 401, { error: { code: "AUTH_REQUIRED", message: "Войдите, чтобы просмотреть заказ" } });
+      return true;
+    }
+    const result = await pool.query(
+      \`SELECT o.id, o.order_number AS number, o.status, o.payment_status AS "paymentStatus",
+        (o.total_kopecks/100.0)::float8 AS total, o.currency, o.created_at AS "createdAt",
+        o.customer_snapshot || jsonb_build_object('address',o.delivery_snapshot->>'address','delivery',o.delivery_snapshot->>'method') AS customer,
+        COALESCE(items.items,'[]'::jsonb) AS items
+       FROM orders o
+       LEFT JOIN LATERAL (
+         SELECT jsonb_agg(jsonb_build_object(
+           'productId',oi.product_id,'variantId',oi.variant_id,'sku',oi.sku_snapshot,
+           'title',oi.title_snapshot,'variant',oi.variant_snapshot,'quantity',oi.quantity,
+           'price',(oi.unit_price_kopecks/100.0)::float8,
+           'total',(oi.line_total_kopecks/100.0)::float8
+         ) ORDER BY oi.id) AS items
+         FROM order_items oi WHERE oi.order_id=o.id
+       ) items ON TRUE
+       WHERE (o.id::text=$1 OR o.order_number::text=$1) AND o.customer_id=$2\`,
+      [orderMatch[1],who.customer.id]
+    );
+    if (!result.rows[0]) json(res, 404, { error: { code: "ORDER_NOT_FOUND", message: "Заказ не найден" } });
+    else json(res, 200, { order: result.rows[0] });
     return true;
   }
 
