@@ -41,6 +41,6 @@ jobs:
       - name: Apply database migrations
         working-directory: backend
         run: npm run migrate
-      - name: Run backend tests
+      - name: Seed demo catalog\n        working-directory: backend\n        run: npm run seed:demo\n      - name: Run backend tests
         working-directory: backend
         run: npm test
