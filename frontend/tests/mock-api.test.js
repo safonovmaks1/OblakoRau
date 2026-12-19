@@ -108,6 +108,27 @@ test('Mock API supports the main shop lifecycle', { timeout: 60000 }, async () =
     });
     assert.equal(subscription.status, 201);
 
+    const adminLogin = await request('/api/admin/login', { method: 'POST', body: { email: 'admin@demo.local', password: 'admin123' } });
+    assert.equal(adminLogin.status, 200);
+    const adminHeaders = { Authorization: 'Bearer ' + adminLogin.payload.token };
+    const overview = await request('/api/admin/overview', { headers: adminHeaders });
+    assert.equal(overview.status, 200);
+    assert.ok(overview.payload.stats.products > 0);
+    const adminProducts = await request('/api/admin/products', { headers: adminHeaders });
+    assert.ok(adminProducts.payload.items.length > 0);
+    const createdProduct = await request('/api/admin/products', { method: 'POST', headers: adminHeaders, body: { title: 'Тестовый товар админки', sku: 'ADMIN-TEST', price: 1234, variants: [{ label: 'M', stock: 3 }] } });
+    assert.equal(createdProduct.status, 201);
+    const updatedProduct = await request('/api/admin/products/' + createdProduct.payload.item.id, { method: 'PATCH', headers: adminHeaders, body: { price: 1500 } });
+    assert.equal(updatedProduct.payload.item.price, 1500);
+    const customers = await request('/api/admin/customers', { headers: adminHeaders });
+    assert.equal(customers.status, 200);
+    const adminReviews = await request('/api/admin/reviews', { headers: adminHeaders });
+    assert.equal(adminReviews.status, 200);
+    const settings = await request('/api/admin/settings', { headers: adminHeaders });
+    assert.equal(settings.status, 200);
+    const deniedAdmin = await request('/api/admin/orders');
+    assert.equal(deniedAdmin.status, 401);
+
     const logout = await request('/api/auth/logout', { method: 'POST', headers: authHeaders, body: {} });
     assert.equal(logout.status, 200);
     const unauthorized = await request('/api/me');
