@@ -244,6 +244,20 @@ function apiPlugin() {
             const order = database.orders.find((item) => (item.id === id || item.number === id) && (item.userId === context.userId || item.customer.email === database.users.find((user) => user.id === context.userId)?.email));
             return order ? send(res, 200, { order }) : send(res, 404, { error: 'Заказ не найден' });
           }
+          if (method === 'PATCH' && path.startsWith('/api/orders/') && path.endsWith('/payment')) {
+            requireUser(context);
+            const number = decodeURIComponent(path.split('/')[3]);
+            const email = database.users.find((user) => user.id === context.userId)?.email;
+            const order = database.orders.find((item) => item.number === number && item.customer.email === email);
+            if (!order) return send(res, 404, { error: 'Заказ не найден' });
+            if (order.status !== 'pending') return send(res, 409, { error: 'Способ оплаты нельзя изменить для этого заказа' });
+            const payment = String(body.payment || '').trim();
+            if (!payment) return send(res, 422, { error: 'Выберите способ оплаты' });
+            order.customer.payment = payment;
+            await persist();
+            return send(res, 200, { order });
+          }
+
           if (method === 'PATCH' && path.startsWith('/api/orders/') && path.endsWith('/cancel')) {
             requireUser(context);
             const number = decodeURIComponent(path.split('/')[3]);
