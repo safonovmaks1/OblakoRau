@@ -322,6 +322,10 @@ export async function handleCommerce({ req, res, pool, config, pathname, method,
     const address = String(body.delivery?.address || "").trim();
     const deliveryMethod = String(body.delivery?.method || "manual").trim();
     const idempotencyKey = String(req.headers["idempotency-key"] || body.idempotencyKey || "").trim();
+    if (body.consent !== true) {
+      json(res, 422, { error: { code: "CONSENT_REQUIRED", message: "Подтвердите согласие на обработку персональных данных" } });
+      return true;
+    }
     if (name.length < 2 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || phone.length < 5 || address.length < 5 || deliveryMethod.length < 1 || deliveryMethod.length > 80 || !/^[a-z0-9_-]{16,128}$/i.test(idempotencyKey)) {
       json(res, 422, { error: { code: "INVALID_ORDER", message: "Проверьте контактные данные, адрес доставки и ключ запроса" } });
       return true;
@@ -351,8 +355,8 @@ export async function handleCommerce({ req, res, pool, config, pathname, method,
       }
       if (!Number.isSafeInteger(subtotal) || subtotal < 1) return { error: "INVALID_TOTAL" };
       const inserted = await client.query(
-        `INSERT INTO orders (customer_id,guest_key_hash,status,payment_status,currency,subtotal_kopecks,delivery_kopecks,discount_kopecks,total_kopecks,customer_snapshot,delivery_snapshot,idempotency_key)
-         VALUES ($1,$2,'pending','unpaid','RUB',$3,0,0,$3,$4::jsonb,$5::jsonb,$6)
+        `INSERT INTO orders (customer_id,guest_key_hash,status,payment_status,currency,subtotal_kopecks,delivery_kopecks,discount_kopecks,total_kopecks,customer_snapshot,delivery_snapshot,idempotency_key,personal_data_consent_at,personal_data_consent_version)
+         VALUES ($1,$2,'pending','unpaid','RUB',$3,0,0,$3,$4::jsonb,$5::jsonb,$6,NOW(),'ru-privacy-v1')
          RETURNING id,order_number,status,payment_status,total_kopecks AS "totalKopecks",created_at AS "createdAt"`,
         [who.customer?.id || null, who.customer ? null : hash(who.guest), subtotal, JSON.stringify({ name, email, phone }), JSON.stringify({ method: deliveryMethod, address }), idempotencyKey]
       );
