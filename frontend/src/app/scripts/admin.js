@@ -26,7 +26,7 @@ async function api(path, options = {}) {
   const url = PRODUCTION_API ? API_BASE_URL + '/api/v1' + path : '/api' + path;
   const response = await fetch(url, { ...options, credentials: PRODUCTION_API ? 'include' : 'same-origin', headers, body: options.body ? JSON.stringify(options.body) : undefined });
   const result = await response.json().catch(() => ({}));
-  if (!response.ok) { if (response.status === 401 && !path.includes('/login')) logout(false); throw new Error(result.error || 'Не удалось выполнить запрос'); }
+  if (!response.ok) { if (response.status === 401 && !path.includes('/login')) logout(false); throw new Error(result.error?.message || result.error || 'Не удалось выполнить запрос'); }
   return result;
 }
 function notify(message, error = false) { toast.textContent = message; toast.classList.toggle('is-error', error); toast.classList.add('is-visible'); clearTimeout(toastTimer); toastTimer = setTimeout(() => toast.classList.remove('is-visible'), 2800); }
