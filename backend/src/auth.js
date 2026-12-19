@@ -192,6 +192,30 @@ export async function handleAuth({ req, res, pool, config, pathname, method, bod
     return true;
   }
 
+
+  if (pathname === "/api/v1/auth/me" && method === "PATCH") {
+    const token = getToken(req);
+    if (!token) {
+      json(res, 401, { error: { code: "AUTH_REQUIRED", message: "Требуется авторизация" } });
+      return true;
+    }
+    const name = String(body.name || "").trim();
+    const phone = String(body.phone || "").trim();
+    if (name.length < 2 || name.length > 120 || phone.length > 32) {
+      json(res, 422, { error: { code: "INVALID_PROFILE", message: "Проверьте имя и телефон" } });
+      return true;
+    }
+    const result = await pool.query(
+      `UPDATE customers SET name=$2, phone=$3, updated_at=NOW()
+       WHERE id=(SELECT customer_id FROM customer_sessions WHERE token_hash=$1 AND expires_at>NOW() AND revoked_at IS NULL)
+       RETURNING id,email,name,phone,role,created_at AS "createdAt"`,
+      [digest(token),name,phone]
+    );
+    if (!result.rows[0]) json(res, 401, { error: { code: "SESSION_EXPIRED", message: "Сессия истекла" } });
+    else json(res, 200, { customer: result.rows[0] });
+    return true;
+  }
+
   if (pathname === "/api/v1/auth/logout" && method === "POST") {
     const token = getToken(req);
     if (token) {
