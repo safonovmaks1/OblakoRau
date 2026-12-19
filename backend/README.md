@@ -12,7 +12,7 @@
 
 ## Реализовано
 
-- REST API v1, PostgreSQL pool, миграции 001–006, OpenAPI 3.1.
+- REST API v1, PostgreSQL pool, миграции 001–007, OpenAPI 3.1.
 - Российские defaults: ru-RU, RUB (копейки в БД), Europe/Moscow.
 - Каталог, категории, поиск, пагинация, варианты, характеристики и остатки.
 - Демо seed из fixture-каталога фронтенда.
