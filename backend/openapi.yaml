@@ -94,3 +94,113 @@ paths:
       summary: Revoke the current session
       responses:
         "200": { description: Session revoked }
+
+  /cart:
+    get:
+      summary: Get the current guest or customer cart
+      responses:
+        "200": { description: Cart and subtotal in kopecks }
+  /cart/items:
+    post:
+      summary: Add a product variant to the current cart
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [variantId, quantity]
+              properties:
+                variantId: { type: string, format: uuid }
+                quantity: { type: integer, minimum: 1, maximum: 20 }
+      responses:
+        "200": { description: Updated cart }
+        "409": { description: Insufficient stock }
+  /cart/items/{variantId}:
+    patch:
+      summary: Set cart item quantity
+      parameters:
+        - in: path
+          name: variantId
+          required: true
+          schema: { type: string, format: uuid }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [quantity]
+              properties:
+                quantity: { type: integer, minimum: 1, maximum: 20 }
+      responses:
+        "200": { description: Updated cart }
+        "404": { description: Cart item not found }
+    delete:
+      summary: Remove a cart item
+      parameters:
+        - in: path
+          name: variantId
+          required: true
+          schema: { type: string, format: uuid }
+      responses:
+        "200": { description: Updated cart }
+  /favorites:
+    get:
+      summary: List customer favorites
+      responses:
+        "200": { description: Favorite products }
+        "401": { description: Authentication required }
+    post:
+      summary: Add a product to favorites
+      responses:
+        "200": { description: Favorite added }
+        "401": { description: Authentication required }
+  /favorites/{productId}:
+    delete:
+      summary: Remove a product from favorites
+      parameters:
+        - in: path
+          name: productId
+          required: true
+          schema: { type: string, format: uuid }
+      responses:
+        "200": { description: Favorite removed }
+  /orders:
+    get:
+      summary: List orders belonging to the current customer
+      responses:
+        "200": { description: Customer orders }
+        "401": { description: Authentication required }
+    post:
+      summary: Create an order from the current cart
+      parameters:
+        - in: header
+          name: Idempotency-Key
+          required: true
+          schema: { type: string, minLength: 16, maxLength: 128 }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [delivery]
+              properties:
+                customer:
+                  type: object
+                  properties:
+                    name: { type: string }
+                    email: { type: string, format: email }
+                    phone: { type: string }
+                delivery:
+                  type: object
+                  required: [address]
+                  properties:
+                    method: { type: string, default: manual }
+                    address: { type: string }
+      responses:
+        "201": { description: Order created and stock deducted transactionally }
+        "200": { description: Idempotent replay of existing order }
+        "409": { description: Cart empty or stock unavailable }
+        "401": { description: Authentication required }
