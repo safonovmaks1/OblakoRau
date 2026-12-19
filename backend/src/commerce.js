@@ -102,7 +102,7 @@ export async function handleCommerce({ req, res, pool, config, pathname, method,
     }
     const result = await transaction(pool, async (client) => {
       const cartId = await getCart(client, who);
-      await client.query("DELETE FROM cart_items WHERE cart_id=$1", [cartId]);
+      const validated = [];
       for (const item of body.items) {
         const variantId = String(item.variantId || "");
         const quantity = Number(item.quantity);
@@ -115,7 +115,11 @@ export async function handleCommerce({ req, res, pool, config, pathname, method,
         );
         if (!variant.rows[0]) return { error: "VARIANT_NOT_FOUND" };
         if (!variant.rows[0].allow_backorder && quantity > Number(variant.rows[0].available)) return { error: "INSUFFICIENT_STOCK" };
-        await client.query("INSERT INTO cart_items (cart_id,variant_id,quantity) VALUES ($1,$2,$3)", [cartId,variantId,quantity]);
+        validated.push({ variantId, quantity });
+      }
+      await client.query("DELETE FROM cart_items WHERE cart_id=$1", [cartId]);
+      for (const item of validated) {
+        await client.query("INSERT INTO cart_items (cart_id,variant_id,quantity) VALUES ($1,$2,$3)", [cartId,item.variantId,item.quantity]);
       }
       await client.query("UPDATE carts SET updated_at=NOW() WHERE id=$1", [cartId]);
       return cartPayload(client, cartId);
