@@ -270,7 +270,7 @@ function apiPlugin() {
             return send(res, 201, { item });
           }
           if (method === 'POST' && path === '/api/reviews') {
-            const item = { id: randomUUID(), name: String(body.name || 'Покупатель'), rating: Math.min(5, Math.max(1, Number(body.rating) || 5)), text: String(body.text || '').trim(), createdAt: new Date().toISOString(), status: 'moderation' };
+            const item = { id: randomUUID(), name: String(body.name || 'Покупатель'), email: String(body.email || ''), rating: Math.min(5, Math.max(1, Number(body.rating) || 5)), text: String(body.text || '').trim(), createdAt: new Date().toISOString(), status: 'moderation' };
             if (item.text.length < 5) return send(res, 422, { error: 'Отзыв должен содержать не менее 5 символов' });
             database.reviews.push(item);
             await persist();
@@ -278,7 +278,7 @@ function apiPlugin() {
           }
           if (method === 'POST' && path === '/api/contact') {
             const item = { id: randomUUID(), name: String(body.name || '').trim(), email: String(body.email || '').trim(), phone: String(body.phone || '').trim(), message: String(body.message || '').trim(), createdAt: new Date().toISOString(), status: 'new' };
-            if (!item.name || !item.email || !item.message) return send(res, 422, { error: 'Заполните имя, e-mail и сообщение' });
+            if (!item.name || !item.message) return send(res, 422, { error: 'Заполните имя и сообщение' });
             database.messages.push(item);
             await persist();
             return send(res, 201, { message: 'Сообщение сохранено в демо-базе' });
