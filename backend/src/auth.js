@@ -210,14 +210,24 @@ export async function handleAuth({ req, res, pool, config, pathname, method, bod
       json(res, 422, { error: { code: "INVALID_PROFILE", message: "Проверьте имя и телефон" } });
       return true;
     }
-    const result = await pool.query(
-      `UPDATE customers SET name=$2, phone=$3, updated_at=NOW()
-       WHERE id=(SELECT customer_id FROM customer_sessions WHERE token_hash=$1 AND expires_at>NOW() AND revoked_at IS NULL)
-       RETURNING id,email,name,phone,role,created_at AS "createdAt"`,
-      [digest(token),name,phone]
+    const session = await pool.query(
+      "SELECT c.id,c.email FROM customer_sessions s JOIN customers c ON c.id=s.customer_id WHERE s.token_hash=$1 AND s.expires_at>NOW() AND s.revoked_at IS NULL AND c.is_active=TRUE",
+      [digest(token)]
     );
-    if (!result.rows[0]) json(res, 401, { error: { code: "SESSION_EXPIRED", message: "Сессия истекла" } });
-    else json(res, 200, { customer: result.rows[0] });
+    if (!session.rows[0]) {
+      json(res, 401, { error: { code: "SESSION_EXPIRED", message: "Сессия истекла" } });
+      return true;
+    }
+    const requestedEmail = String(body.email || session.rows[0].email).trim().toLowerCase();
+    if (requestedEmail !== session.rows[0].email) {
+      json(res, 409, { error: { code: "EMAIL_CHANGE_REQUIRES_VERIFICATION", message: "Смена email станет доступна после подключения подтверждения по почте" } });
+      return true;
+    }
+    const result = await pool.query(
+      'UPDATE customers SET name=$2, phone=$3, updated_at=NOW() WHERE id=$1 RETURNING id,email,name,phone,role,created_at AS "createdAt"',
+      [session.rows[0].id,name,phone]
+    );
+    json(res, 200, { customer: result.rows[0] });
     return true;
   }
 
