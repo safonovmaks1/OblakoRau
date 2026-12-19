@@ -26,6 +26,7 @@ function createSeed() {
 }
 
 async function loadDatabase() {
+  if (database) return;
   await mkdir(DATA_DIR, { recursive: true });
   try {
     database = JSON.parse(await readFile(DB_FILE, 'utf8'));
@@ -221,8 +222,13 @@ function apiPlugin() {
               items.push({ productId: product.id, variantId: variant.id, title: product.title, sku: product.sku, image: product.image, variant: variant.label, price: product.price, quantity: entry.quantity, lineTotal: product.price * entry.quantity });
               total += product.price * entry.quantity;
             }
-            const order = { id: randomUUID(), number: 'OR-' + String(database.counters.order++), createdAt: new Date().toISOString(), status: 'pending', paymentStatus: 'unpaid', customer, items, total, demo: true };
+            const order = { id: randomUUID(), userId: context.userId, number: 'OR-' + String(database.counters.order++), createdAt: new Date().toISOString(), status: 'pending', paymentStatus: 'unpaid', customer, items, total, demo: true };
             database.orders.push(order);
+            for (const entry of cart.items) {
+              const product = database.products.find((item) => item.id === entry.productId);
+              const variant = product?.variants.find((item) => item.id === entry.variantId);
+              if (variant) variant.stock -= entry.quantity;
+            }
             database.carts[context.owner] = { items: [] };
             await persist();
             return send(res, 201, { order });
@@ -244,6 +250,11 @@ function apiPlugin() {
             if (!order) return send(res, 404, { error: 'Заказ не найден' });
             if (order.status !== 'pending') return send(res, 409, { error: 'Этот заказ уже нельзя отменить' });
             order.status = 'canceled';
+            for (const entry of order.items) {
+              const product = database.products.find((item) => item.id === entry.productId);
+              const variant = product?.variants.find((item) => item.id === entry.variantId);
+              if (variant) variant.stock += entry.quantity;
+            }
             order.cancelReason = String(body.reason || '');
             await persist();
             return send(res, 200, { order });
