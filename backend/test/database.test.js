@@ -104,3 +104,52 @@ test("guest order lifecycle is idempotent and restores stock once", { skip: !ena
     await pool.end();
   }
 });
+
+
+test("registration creates a secure session and merges the guest cart", { skip: !enabled }, async () => {
+  const config = loadConfig();
+  const pool = new pg.Pool({ connectionString: config.databaseUrl });
+  const variant = await pool.query(
+    "SELECT id FROM product_variants WHERE is_active=TRUE AND stock_quantity>0 AND allow_backorder=FALSE ORDER BY created_at LIMIT 1"
+  );
+  assert.ok(variant.rows[0]);
+  const server = createApp({ pool, config });
+  await new Promise((resolve) => server.listen(0, "127.0.0.1", resolve));
+  const base = "http://127.0.0.1:" + server.address().port + "/api/v1";
+  try {
+    const cart = await fetch(base + "/cart");
+    const guestCookie = String(cart.headers.get("set-cookie") || "").split(";")[0];
+    const add = await fetch(base + "/cart/items", {
+      method: "POST",
+      headers: { "content-type": "application/json", cookie: guestCookie },
+      body: JSON.stringify({ variantId: variant.rows[0].id, quantity: 1 })
+    });
+    assert.equal(add.status, 200);
+
+    const email = "integration-" + globalThis.crypto.randomUUID() + "@example.com";
+    const register = await fetch(base + "/auth/register", {
+      method: "POST",
+      headers: { "content-type": "application/json", cookie: guestCookie },
+      body: JSON.stringify({ name: "Интеграционный тест", email, phone: "+79990000001", password: "StrongPassword123!" })
+    });
+    assert.equal(register.status, 201);
+    const customer = (await register.json()).customer;
+    assert.equal(customer.email, email);
+    const cookieHeader = String(register.headers.get("set-cookie") || "");
+    const sessionMatch = cookieHeader.match(/aurel_session=([^;,]+)/);
+    assert.ok(sessionMatch, "registration must set an HttpOnly session cookie");
+    const sessionCookie = "aurel_session=" + sessionMatch[1];
+
+    const me = await fetch(base + "/auth/me", { headers: { cookie: sessionCookie } });
+    assert.equal(me.status, 200);
+    assert.equal((await me.json()).customer.id, customer.id);
+
+    const mergedCart = await fetch(base + "/cart", { headers: { cookie: sessionCookie } });
+    const merged = await mergedCart.json();
+    assert.equal(merged.items.length, 1);
+    assert.equal(merged.items[0].variantId, variant.rows[0].id);
+  } finally {
+    await new Promise((resolve) => server.close(resolve));
+    await pool.end();
+  }
+});
