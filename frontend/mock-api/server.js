@@ -304,6 +304,128 @@ function apiPlugin() {
             return send(res, 201, { message: 'Сообщение сохранено в демо-базе' });
           }
 
+          // Административный API: демонстрационная авторизация и управление данными магазина.
+          if (method === 'POST' && path === '/api/admin/login') {
+            const email = String(body.email || '').trim().toLowerCase();
+            const password = String(body.password || '');
+            const expectedEmail = process.env.MOCK_ADMIN_EMAIL || 'admin@demo.local';
+            const expectedPassword = process.env.MOCK_ADMIN_PASSWORD || 'admin123';
+            if (email !== expectedEmail || password !== expectedPassword) return send(res, 401, { error: 'Неверный логин или пароль администратора' });
+            const token = randomUUID();
+            database.adminSessions ||= {};
+            database.adminSessions[token] = { email, role: 'owner', createdAt: new Date().toISOString() };
+            await persist();
+            return send(res, 200, { token, admin: { email, name: 'Администратор', role: 'owner' } });
+          }
+          if (method === 'POST' && path === '/api/admin/logout') {
+            const token = (req.headers.authorization || '').replace(/^Bearer\\s+/i, '');
+            if (database.adminSessions) delete database.adminSessions[token];
+            await persist();
+            return send(res, 200, { ok: true });
+          }
+          if (path.startsWith('/api/admin/')) {
+            const token = (req.headers.authorization || '').replace(/^Bearer\\s+/i, '');
+            const admin = database.adminSessions?.[token];
+            if (!admin) return send(res, 401, { error: 'Войдите в административную панель' });
+            if (method === 'GET' && path === '/api/admin/me') return send(res, 200, { admin });
+            if (method === 'GET' && path === '/api/admin/overview') {
+              const revenue = database.orders.filter((order) => !['canceled', 'refunded'].includes(order.status)).reduce((sum, order) => sum + Number(order.total || 0), 0);
+              const lowStock = database.products.flatMap((product) => product.variants.map((variant) => ({ productId: product.id, title: product.title, sku: product.sku, variant: variant.label, stock: Number(variant.stock) || 0 }))).filter((variant) => variant.stock <= 2);
+              return send(res, 200, { stats: { revenue, orders: database.orders.length, customers: database.users.length, products: database.products.length, pendingOrders: database.orders.filter((order) => ['pending', 'new'].includes(order.status)).length, moderation: database.reviews.filter((review) => review.status === 'moderation').length, newMessages: database.messages.filter((message) => message.status === 'new').length }, lowStock, recentOrders: database.orders.slice(-6).reverse() });
+            }
+            if (method === 'GET' && path === '/api/admin/products') return send(res, 200, { items: database.products, categories: database.categories });
+            if (method === 'POST' && path === '/api/admin/products') {
+              const title = String(body.title || '').trim();
+              const price = Number(body.price);
+              if (!title || !Number.isFinite(price) || price < 0) return send(res, 422, { error: 'Укажите название и корректную цену' });
+              const item = { id: String(body.id || 'prod-' + randomUUID()), sku: String(body.sku || 'SKU-' + Date.now()), title, brand: String(body.brand || ''), color: String(body.color || ''), material: String(body.material || ''), category: String(body.category || 'accessories'), subcategory: String(body.subcategory || ''), categoryLabel: String(body.categoryLabel || ''), price, oldPrice: Number(body.oldPrice) || 0, image: String(body.image || '/images/catalog/accessories.jpg'), imageAlt: title, description: String(body.description || ''), isActive: body.isActive !== false, variants: Array.isArray(body.variants) && body.variants.length ? body.variants.map((variant, index) => ({ id: String(variant.id || 'var-' + randomUUID()), label: String(variant.label || 'Единый размер'), stock: Math.max(0, Math.floor(Number(variant.stock) || 0)) })) : [{ id: 'var-' + randomUUID(), label: 'Единый размер', stock: 0 }] };
+              if (database.products.some((product) => product.id === item.id || product.sku === item.sku)) return send(res, 409, { error: 'Товар с таким ID или артикулом уже существует' });
+              database.products.unshift(item);
+              await persist();
+              return send(res, 201, { item });
+            }
+            if (path.startsWith('/api/admin/products/')) {
+              const id = decodeURIComponent(path.split('/').pop());
+              const index = database.products.findIndex((product) => product.id === id);
+              if (index < 0) return send(res, 404, { error: 'Товар не найден' });
+              if (method === 'GET') return send(res, 200, { item: database.products[index] });
+              if (method === 'PATCH' || method === 'PUT') {
+                const current = database.products[index];
+                const next = { ...current };
+                for (const key of ['title', 'sku', 'brand', 'color', 'material', 'category', 'subcategory', 'categoryLabel', 'image', 'description']) if (body[key] !== undefined) next[key] = String(body[key]);
+                if (body.price !== undefined) { const price = Number(body.price); if (!Number.isFinite(price) || price < 0) return send(res, 422, { error: 'Некорректная цена' }); next.price = price; }
+                if (body.oldPrice !== undefined) next.oldPrice = Math.max(0, Number(body.oldPrice) || 0);
+                if (body.isActive !== undefined) next.isActive = Boolean(body.isActive);
+                if (body.variants !== undefined) {
+                  if (!Array.isArray(body.variants) || !body.variants.length) return send(res, 422, { error: 'Добавьте хотя бы один вариант товара' });
+                  next.variants = body.variants.map((variant) => ({ id: String(variant.id || 'var-' + randomUUID()), label: String(variant.label || 'Единый размер'), stock: Math.max(0, Math.floor(Number(variant.stock) || 0)) }));
+                }
+                if (database.products.some((product) => product.id !== id && product.sku === next.sku)) return send(res, 409, { error: 'Артикул уже используется' });
+                database.products[index] = next;
+                await persist();
+                return send(res, 200, { item: next });
+              }
+              if (method === 'DELETE') {
+                const inOrders = database.orders.some((order) => order.items.some((entry) => entry.productId === id));
+                if (inOrders) { database.products[index].isActive = false; await persist(); return send(res, 200, { archived: true, item: database.products[index] }); }
+                const [item] = database.products.splice(index, 1);
+                await persist();
+                return send(res, 200, { deleted: true, item });
+              }
+            }
+            if (method === 'GET' && path === '/api/admin/orders') return send(res, 200, { items: database.orders.slice().reverse() });
+            if (method === 'PATCH' && path.startsWith('/api/admin/orders/')) {
+              const number = decodeURIComponent(path.split('/').pop());
+              const order = database.orders.find((item) => item.number === number || item.id === number);
+              if (!order) return send(res, 404, { error: 'Заказ не найден' });
+              const allowed = ['pending', 'processing', 'shipped', 'completed', 'canceled', 'refunded'];
+              if (body.status && !allowed.includes(body.status)) return send(res, 422, { error: 'Недопустимый статус заказа' });
+              if (body.status === 'canceled' && order.status !== 'canceled') {
+                for (const entry of order.items) { const product = database.products.find((item) => item.id === entry.productId); const variant = product?.variants.find((item) => item.id === entry.variantId); if (variant) variant.stock += entry.quantity; }
+              }
+              if (body.status) order.status = body.status;
+              if (body.paymentStatus) order.paymentStatus = String(body.paymentStatus);
+              if (body.comment !== undefined) order.adminComment = String(body.comment).slice(0, 2000);
+              order.updatedAt = new Date().toISOString();
+              await persist();
+              return send(res, 200, { order });
+            }
+            if (method === 'GET' && path === '/api/admin/customers') return send(res, 200, { items: database.users.map((user) => ({ ...publicUser(user), ordersCount: database.orders.filter((order) => order.userId === user.id || order.customer.email === user.email).length, totalSpent: database.orders.filter((order) => (order.userId === user.id || order.customer.email === user.email) && !['canceled', 'refunded'].includes(order.status)).reduce((sum, order) => sum + Number(order.total || 0), 0) })) });
+            if (method === 'GET' && path === '/api/admin/reviews') return send(res, 200, { items: database.reviews.slice().reverse() });
+            if (method === 'PATCH' && path.startsWith('/api/admin/reviews/')) {
+              const review = database.reviews.find((item) => item.id === decodeURIComponent(path.split('/').pop()));
+              if (!review) return send(res, 404, { error: 'Отзыв не найден' });
+              if (!['moderation', 'published', 'rejected'].includes(body.status)) return send(res, 422, { error: 'Недопустимый статус отзыва' });
+              review.status = body.status;
+              review.moderatedAt = new Date().toISOString();
+              await persist();
+              return send(res, 200, { item: review });
+            }
+            if (method === 'GET' && path === '/api/admin/messages') return send(res, 200, { items: database.messages.slice().reverse() });
+            if (method === 'PATCH' && path.startsWith('/api/admin/messages/')) {
+              const message = database.messages.find((item) => item.id === decodeURIComponent(path.split('/').pop()));
+              if (!message) return send(res, 404, { error: 'Обращение не найдено' });
+              if (!['new', 'in_progress', 'resolved', 'spam'].includes(body.status)) return send(res, 422, { error: 'Недопустимый статус обращения' });
+              message.status = body.status;
+              await persist();
+              return send(res, 200, { item: message });
+            }
+            if (method === 'GET' && path === '/api/admin/subscriptions') return send(res, 200, { items: database.subscriptions.slice().reverse() });
+            if (method === 'DELETE' && path.startsWith('/api/admin/subscriptions/')) {
+              const id = decodeURIComponent(path.split('/').pop());
+              database.subscriptions = database.subscriptions.filter((item) => item.id !== id);
+              await persist();
+              return send(res, 200, { ok: true });
+            }
+            if (method === 'GET' && path === '/api/admin/settings') return send(res, 200, { settings: database.settings || { storeName: 'OBLAKO RAI', email: '', phone: '', currency: 'RUB', lowStockThreshold: 2 } });
+            if (method === 'PUT' && path === '/api/admin/settings') {
+              const current = database.settings || {};
+              database.settings = { ...current, storeName: String(body.storeName || current.storeName || 'OBLAKO RAI'), email: String(body.email || ''), phone: String(body.phone || ''), currency: 'RUB', lowStockThreshold: Math.max(0, Math.floor(Number(body.lowStockThreshold) || 0)) };
+              await persist();
+              return send(res, 200, { settings: database.settings });
+            }
+          }
+
           return send(res, 404, { error: 'API endpoint не найден', path, method });
         } catch (error) {
           return send(res, error.status || 500, { error: error.message || 'Внутренняя ошибка mock API' });
