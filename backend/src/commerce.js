@@ -218,9 +218,9 @@ export async function handleCommerce({ req, res, pool, config, pathname, method,
       return true;
     }
     const order = await transaction(pool, async (client) => {
+      const cartId = await getCart(client, who, false);
       const existing = await client.query("SELECT id, order_number, status, payment_status, total_kopecks AS \"totalKopecks\" FROM orders WHERE customer_id=$1 AND idempotency_key=$2", [who.customer.id, idempotencyKey]);
       if (existing.rows[0]) return { existing: true, order: existing.rows[0] };
-      const cartId = await getCart(client, who, false);
       if (!cartId) return { error: "CART_EMPTY" };
       const lines = await client.query(
         `SELECT ci.variant_id, ci.quantity, pv.sku AS variant_sku, pv.label, pv.stock_quantity, pv.reserved_quantity, pv.allow_backorder,
