@@ -158,8 +158,8 @@ test("order cancellation cannot access orders from another guest session", async
       headers: { "content-type": "application/json" },
       body: "{}"
     });
-    assert.equal(response.status, 404);
-    assert.equal((await response.json()).error.code, "ORDER_NOT_FOUND");
+    assert.equal(response.status, 401);
+    assert.equal((await response.json()).error.code, "AUTH_REQUIRED");
   } finally {
     await new Promise((resolve) => server.close(resolve));
   }
