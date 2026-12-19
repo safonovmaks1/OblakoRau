@@ -127,10 +127,11 @@ test("registration creates a secure session and merges the guest cart", { skip: 
     assert.equal(add.status, 200);
 
     const email = "integration-" + globalThis.crypto.randomUUID() + "@example.com";
+    const password = "StrongPassword123!";
     const register = await fetch(base + "/auth/register", {
       method: "POST",
       headers: { "content-type": "application/json", cookie: guestCookie },
-      body: JSON.stringify({ name: "Интеграционный тест", email, phone: "+79990000001", password: "StrongPassword123!" })
+      body: JSON.stringify({ name: "Интеграционный тест", email, phone: "+79990000001", password })
     });
     assert.equal(register.status, 201);
     const customer = (await register.json()).customer;
@@ -148,6 +149,21 @@ test("registration creates a secure session and merges the guest cart", { skip: 
     const merged = await mergedCart.json();
     assert.equal(merged.items.length, 1);
     assert.equal(merged.items[0].variantId, variant.rows[0].id);
+
+    const logout = await fetch(base + "/auth/logout", {
+      method: "POST", headers: { cookie: sessionCookie, "content-type": "application/json" }, body: "{}"
+    });
+    assert.equal(logout.status, 200);
+    const login = await fetch(base + "/auth/login", {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({ email, password })
+    });
+    assert.equal(login.status, 200);
+    const loginCookie = String(login.headers.get("set-cookie") || "").match(/aurel_session=([^;,]+)/);
+    assert.ok(loginCookie);
+    const loggedIn = await fetch(base + "/auth/me", { headers: { cookie: "aurel_session=" + loginCookie[1] } });
+    assert.equal((await loggedIn.json()).customer.email, email);
   } finally {
     await new Promise((resolve) => server.close(resolve));
     await pool.end();
