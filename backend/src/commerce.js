@@ -261,7 +261,7 @@ export async function handleCommerce({ req, res, pool, config, pathname, method,
   if (pathname === "/api/v1/contact" && method === "POST") {
     const name=String(body.name||"").trim(),email=String(body.email||"").trim().toLowerCase();
     const phone=String(body.phone||"").trim(),subject=String(body.subject||"").trim(),message=String(body.message||"").trim();
-    if(name.length<2||name.length>120||!/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(email)||message.length<10||message.length>5000||phone.length>32){
+    if(name.length<2||name.length>120||!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)||message.length<10||message.length>5000||phone.length>32){
       json(res,422,{error:{code:"INVALID_CONTACT",message:"Проверьте имя, email и текст обращения"}});
       return true;
     }
@@ -298,7 +298,7 @@ export async function handleCommerce({ req, res, pool, config, pathname, method,
     const email=String(body.email||"").trim().toLowerCase();
     const format=String(body.format||"all").trim().slice(0,40);
     const news=body.news===undefined?true:Boolean(body.news);
-    if(!/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(email)||email.length>254){
+    if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)||email.length>254){
       json(res,422,{error:{code:"INVALID_EMAIL",message:"Укажите корректный email"}});
       return true;
     }
