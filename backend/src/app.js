@@ -78,8 +78,8 @@ export function createApp({ pool, config }) {
         const q = (url.searchParams.get("q") || "").trim().slice(0, 120);
         const category = (url.searchParams.get("category") || "").trim().slice(0, 80);
         if (q) {
-          values.push("%" + q.replace(/[\\%_]/g, "\\$&") + "%");
-          where.push("(p.title ILIKE $" + values.length + " ESCAPE '\\\\' OR p.brand ILIKE $" + values.length + " ESCAPE '\\\\' OR p.sku ILIKE $" + values.length + " ESCAPE '\\\\')");
+          values.push("%" + q + "%");
+          where.push("(p.title ILIKE $" + values.length + " OR p.brand ILIKE $" + values.length + " OR p.sku ILIKE $" + values.length + ")");
         }
         if (category) {
           values.push(category);
