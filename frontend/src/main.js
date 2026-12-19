@@ -23,11 +23,14 @@ document.addEventListener('DOMContentLoaded', () => {
 	initReviewsSlider();
 	initHomeProductSliders();
 	initSeoHome();
-	initShopPages(app);
-	initAccountPages(app);
 	initContactMap();
-	initModals(app);
 	initBrandPages();
 	initMobileSearch();
 	initFormValidation();
+
+	app.ready.then(() => {
+		initShopPages(app);
+		initAccountPages(app);
+		initModals(app);
+	}).catch((error) => console.error('Ошибка инициализации магазина:', error));
 });
