@@ -289,6 +289,18 @@ paths:
   /subscriptions:
     post:
       summary: Subscribe an email address to store updates
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [email, consent]
+              properties:
+                email: { type: string, format: email }
+                format: { type: string }
+                news: { type: boolean }
+                consent: { type: boolean, enum: [true] }
       responses:
         "201": { description: Subscription activated }
   /admin/login:
