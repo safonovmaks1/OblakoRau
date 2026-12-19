@@ -16,7 +16,7 @@ services:
       retries: 20
 
   api:
-    build: ./backend
+    build:\n      context: .\n      dockerfile: backend/Dockerfile
     restart: unless-stopped
     environment:
       NODE_ENV: ${NODE_ENV:-development}
