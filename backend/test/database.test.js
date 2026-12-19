@@ -59,6 +59,7 @@ test("guest order lifecycle is idempotent and restores stock once", { skip: !ena
       headers: { "content-type": "application/json", cookie, "idempotency-key": idempotencyKey },
       body: JSON.stringify({
         customer: { name: "Тестовый покупатель", email: "guest-db@example.com", phone: "+79990000000" },
+        consent: true,
         delivery: { method: "Самовывоз", address: "Санкт-Петербург, Тестовая улица, 1" }
       })
     });
@@ -132,7 +133,7 @@ test("registration creates a secure session and merges the guest cart", { skip: 
     const register = await fetch(base + "/auth/register", {
       method: "POST",
       headers: { "content-type": "application/json", cookie: guestCookie },
-      body: JSON.stringify({ name: "Интеграционный тест", email, phone: "+79990000001", password })
+      body: JSON.stringify({ name: "Интеграционный тест", email, phone: "+79990000001", password, consent: true })
     });
     assert.equal(register.status, 201);
     const customer = (await register.json()).customer;
