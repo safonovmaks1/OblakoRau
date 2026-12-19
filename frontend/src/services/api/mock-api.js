@@ -177,7 +177,7 @@ const productionApi = {
     return { items };
   },
   register: async (data) => {
-    const result = await productionRequest('/auth/register', { method: 'POST', body: data });
+    const result = await productionRequest('/auth/register', { method: 'POST', body: { ...data, consent: data.agreement === 'on' || data.agreement === true } });
     return { user: result.customer };
   },
   login: async (data) => {
@@ -202,6 +202,7 @@ const productionApi = {
       body: {
         customer: { name: data.name, email: data.email, phone: data.phone },
         delivery: { method: data.delivery || data.deliveryMethod || 'manual', address },
+        consent: data.consent === 'on' || data.consent === true,
       },
     });
     const details = await productionRequest('/orders/' + encodeURIComponent(result.order.id));
