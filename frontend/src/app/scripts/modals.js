@@ -1,5 +1,6 @@
 // МОДАЛЬНЫЕ ОКНА И КНОПКА ПРОКРУТКИ НАВЕРХ
 import { getProduct, formatPrice } from '../../data/products.js';
+import { mockApi } from '../../services/api/mock-api.js';
 
 export function initModals(app) {
 	let activeModal = null;
@@ -166,13 +167,32 @@ export function initModals(app) {
 		else if (!event.shiftKey && document.activeElement === last) { event.preventDefault(); first.focus(); }
 	});
 
-	document.querySelectorAll('[data-demo-modal-form]').forEach((form) => form.addEventListener('submit', (event) => {
+	document.querySelectorAll('[data-demo-modal-form]').forEach((form) => form.addEventListener('submit', async (event) => {
 		event.preventDefault();
 		if (!form.reportValidity()) return;
 		const message = form.querySelector('[data-modal-message]');
-		if (message) {
-			message.textContent = 'Демо-режим: сообщение не отправлено. Подключите обработчик формы перед запуском.';
-			message.hidden = false;
+		const modalId = form.closest('[data-modal]')?.id;
+		const data = Object.fromEntries(new FormData(form));
+		const submit = form.querySelector('[type="submit"]');
+		const label = submit?.textContent;
+		if (submit) { submit.disabled = true; submit.textContent = 'Отправка…'; }
+		try {
+			if (modalId === 'feedback') {
+				await mockApi.submitReview({ name: data.name, email: data.email, rating: data.rating, text: data.message });
+			} else {
+				await mockApi.contact({
+					name: data.name,
+					email: data.email || '',
+					phone: data.phone || '',
+					message: [data.product ? 'Товар: ' + data.product : '', data.message || 'Заявка на покупку в один клик'].filter(Boolean).join(' — '),
+				});
+			}
+			if (message) { message.textContent = modalId === 'feedback' ? 'Спасибо! Отзыв отправлен на модерацию.' : 'Сообщение сохранено. Мы получили вашу заявку в демо-системе.'; message.hidden = false; }
+			form.reset();
+		} catch (error) {
+			if (message) { message.textContent = error.message; message.hidden = false; message.classList.add('is-error'); }
+		} finally {
+			if (submit) { submit.disabled = false; submit.textContent = label || 'Отправить'; }
 		}
 	}));
 
