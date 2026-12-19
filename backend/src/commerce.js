@@ -83,7 +83,7 @@ export async function handleCommerce({ req, res, pool, config, pathname, method,
     pathname === "/api/v1/favorites" || pathname.startsWith("/api/v1/favorites/") || pathname === "/api/v1/orders" || pathname.startsWith("/api/v1/orders/");
   if (!isCommerceRoute) return false;
   const who = await identity(req, pool);
-  if (!who.customer && !who.guest && (pathname === "/api/v1/cart" || pathname === "/api/v1/orders")) {
+  if (!who.customer && !who.guest && (pathname.startsWith("/api/v1/cart") || pathname === "/api/v1/orders")) {
     who.guest = randomBytes(32).toString("base64url");
     setGuestCookie(res, who.guest, config);
   }
