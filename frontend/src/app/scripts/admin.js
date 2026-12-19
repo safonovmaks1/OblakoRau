@@ -1,3 +1,4 @@
+import '../../styles/pages/admin.scss';
 const TOKEN_KEY = 'oblako-rau-admin-token';
 const root = document.querySelector('#admin-root');
 const loginView = document.querySelector('#admin-login');
