@@ -7,6 +7,7 @@ test("loads Russia-first defaults", () => {
   assert.equal(config.locale, "ru-RU");
   assert.equal(config.currency, "RUB");
   assert.equal(config.timezone, "Europe/Moscow");
+  assert.equal(config.consentPolicyVersion, "ru-privacy-v1");
   assert.deepEqual(config.corsOrigins, ["http://localhost:5173", "http://127.0.0.1:5173"]);
 });
 
