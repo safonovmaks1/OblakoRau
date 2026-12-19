@@ -7,7 +7,7 @@ import {
 	STORAGE_KEY as FAVORITES_STORAGE_KEY,
 } from '../../services/favorites/favorites-service.js';
 import { createLocalStorageAdapter } from '../../services/storage/local-storage-adapter.js';
-import { getProduct, formatPrice } from '../../data/products.js';
+import { getProduct, formatPrice, products, categories } from '../../data/products.js';
 import { mockApi } from '../../services/api/mock-api.js';
 
 // ИНИЦИАЛИЗАЦИЯ ПРИЛОЖЕНИЯ
@@ -110,10 +110,14 @@ export function initApp() {
 
 	const ready = (async () => {
 		try {
-			const [remoteCart, remoteFavorites] = await Promise.all([
+			const [remoteProducts, remoteCategories, remoteCart, remoteFavorites] = await Promise.all([
+				mockApi.products(),
+				mockApi.categories(),
 				mockApi.getCart(),
 				mockApi.getFavorites(),
 			]);
+			products.splice(0, products.length, ...remoteProducts.items);
+			categories.splice(0, categories.length, ...remoteCategories.items);
 			const localCart = cart.getState().items;
 			hydrating = true;
 			if (!remoteCart.items.length && localCart.length) {
