@@ -8,6 +8,7 @@ import {
 } from '../../services/favorites/favorites-service.js';
 import { createLocalStorageAdapter } from '../../services/storage/local-storage-adapter.js';
 import { getProduct, formatPrice } from '../../data/products.js';
+import { mockApi } from '../../services/api/mock-api.js';
 
 // ИНИЦИАЛИЗАЦИЯ ПРИЛОЖЕНИЯ
 
@@ -101,8 +102,52 @@ export function initApp() {
 		renderCartPreview(state);
 	}
 
-	cart.subscribe(updateCounters);
-	favorites.subscribe(updateCounters);
 	updateCounters();
-	return { cart, favorites };
+
+	let hydrating = false;
+	let cartQueue = Promise.resolve();
+	let favoritesQueue = Promise.resolve();
+
+	const ready = (async () => {
+		try {
+			const [remoteCart, remoteFavorites] = await Promise.all([
+				mockApi.getCart(),
+				mockApi.getFavorites(),
+			]);
+			const localCart = cart.getState().items;
+			hydrating = true;
+			if (!remoteCart.items.length && localCart.length) {
+				await mockApi.saveCart(localCart);
+			} else {
+				cart.clear();
+				remoteCart.items.forEach((item) => {
+					cart.addItem({ id: item.productId, variantId: item.variantId }, item.quantity);
+				});
+			}
+			const localFavorites = favorites.getState().items;
+			if (!remoteFavorites.items.length && localFavorites.length) {
+				await mockApi.saveFavorites(localFavorites);
+			} else {
+				favorites.getState().items.forEach((id) => favorites.removeItem(id));
+				remoteFavorites.items.forEach((id) => favorites.addItem(id));
+			}
+		} catch (error) {
+			console.warn('Mock API недоступен. Используется локальное хранилище:', error);
+		} finally {
+			hydrating = false;
+			cart.subscribe((state) => {
+				updateCounters(state);
+				if (hydrating) return;
+				cartQueue = cartQueue.then(() => mockApi.saveCart(state.items)).catch((error) => console.warn('Не удалось синхронизировать корзину:', error));
+			});
+			favorites.subscribe((state) => {
+				updateCounters();
+				if (hydrating) return;
+				favoritesQueue = favoritesQueue.then(() => mockApi.saveFavorites(state.items)).catch((error) => console.warn('Не удалось синхронизировать избранное:', error));
+			});
+			updateCounters();
+		}
+	})();
+
+	return { cart, favorites, ready };
 }
