@@ -272,6 +272,7 @@ function apiPlugin() {
             if (!order) return send(res, 404, { error: 'Заказ не найден' });
             if (order.status !== 'pending') return send(res, 409, { error: 'Этот заказ уже нельзя отменить' });
             order.status = 'canceled';
+            order.stockRestored = true;
             for (const entry of order.items) {
               const product = database.products.find((item) => item.id === entry.productId);
               const variant = product?.variants.find((item) => item.id === entry.variantId);
@@ -382,7 +383,8 @@ function apiPlugin() {
               if (!order) return send(res, 404, { error: 'Заказ не найден' });
               const allowed = ['pending', 'processing', 'shipped', 'completed', 'canceled', 'refunded'];
               if (body.status && !allowed.includes(body.status)) return send(res, 422, { error: 'Недопустимый статус заказа' });
-              if (body.status === 'canceled' && order.status !== 'canceled') {
+              if (body.status === 'canceled' && !order.stockRestored) {
+                order.stockRestored = true;
                 for (const entry of order.items) { const product = database.products.find((item) => item.id === entry.productId); const variant = product?.variants.find((item) => item.id === entry.variantId); if (variant) variant.stock += entry.quantity; }
               }
               if (body.status) order.status = body.status;
