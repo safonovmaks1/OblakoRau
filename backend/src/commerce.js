@@ -390,8 +390,8 @@ export async function handleCommerce({ req, res, pool, config, pathname, method,
   }
 
   if (pathname === "/api/v1/orders" && method === "GET") {
-    if (!who.customer) {
-      json(res, 401, { error: { code: "AUTH_REQUIRED", message: "Войдите, чтобы просмотреть заказы" } });
+    if (!who.customer && !who.guest) {
+      json(res, 401, { error: { code: "AUTH_REQUIRED", message: "Требуется сессия заказа" } });
       return true;
     }
     const result = await pool.query(
