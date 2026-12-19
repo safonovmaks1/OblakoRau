@@ -46,3 +46,61 @@ test("catalog endpoint uses parameterized SQL and bounded pagination", async () 
     await new Promise((resolve) => server.close(resolve));
   }
 });
+
+
+test("auth endpoints expose anonymous session state and revoke safely", async () => {
+  const calls = [];
+  const pool = { query: async (sql, values = []) => {
+    calls.push({ sql, values });
+    return { rows: [], rowCount: 0 };
+  } };
+  const server = createApp({ pool, config });
+  await new Promise((resolve) => server.listen(0, "127.0.0.1", resolve));
+  try {
+    const base = "http://127.0.0.1:" + server.address().port + "/api/v1/auth";
+    const me = await fetch(base + "/me");
+    assert.equal(me.status, 200);
+    assert.deepEqual(await me.json(), { customer: null });
+
+    const logout = await fetch(base + "/logout", { method: "POST" });
+    assert.equal(logout.status, 200);
+    assert.match(logout.headers.get("set-cookie"), /HttpOnly/);
+    assert.ok(calls.length === 0);
+  } finally {
+    await new Promise((resolve) => server.close(resolve));
+  }
+});
+
+test("registration validates input before touching the database", async () => {
+  const pool = { query: async () => { throw new Error("Database must not be called"); } };
+  const server = createApp({ pool, config });
+  await new Promise((resolve) => server.listen(0, "127.0.0.1", resolve));
+  try {
+    const response = await fetch("http://127.0.0.1:" + server.address().port + "/api/v1/auth/register", {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({ email: "wrong", password: "short", name: "A" })
+    });
+    assert.equal(response.status, 422);
+    assert.equal((await response.json()).error.code, "INVALID_EMAIL");
+  } finally {
+    await new Promise((resolve) => server.close(resolve));
+  }
+});
+
+test("malformed JSON is rejected with a client error", async () => {
+  const pool = { query: async () => ({ rows: [], rowCount: 0 }) };
+  const server = createApp({ pool, config });
+  await new Promise((resolve) => server.listen(0, "127.0.0.1", resolve));
+  try {
+    const response = await fetch("http://127.0.0.1:" + server.address().port + "/api/v1/auth/login", {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: "{invalid"
+    });
+    assert.equal(response.status, 400);
+    assert.equal((await response.json()).error.code, "REQUEST_ERROR");
+  } finally {
+    await new Promise((resolve) => server.close(resolve));
+  }
+});
