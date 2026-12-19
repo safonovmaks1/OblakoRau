@@ -48,3 +48,49 @@ paths:
       responses:
         "200": { description: Product found }
         "404": { description: Product not found }
+
+  /auth/register:
+    post:
+      summary: Register a customer and create a secure session cookie
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [email, password, name]
+              properties:
+                email: { type: string, format: email, maxLength: 254 }
+                password: { type: string, minLength: 10, maxLength: 128 }
+                name: { type: string, minLength: 2, maxLength: 120 }
+                phone: { type: string, maxLength: 32 }
+      responses:
+        "201": { description: Customer registered }
+        "409": { description: Email already registered }
+        "422": { description: Invalid registration data }
+  /auth/login:
+    post:
+      summary: Authenticate a customer and rotate the session
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [email, password]
+              properties:
+                email: { type: string, format: email }
+                password: { type: string }
+      responses:
+        "200": { description: Authenticated }
+        "401": { description: Invalid credentials }
+  /auth/me:
+    get:
+      summary: Return the current customer or null
+      responses:
+        "200": { description: Session state }
+  /auth/logout:
+    post:
+      summary: Revoke the current session
+      responses:
+        "200": { description: Session revoked }
