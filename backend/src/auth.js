@@ -4,17 +4,17 @@ import { promisify } from "node:util";
 const scrypt = promisify(scryptCallback);
 const SESSION_DAYS = 30;
 
-function digest(value) {
+export function digest(value) {
   return createHash("sha256").update(value).digest("hex");
 }
 
-async function hashPassword(password) {
+export async function hashPassword(password) {
   const salt = randomBytes(16);
   const derived = await scrypt(password, salt, 64);
   return `scrypt:${salt.toString("hex")}:${Buffer.from(derived).toString("hex")}`;
 }
 
-async function verifyPassword(password, stored) {
+export async function verifyPassword(password, stored) {
   const [scheme, saltHex, hashHex] = String(stored || "").split(":");
   if (scheme !== "scrypt" || !saltHex || !hashHex) return false;
   const expected = Buffer.from(hashHex, "hex");
@@ -83,7 +83,7 @@ function clearGuestCookie(res, config) {
   res.setHeader("set-cookie", [current, `aurel_cart=; HttpOnly; Path=/; SameSite=${production ? "None" : "Lax"}; Max-Age=0${production ? "; Secure" : ""}`]);
 }
 
-async function createSession(client, customerId) {
+export async function createSession(client, customerId) {
   const token = randomBytes(32).toString("base64url");
   await client.query(
     "INSERT INTO customer_sessions (customer_id, token_hash, expires_at) VALUES ($1, $2, NOW() + INTERVAL '30 days')",
