@@ -25,3 +25,82 @@ test("PostgreSQL seeded catalog returns product variants and metadata", { skip: 
     await pool.end();
   }
 });
+
+
+test("guest order lifecycle is idempotent and restores stock once", { skip: !enabled }, async () => {
+  const config = loadConfig();
+  const pool = new pg.Pool({ connectionString: config.databaseUrl });
+  const variant = await pool.query(
+    "SELECT id,stock_quantity FROM product_variants WHERE is_active=TRUE AND stock_quantity>0 AND allow_backorder=FALSE ORDER BY created_at LIMIT 1"
+  );
+  assert.ok(variant.rows[0], "demo catalog must include an in-stock variant");
+  const variantId = variant.rows[0].id;
+  const stockBefore = Number(variant.rows[0].stock_quantity);
+  const server = createApp({ pool, config });
+  await new Promise((resolve) => server.listen(0, "127.0.0.1", resolve));
+  const base = "http://127.0.0.1:" + server.address().port + "/api/v1";
+  let cookie = "";
+  try {
+    const cartResponse = await fetch(base + "/cart");
+    cookie = String(cartResponse.headers.get("set-cookie") || "").split(";")[0];
+    assert.match(cookie, /^aurel_cart=/);
+
+    const add = await fetch(base + "/cart/items", {
+      method: "POST",
+      headers: { "content-type": "application/json", cookie },
+      body: JSON.stringify({ variantId, quantity: 1 })
+    });
+    assert.equal(add.status, 200);
+
+    const idempotencyKey = globalThis.crypto.randomUUID();
+    const create = await fetch(base + "/orders", {
+      method: "POST",
+      headers: { "content-type": "application/json", cookie, "idempotency-key": idempotencyKey },
+      body: JSON.stringify({
+        customer: { name: "Тестовый покупатель", email: "guest-db@example.com", phone: "+79990000000" },
+        delivery: { method: "Самовывоз", address: "Санкт-Петербург, Тестовая улица, 1" }
+      })
+    });
+    assert.equal(create.status, 201);
+    const created = await create.json();
+    assert.ok(created.order.id);
+    assert.equal(Number(created.order.totalKopecks) > 0, true);
+
+    const stockAfterOrder = await pool.query("SELECT stock_quantity FROM product_variants WHERE id=$1", [variantId]);
+    assert.equal(Number(stockAfterOrder.rows[0].stock_quantity), stockBefore - 1);
+
+    const detail = await fetch(base + "/orders/" + created.order.id, { headers: { cookie } });
+    assert.equal(detail.status, 200);
+    const details = await detail.json();
+    assert.equal(details.order.items.length, 1);
+
+    const cancel = await fetch(base + "/orders/" + created.order.order_number + "/cancel", {
+      method: "POST", headers: { cookie, "content-type": "application/json" }, body: "{}"
+    });
+    assert.equal(cancel.status, 200);
+    assert.equal((await cancel.json()).order.status, "canceled");
+
+    const stockAfterCancel = await pool.query("SELECT stock_quantity FROM product_variants WHERE id=$1", [variantId]);
+    assert.equal(Number(stockAfterCancel.rows[0].stock_quantity), stockBefore);
+
+    const cancelAgain = await fetch(base + "/orders/" + created.order.order_number + "/cancel", {
+      method: "POST", headers: { cookie, "content-type": "application/json" }, body: "{}"
+    });
+    assert.equal(cancelAgain.status, 200);
+    assert.equal((await cancelAgain.json()).alreadyCanceled, true);
+
+    const retry = await fetch(base + "/orders", {
+      method: "POST",
+      headers: { "content-type": "application/json", cookie, "idempotency-key": idempotencyKey },
+      body: JSON.stringify({
+        customer: { name: "Тестовый покупатель", email: "guest-db@example.com", phone: "+79990000000" },
+        delivery: { method: "Самовывоз", address: "Санкт-Петербург, Тестовая улица, 1" }
+      })
+    });
+    assert.equal(retry.status, 200);
+    assert.equal((await retry.json()).order.id, created.order.id);
+  } finally {
+    await new Promise((resolve) => server.close(resolve));
+    await pool.end();
+  }
+});
