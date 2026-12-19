@@ -1,4 +1,4 @@
-# OBLAKO RAI — Mock Backend
+# OBLAKO RAI — Mock Backend и Admin Panel
 
 Локальный backend для разработки и демонстрации магазина. Сервер подключён как middleware Vite и запускается вместе с frontend:
 
@@ -18,7 +18,7 @@ API доступно на том же origin по адресу `/api`. Пров�
 | Избранное | `GET /api/favorites`, `PUT /api/favorites` |
 | Аккаунт | `POST /api/auth/register`, `POST /api/auth/login`, `POST /api/auth/logout`, `GET /api/me`, `PATCH /api/me` |
 | Заказы | `POST /api/orders`, `GET /api/orders`, `GET /api/orders/:id`, `PATCH /api/orders/:number/payment`, `PATCH /api/orders/:number/cancel` |
-| Формы | `POST /api/contact`, `POST /api/reviews`, `POST /api/subscriptions` |
+| Формы | `POST /api/contact`, `POST /api/reviews`, `POST /api/subscriptions` |\n| Администрирование | `POST /api/admin/login`, `GET /api/admin/overview`, CRUD `/api/admin/products`, `GET/PATCH /api/admin/orders`, `GET /api/admin/customers`, `GET/PATCH /api/admin/reviews`, `GET/PATCH /api/admin/messages`, `GET/DELETE /api/admin/subscriptions`, `GET/PUT /api/admin/settings` |
 
 ## Хранение данных
 
