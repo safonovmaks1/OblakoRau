@@ -50,7 +50,7 @@ function clearSessionCookie(res, config) {
 
 
 function requestCookie(req, name) {
-  const match = String(req.headers.cookie || "").match(new RegExp("(?:^|;\\\\s*)" + name + "=([^;]+)"));
+  const match = String(req.headers.cookie || "").match(new RegExp("(?:^|;\\\s*)" + name + "=([^;]+)"));
   return match ? decodeURIComponent(match[1]) : "";
 }
 
@@ -74,10 +74,8 @@ async function mergeGuestCart(client, req, customerId) {
 }
 function clearGuestCookie(res, config) {
   const production = config.nodeEnv === "production";
-  res.setHeader("set-cookie", [
-    `aurel_session=${res.getHeader("set-cookie") || ""}`,
-    `aurel_cart=; HttpOnly; Path=/; SameSite=${production ? "None" : "Lax"}; Max-Age=0${production ? "; Secure" : ""}`
-  ]);
+  const current = res.getHeader("set-cookie");
+  res.setHeader("set-cookie", [current, `aurel_cart=; HttpOnly; Path=/; SameSite=${production ? "None" : "Lax"}; Max-Age=0${production ? "; Secure" : ""}`]);
 }
 
 async function createSession(client, customerId) {
