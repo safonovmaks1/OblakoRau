@@ -5,7 +5,7 @@ const COOKIE = "aurel_cart";
 const MAX_QTY = 20;
 
 function readCookie(req, name) {
-  const match = String(req.headers.cookie || "").match(new RegExp("(?:^|;\\s*)" + name + "=([^;]+)"));
+  const match = String(req.headers.cookie || "").match(new RegExp("(?:^|;\s*)" + name + "=([^;]+)"));
   return match ? decodeURIComponent(match[1]) : "";
 }
 
@@ -30,7 +30,7 @@ async function transaction(pool, fn) {
 }
 
 async function identity(req, pool) {
-  const session = String(req.headers.authorization || "").replace(/^Bearer\\s+/i, "") || readCookie(req, "aurel_session");
+  const session = String(req.headers.authorization || "").replace(/^Bearer\s+/i, "") || readCookie(req, "aurel_session");
   if (session) {
     const customer = await pool.query(
       "SELECT c.id, c.email, c.name, c.phone FROM customer_sessions s JOIN customers c ON c.id=s.customer_id WHERE s.token_hash=$1 AND s.expires_at>NOW() AND s.revoked_at IS NULL AND c.is_active=TRUE",
@@ -213,7 +213,7 @@ export async function handleCommerce({ req, res, pool, config, pathname, method,
     const address = String(body.delivery?.address || "").trim();
     const deliveryMethod = String(body.delivery?.method || "manual").trim();
     const idempotencyKey = String(req.headers["idempotency-key"] || body.idempotencyKey || "").trim();
-    if (name.length < 2 || !/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(email) || phone.length < 5 || address.length < 5 || !/^[a-z0-9_-]{1,32}$/i.test(deliveryMethod) || !/^[a-z0-9_-]{16,128}$/i.test(idempotencyKey)) {
+    if (name.length < 2 || !/^[^\s@]+@[^\s@]+\\.[^\s@]+$/.test(email) || phone.length < 5 || address.length < 5 || !/^[a-z0-9_-]{1,32}$/i.test(deliveryMethod) || !/^[a-z0-9_-]{16,128}$/i.test(idempotencyKey)) {
       json(res, 422, { error: { code: "INVALID_ORDER", message: "Проверьте контактные данные, адрес доставки и ключ запроса" } });
       return true;
     }
