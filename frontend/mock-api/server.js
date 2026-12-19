@@ -23,7 +23,7 @@ function createSeed() {
     reviews: [],
     messages: [],
     adminSessions: {},
-    settings: { storeName: 'OBLAKO RAI', email: '', phone: '', currency: 'RUB', lowStockThreshold: 2 },
+    settings: { storeName: 'AUREL', email: '', phone: '', currency: 'RUB', lowStockThreshold: 2 },
     counters: { order: 100001 },
   };
 }
