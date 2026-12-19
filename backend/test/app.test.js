@@ -149,7 +149,7 @@ test("order creation requires an authenticated customer", async () => {
 
 
 test("order cancellation cannot access orders from another guest session", async () => {
-  const pool = { query: async () => ({ rows: [], rowCount: 0 }) };
+  const pool = { query: async () => ({ rows: [], rowCount: 0 }), connect: async () => ({ query: async () => ({ rows: [], rowCount: 0 }), release() {} }) };
   const server = createApp({ pool, config });
   await new Promise((resolve) => server.listen(0, "127.0.0.1", resolve));
   try {
