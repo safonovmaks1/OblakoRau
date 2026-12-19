@@ -22,6 +22,8 @@ function createSeed() {
     subscriptions: [],
     reviews: [],
     messages: [],
+    adminSessions: {},
+    settings: { storeName: 'OBLAKO RAI', email: '', phone: '', currency: 'RUB', lowStockThreshold: 2 },
     counters: { order: 100001 },
   };
 }
@@ -330,7 +332,7 @@ function apiPlugin() {
             if (method === 'GET' && path === '/api/admin/me') return send(res, 200, { admin });
             if (method === 'GET' && path === '/api/admin/overview') {
               const revenue = database.orders.filter((order) => !['canceled', 'refunded'].includes(order.status)).reduce((sum, order) => sum + Number(order.total || 0), 0);
-              const lowStock = database.products.flatMap((product) => product.variants.map((variant) => ({ productId: product.id, title: product.title, sku: product.sku, variant: variant.label, stock: Number(variant.stock) || 0 }))).filter((variant) => variant.stock <= 2);
+              const lowStock = database.products.flatMap((product) => product.variants.map((variant) => ({ productId: product.id, title: product.title, sku: product.sku, variant: variant.label, stock: Number(variant.stock) || 0 }))).filter((variant) => variant.stock <= Number(database.settings?.lowStockThreshold ?? 2));
               return send(res, 200, { stats: { revenue, orders: database.orders.length, customers: database.users.length, products: database.products.length, pendingOrders: database.orders.filter((order) => ['pending', 'new'].includes(order.status)).length, moderation: database.reviews.filter((review) => review.status === 'moderation').length, newMessages: database.messages.filter((message) => message.status === 'new').length }, lowStock, recentOrders: database.orders.slice(-6).reverse() });
             }
             if (method === 'GET' && path === '/api/admin/products') return send(res, 200, { items: database.products, categories: database.categories });
