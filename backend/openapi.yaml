@@ -218,3 +218,61 @@ paths:
         "404": { description: Order not found }
         "409": { description: Order cannot be canceled }
         "401": { description: Authentication required }
+
+  /auth/me:
+    patch:
+      summary: Update the current customer's name and phone
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                name: { type: string, minLength: 2, maxLength: 120 }
+                phone: { type: string, maxLength: 32 }
+      responses:
+        "200": { description: Profile updated }
+        "401": { description: Authentication required }
+  /cart:
+    put:
+      summary: Replace the current cart contents
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [items]
+              properties:
+                items:
+                  type: array
+                  maxItems: 100
+                  items:
+                    type: object
+                    required: [variantId, quantity]
+                    properties:
+                      variantId: { type: string, format: uuid }
+                      quantity: { type: integer, minimum: 1, maximum: 20 }
+      responses:
+        "200": { description: Replaced cart }
+        "409": { description: Stock unavailable }
+    delete:
+      summary: Clear the current cart
+      responses:
+        "200": { description: Empty cart }
+  /orders/{orderId}:
+    get:
+      summary: Get a customer or guest-owned order
+      parameters:
+        - in: path
+          name: orderId
+          required: true
+          schema: { type: string, description: Order UUID or public order number }
+      responses:
+        "200": { description: Order details }
+        "404": { description: Order not found for this session }
+  /orders:
+    post:
+      summary: Create a customer or guest order from the current cart
+      description: Requires the current customer session or guest cart cookie. Guest order access is bound to the opaque guest cookie.
