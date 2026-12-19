@@ -49,3 +49,5 @@ jobs:
         run: npm test
       - name: Build API Docker image
         run: docker build -f backend/Dockerfile -t aurel-commerce-api:ci .
+      - name: Validate Docker Compose configuration
+        run: docker compose --env-file .env.example config --quiet
