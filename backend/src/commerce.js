@@ -265,7 +265,7 @@ export async function handleCommerce({ req, res, pool, config, pathname, method,
     const address = String(body.delivery?.address || "").trim();
     const deliveryMethod = String(body.delivery?.method || "manual").trim();
     const idempotencyKey = String(req.headers["idempotency-key"] || body.idempotencyKey || "").trim();
-    if (name.length < 2 || !/^[^\s@]+@[^\s@]+\\.[^\s@]+$/.test(email) || phone.length < 5 || address.length < 5 || deliveryMethod.length < 1 || deliveryMethod.length > 80 || !/^[a-z0-9_-]{16,128}$/i.test(idempotencyKey)) {
+    if (name.length < 2 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || phone.length < 5 || address.length < 5 || deliveryMethod.length < 1 || deliveryMethod.length > 80 || !/^[a-z0-9_-]{16,128}$/i.test(idempotencyKey)) {
       json(res, 422, { error: { code: "INVALID_ORDER", message: "Проверьте контактные данные, адрес доставки и ключ запроса" } });
       return true;
     }
