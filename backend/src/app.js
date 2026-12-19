@@ -1,6 +1,7 @@
 import { createServer } from "node:http";
 import { randomUUID } from "node:crypto";
 import { handleAuth } from "./auth.js";
+import { handleCommerce } from "./commerce.js";
 
 function json(res, status, payload) {
   const body = JSON.stringify(payload);
@@ -89,6 +90,8 @@ export function createApp({ pool, config }) {
       const body = ["POST", "PUT", "PATCH"].includes(req.method) ? await readJsonBody(req, config.bodyLimitBytes) : {};
       const authHandled = await handleAuth({ req, res, pool, config, pathname: url.pathname, method: req.method, body, json });
       if (authHandled) return;
+      const commerceHandled = await handleCommerce({ req, res, pool, config, pathname: url.pathname, method: req.method, body, json });
+      if (commerceHandled) return;
       if (url.pathname === "/api/v1/health" && req.method === "GET") {
         await pool.query("SELECT 1");
         return json(res, 200, { ok: true, service: "aurel-commerce-api", mode: config.nodeEnv, locale: config.locale, currency: config.currency, timezone: config.timezone });
