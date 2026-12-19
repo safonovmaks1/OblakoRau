@@ -146,3 +146,21 @@ test("order creation requires an authenticated customer", async () => {
     await new Promise((resolve) => server.close(resolve));
   }
 });
+
+
+test("order cancellation requires an authenticated customer", async () => {
+  const pool = { query: async () => ({ rows: [], rowCount: 0 }) };
+  const server = createApp({ pool, config });
+  await new Promise((resolve) => server.listen(0, "127.0.0.1", resolve));
+  try {
+    const response = await fetch("http://127.0.0.1:" + server.address().port + "/api/v1/orders/00000000-0000-4000-8000-000000000001/cancel", {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: "{}"
+    });
+    assert.equal(response.status, 401);
+    assert.equal((await response.json()).error.code, "AUTH_REQUIRED");
+  } finally {
+    await new Promise((resolve) => server.close(resolve));
+  }
+});
