@@ -5,18 +5,13 @@ const COOKIE = "aurel_cart";
 const MAX_QTY = 20;
 
 function readCookie(req, name) {
-  const match = String(req.headers.cookie || "").match(new RegExp("(?:^|;\\\\s*)" + name + "=([^;]+)"));
+  const match = String(req.headers.cookie || "").match(new RegExp("(?:^|;\\s*)" + name + "=([^;]+)"));
   return match ? decodeURIComponent(match[1]) : "";
 }
 
 function setGuestCookie(res, token, config) {
   const production = config.nodeEnv === "production";
   res.setHeader("set-cookie", `${COOKIE}=${encodeURIComponent(token)}; HttpOnly; Path=/; SameSite=${production ? "None" : "Lax"}; Max-Age=2592000${production ? "; Secure" : ""}`);
-}
-
-function setCustomerCookie(res, token, config) {
-  const production = config.nodeEnv === "production";
-  res.setHeader("set-cookie", `aurel_session=${encodeURIComponent(token)}; HttpOnly; Path=/; SameSite=${production ? "None" : "Lax"}; Max-Age=2592000${production ? "; Secure" : ""}`);
 }
 
 async function transaction(pool, fn) {
@@ -78,6 +73,9 @@ async function cartPayload(client, cartId) {
 }
 
 export async function handleCommerce({ req, res, pool, config, pathname, method, body, json }) {
+  const isCommerceRoute = pathname === "/api/v1/cart" || pathname.startsWith("/api/v1/cart/items") ||
+    pathname === "/api/v1/favorites" || pathname.startsWith("/api/v1/favorites/") || pathname === "/api/v1/orders";
+  if (!isCommerceRoute) return false;
   const who = await identity(req, pool);
   if (!who.customer && !who.guest && (pathname === "/api/v1/cart" || pathname === "/api/v1/orders")) {
     who.guest = randomBytes(32).toString("base64url");
