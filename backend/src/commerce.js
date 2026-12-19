@@ -44,12 +44,18 @@ async function identity(req, pool) {
 async function getCart(client, who, create = true) {
   if (who.customer) {
     let result = await client.query("SELECT id FROM carts WHERE customer_id=$1 FOR UPDATE", [who.customer.id]);
-    if (!result.rows[0] && create) result = await client.query("INSERT INTO carts (customer_id) VALUES ($1) RETURNING id", [who.customer.id]);
+    if (!result.rows[0] && create) {
+      result = await client.query("INSERT INTO carts (customer_id) VALUES ($1) ON CONFLICT (customer_id) WHERE customer_id IS NOT NULL DO NOTHING RETURNING id", [who.customer.id]);
+      if (!result.rows[0]) result = await client.query("SELECT id FROM carts WHERE customer_id=$1 FOR UPDATE", [who.customer.id]);
+    }
     return result.rows[0]?.id || null;
   }
   if (!who.guest) return null;
   let result = await client.query("SELECT id FROM carts WHERE guest_key_hash=$1 FOR UPDATE", [hash(who.guest)]);
-  if (!result.rows[0] && create) result = await client.query("INSERT INTO carts (guest_key_hash) VALUES ($1) RETURNING id", [hash(who.guest)]);
+  if (!result.rows[0] && create) {
+    result = await client.query("INSERT INTO carts (guest_key_hash) VALUES ($1) ON CONFLICT (guest_key_hash) DO NOTHING RETURNING id", [hash(who.guest)]);
+    if (!result.rows[0]) result = await client.query("SELECT id FROM carts WHERE guest_key_hash=$1 FOR UPDATE", [hash(who.guest)]);
+  }
   return result.rows[0]?.id || null;
 }
 
