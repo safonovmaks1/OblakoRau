@@ -136,8 +136,8 @@ export async function handleAuth({ req, res, pool, config, pathname, method, bod
         const token = await createSession(client, customer.id);
         await mergeGuestCart(client, req, customer.id);
         await client.query(
-          "INSERT INTO audit_logs (actor_id, action, entity_type, entity_id) VALUES ($1, 'customer.registered', 'customer', $1)",
-          [customer.id]
+          "INSERT INTO audit_logs (actor_id, action, entity_type, entity_id) VALUES ($1, 'customer.registered', 'customer', $2)",
+          [customer.id, customer.id]
         );
         return { customer, token };
       });
@@ -171,8 +171,8 @@ export async function handleAuth({ req, res, pool, config, pathname, method, bod
       const sessionToken = await createSession(client, customer.id);
       await mergeGuestCart(client, req, customer.id);
       await client.query(
-        "INSERT INTO audit_logs (actor_id, action, entity_type, entity_id) VALUES ($1, 'customer.login', 'customer', $1)",
-        [customer.id]
+        "INSERT INTO audit_logs (actor_id, action, entity_type, entity_id) VALUES ($1, 'customer.login', 'customer', $2)",
+        [customer.id, customer.id]
       );
       return sessionToken;
     });
