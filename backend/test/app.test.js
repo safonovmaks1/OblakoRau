@@ -138,7 +138,7 @@ test("guest order creation validates required customer data", async () => {
     const response = await fetch("http://127.0.0.1:" + server.address().port + "/api/v1/orders", {
       method: "POST",
       headers: { "content-type": "application/json" },
-      body: JSON.stringify({ delivery: { address: "Санкт-Петербург" } })
+      body: JSON.stringify({ consent: true, delivery: { address: "Санкт-Петербург" } })
     });
     assert.equal(response.status, 422);
     assert.equal((await response.json()).error.code, "INVALID_ORDER");
@@ -185,6 +185,7 @@ test("guest checkout creates an opaque guest session and reaches cart validation
       headers: { "content-type": "application/json", "idempotency-key": "test-guest-order-key-001" },
       body: JSON.stringify({
         customer: { name: "Покупатель", email: "guest@example.com", phone: "+79990000000" },
+        consent: true,
         delivery: { method: "Курьерская доставка (демо)", address: "Москва, Тестовая улица, 1" }
       })
     });
