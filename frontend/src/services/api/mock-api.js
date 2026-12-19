@@ -141,7 +141,7 @@ function clearOrderIdempotencyKey() {
 const productionApi = {
   health: () => productionRequest('/health'),
   products: async (params = {}) => {
-    const result = await productionRequest('/products?' + new URLSearchParams(params));
+    const result = await productionRequest('/products?' + new URLSearchParams({ limit: '100', ...params }));
     return { ...result, items: result.items.map(mapProduct) };
   },
   product: async (id) => {
