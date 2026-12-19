@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import pg from "pg";
 import { loadConfig } from "../src/config.js";
 import { createApp } from "../src/app.js";
+import { hashPassword } from "../src/auth.js";
 
 const enabled = Boolean(process.env.DATABASE_URL);
 
@@ -164,6 +165,80 @@ test("registration creates a secure session and merges the guest cart", { skip: 
     assert.ok(loginCookie);
     const loggedIn = await fetch(base + "/auth/me", { headers: { cookie: "aurel_session=" + loginCookie[1] } });
     assert.equal((await loggedIn.json()).customer.email, email);
+  } finally {
+    await new Promise((resolve) => server.close(resolve));
+    await pool.end();
+  }
+});
+
+
+test("owner admin API supports dashboard, product management and settings", { skip: !enabled }, async () => {
+  const config = loadConfig();
+  const pool = new pg.Pool({ connectionString: config.databaseUrl });
+  const email = "owner-" + globalThis.crypto.randomUUID() + "@example.com";
+  const password = "OwnerSecurePassword123!";
+  const passwordHash = await hashPassword(password);
+  await pool.query(
+    "INSERT INTO customers(email,password_hash,name,role) VALUES($1,$2,$3,'owner')",
+    [email,passwordHash,"Владелец магазина"]
+  );
+  const server = createApp({ pool, config });
+  await new Promise((resolve) => server.listen(0, "127.0.0.1", resolve));
+  const base = "http://127.0.0.1:" + server.address().port + "/api/v1/admin";
+  let token = "";
+  try {
+    const login = await fetch(base + "/login", {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({ email,password })
+    });
+    assert.equal(login.status,200);
+    token=(await login.json()).token;
+    assert.ok(token);
+    const headers={ authorization:"Bearer "+token };
+
+    for (const route of ["/overview","/products","/orders","/customers","/reviews","/messages","/subscriptions","/settings"]) {
+      const response=await fetch(base+route,{headers});
+      assert.equal(response.status,200,route);
+    }
+
+    const create=await fetch(base+"/products",{
+      method:"POST",
+      headers:{...headers,"content-type":"application/json"},
+      body:JSON.stringify({
+        title:"Admin API test product",sku:"ADMIN-"+globalThis.crypto.randomUUID(),
+        brand:"AUREL",description:"Тестовый товар для проверки панели администратора.",
+        price:12500,oldPrice:14900,category:"clothing",material:"Хлопок",
+        image:"/images/catalog/women.jpg",isActive:true,variants:[{label:"M",stock:4}]
+      })
+    });
+    assert.equal(create.status,201);
+    const created=(await create.json()).item;
+    assert.equal(created.variants.length,1);
+
+    const update=await fetch(base+"/products/"+created.id,{
+      method:"PATCH",
+      headers:{...headers,"content-type":"application/json"},
+      body:JSON.stringify({price:11900,variants:[{label:"M",stock:5}]})
+    });
+    assert.equal(update.status,200);
+    assert.equal((await update.json()).item.price,11900);
+
+    const archive=await fetch(base+"/products/"+created.id,{method:"DELETE",headers});
+    assert.equal(archive.status,200);
+
+    const settings=await fetch(base+"/settings",{
+      method:"PUT",
+      headers:{...headers,"content-type":"application/json"},
+      body:JSON.stringify({storeName:"AUREL Test",email:"owner@example.com",phone:"+79990000000",lowStockThreshold:4})
+    });
+    assert.equal(settings.status,200);
+    assert.equal((await settings.json()).settings.storeName,"AUREL Test");
+
+    const logout=await fetch(base+"/logout",{method:"POST",headers});
+    assert.equal(logout.status,200);
+    const denied=await fetch(base+"/overview",{headers});
+    assert.equal(denied.status,401);
   } finally {
     await new Promise((resolve) => server.close(resolve));
     await pool.end();
