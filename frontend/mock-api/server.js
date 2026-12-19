@@ -212,7 +212,8 @@ function apiPlugin() {
             const cart = getCart(context.owner);
             if (!cart.items.length) return send(res, 409, { error: 'Корзина пуста' });
             const customer = body.customer || {};
-            for (const key of ['name', 'email', 'phone', 'city', 'address']) if (!String(customer[key] || '').trim()) return send(res, 422, { error: 'Заполните данные покупателя и доставки', field: key });
+            for (const key of ['name', 'email', 'phone', 'city', 'address', 'delivery', 'payment']) if (!String(customer[key] || '').trim()) return send(res, 422, { error: 'Заполните данные покупателя, доставки и оплаты', field: key });
+            if (!customer.consent) return send(res, 422, { error: 'Необходимо подтвердить условия тестового заказа', field: 'consent' });
             const items = [];
             let total = 0;
             for (const entry of cart.items) {
