@@ -104,3 +104,45 @@ test("malformed JSON is rejected with a client error", async () => {
     await new Promise((resolve) => server.close(resolve));
   }
 });
+
+
+test("guest cart initializes a secure opaque cart cookie", async () => {
+  const pool = {
+    query: async () => ({ rows: [], rowCount: 0 }),
+    connect: async () => ({
+      query: async (sql) => {
+        if (sql === "BEGIN" || sql === "COMMIT" || sql === "ROLLBACK") return { rows: [], rowCount: 0 };
+        return { rows: [], rowCount: 0 };
+      },
+      release() {}
+    })
+  };
+  const server = createApp({ pool, config });
+  await new Promise((resolve) => server.listen(0, "127.0.0.1", resolve));
+  try {
+    const response = await fetch("http://127.0.0.1:" + server.address().port + "/api/v1/cart");
+    assert.equal(response.status, 200);
+    assert.deepEqual(await response.json(), { items: [], subtotalKopecks: 0, currency: "RUB" });
+    assert.match(response.headers.get("set-cookie"), /HttpOnly/);
+    assert.match(response.headers.get("set-cookie"), /aurel_cart=/);
+  } finally {
+    await new Promise((resolve) => server.close(resolve));
+  }
+});
+
+test("order creation requires an authenticated customer", async () => {
+  const pool = { query: async () => ({ rows: [], rowCount: 0 }) };
+  const server = createApp({ pool, config });
+  await new Promise((resolve) => server.listen(0, "127.0.0.1", resolve));
+  try {
+    const response = await fetch("http://127.0.0.1:" + server.address().port + "/api/v1/orders", {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({ delivery: { address: "Санкт-Петербург" } })
+    });
+    assert.equal(response.status, 401);
+    assert.equal((await response.json()).error.code, "AUTH_REQUIRED");
+  } finally {
+    await new Promise((resolve) => server.close(resolve));
+  }
+});
