@@ -195,3 +195,38 @@ test("guest checkout creates an opaque guest session and reaches cart validation
     await new Promise((resolve) => server.close(resolve));
   }
 });
+
+test("public contact, review and subscription routes persist validated payloads", async () => {
+  const calls = [];
+  const pool = {
+    query: async (sql, values = []) => {
+      calls.push({ sql, values });
+      if (sql.includes("INSERT INTO contact_messages")) return { rows: [{ id: "00000000-0000-4000-8000-000000000001" }], rowCount: 1 };
+      if (sql.includes("INSERT INTO reviews")) return { rows: [{ id: "00000000-0000-4000-8000-000000000002", status: "moderation" }], rowCount: 1 };
+      return { rows: [], rowCount: 1 };
+    }
+  };
+  const server = createApp({ pool, config });
+  await new Promise((resolve) => server.listen(0, "127.0.0.1", resolve));
+  try {
+    const base = "http://127.0.0.1:" + server.address().port + "/api/v1";
+    const contact = await fetch(base + "/contact", {
+      method: "POST", headers: { "content-type": "application/json" },
+      body: JSON.stringify({ name: "Тестовый клиент", email: "contact@example.com", message: "Тестовое сообщение для проверки формы." })
+    });
+    assert.equal(contact.status, 201);
+    const review = await fetch(base + "/reviews", {
+      method: "POST", headers: { "content-type": "application/json" },
+      body: JSON.stringify({ name: "Тестовый клиент", rating: 5, text: "Тестовый отзыв для проверки модерации." })
+    });
+    assert.equal(review.status, 201);
+    const subscription = await fetch(base + "/subscriptions", {
+      method: "POST", headers: { "content-type": "application/json" },
+      body: JSON.stringify({ email: "newsletter@example.com", format: "all", news: true })
+    });
+    assert.equal(subscription.status, 201);
+    assert.equal(calls.length, 3);
+  } finally {
+    await new Promise((resolve) => server.close(resolve));
+  }
+});
