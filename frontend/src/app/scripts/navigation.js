@@ -1,9 +1,89 @@
 // МОБИЛЬНОЕ МЕНЮ И ВЫПАДАЮЩИЕ КАТЕГОРИИ
+// СОБИРАЕМ МОБИЛЬНОЕ ДЕРЕВО ИЗ АКТУАЛЬНОЙ НАВИГАЦИИ DESKTOP
+function buildMobileCategoryPanels(menu) {
+	const catalogPanel = menu?.querySelector('[data-menu-panel="catalog"]');
+	const desktopNav = document.querySelector('.catalog-nav__inner');
+	const viewport = menu?.querySelector('.mobile-menu__viewport');
+	if (!catalogPanel || !desktopNav || !viewport) return;
+
+	const back = catalogPanel.querySelector('[data-menu-back]');
+	const caption = catalogPanel.querySelector('.mobile-menu__caption');
+	if (!back || !caption) return;
+
+	menu.querySelectorAll('[data-menu-panel]').forEach((panel) => {
+		if (!['main', 'catalog'].includes(panel.dataset.menuPanel)) panel.remove();
+	});
+	catalogPanel.replaceChildren(back, caption);
+
+	const addLink = (parent, source, label = source.textContent.trim()) => {
+		const link = document.createElement('a');
+		link.className = 'mobile-menu__link';
+		link.href = source.getAttribute('href') || source.href;
+		link.textContent = label;
+		parent.append(link);
+		return link;
+	};
+
+	let panelIndex = 0;
+	[...desktopNav.children].forEach((item) => {
+		if (item.matches('.catalog-nav__item--catalog, [data-nav-more], [data-nav-more-menu]')) return;
+
+		if (item.matches('.catalog-nav__item')) {
+			const mainLink = item.querySelector(':scope > a');
+			if (!mainLink) return;
+			const dropdownLinks = [...item.querySelectorAll(':scope > .catalog-nav__dropdown a')];
+			if (!dropdownLinks.length) {
+				addLink(catalogPanel, mainLink);
+				return;
+			}
+
+			const panelName = 'category-' + panelIndex++;
+			const openButton = document.createElement('button');
+			openButton.className = 'mobile-menu__link';
+			openButton.type = 'button';
+			openButton.dataset.menuOpen = panelName;
+			openButton.append(document.createTextNode(mainLink.textContent.trim()));
+			const arrow = document.createElement('span');
+			arrow.textContent = '→';
+			openButton.append(arrow);
+			catalogPanel.append(openButton);
+
+			const panel = document.createElement('section');
+			panel.className = 'mobile-menu__panel';
+			panel.dataset.menuPanel = panelName;
+			panel.setAttribute('aria-hidden', 'true');
+			panel.setAttribute('inert', '');
+			const panelBack = document.createElement('button');
+			panelBack.className = 'mobile-menu__back';
+			panelBack.type = 'button';
+			panelBack.dataset.menuBack = '';
+			panelBack.textContent = '← Каталог';
+			const panelCaption = document.createElement('p');
+			panelCaption.className = 'mobile-menu__caption';
+			panelCaption.textContent = mainLink.textContent.trim();
+			panel.append(panelBack, panelCaption);
+
+			const seen = new Set();
+			[mainLink, ...dropdownLinks].forEach((source) => {
+				const href = source.getAttribute('href') || source.href;
+				if (seen.has(href)) return;
+				seen.add(href);
+				addLink(panel, source);
+			});
+			viewport.append(panel);
+			return;
+		}
+
+		if (item.matches('a[href]')) addLink(catalogPanel, item);
+	});
+}
+
 export function initNavigation() {
 	const menu = document.querySelector('[data-mobile-menu]');
 	const overlay = document.querySelector('[data-mobile-menu-overlay]');
 	const toggle = document.querySelector('[data-mobile-menu-toggle]');
 	const closeButton = document.querySelector('[data-mobile-menu-close]');
+	buildMobileCategoryPanels(menu);
 	const panels = [...document.querySelectorAll('[data-menu-panel]')];
 	const history = ['main'];
 	let lastFocused = null;
@@ -85,11 +165,22 @@ export function initNavigation() {
 		const current = new URL(link.href, location.origin).pathname === location.pathname;
 		if (current) { link.classList.add('is-active'); link.setAttribute('aria-current', 'page'); }
 	});
+	// ДОПОЛНИТЕЛЬНОЕ МЕНЮ ПО ФАКТИЧЕСКОМУ ПЕРЕПОЛНЕНИЮ
 	const navInner = document.querySelector('.catalog-nav__inner');
-	const more = document.querySelector('[data-nav-more]');
-	const moreMenu = document.querySelector('[data-nav-more-menu]');
+	const more = navInner?.querySelector('[data-nav-more]');
+	const moreMenu = navInner?.querySelector('[data-nav-more-menu]');
+
 	if (navInner && more && moreMenu) {
 		const getTopLevelItems = () => [...navInner.children].filter((node) => node !== more && node !== moreMenu);
+		const closeMore = () => {
+			moreMenu.classList.remove('is-open');
+			more.setAttribute('aria-expanded', 'false');
+		};
+		const openMore = () => {
+			if (more.hidden) return;
+			moreMenu.classList.add('is-open');
+			more.setAttribute('aria-expanded', 'true');
+		};
 		const renderMoreMenu = (overflowItems) => {
 			moreMenu.replaceChildren();
 			overflowItems.forEach((item) => {
@@ -108,62 +199,99 @@ export function initNavigation() {
 				if (group.childElementCount) moreMenu.append(group);
 			});
 		};
-		const closeMore = () => {
-			moreMenu.classList.remove('is-open');
-			more.setAttribute('aria-expanded', 'false');
-		};
+
 		const updateOverflow = () => {
+			if (window.matchMedia('(max-width: 767.98px)').matches) {
+				closeMore();
+				more.hidden = true;
+				return;
+			}
+
 			const items = getTopLevelItems();
 			items.forEach((item) => {
 				item.classList.remove('is-overflowed');
 				item.removeAttribute('aria-hidden');
 				item.removeAttribute('inert');
+				item.style.removeProperty('display');
 			});
-			more.classList.add('is-visible');
-			const gap = Number.parseFloat(getComputedStyle(navInner).columnGap || getComputedStyle(navInner).gap) || 0;
-			const buttonWidth = more.getBoundingClientRect().width || 38;
-			const available = navInner.clientWidth - buttonWidth - gap;
-			let used = 0;
-			let visibleCount = 0;
-			let overflowStarted = false;
-			const overflow = [];
-			items.forEach((item, index) => {
-				const width = item.getBoundingClientRect().width;
-				const nextUsed = used + width + (visibleCount ? gap : 0);
-				const keepVisible = !overflowStarted && (index < 2 || nextUsed <= available);
-				if (keepVisible) {
-					used = nextUsed;
-					visibleCount += 1;
-				} else {
-					overflowStarted = true;
+
+			const previousJustify = navInner.style.justifyContent;
+			navInner.style.justifyContent = 'flex-start';
+			const styles = getComputedStyle(navInner);
+			const gap = Number.parseFloat(styles.columnGap || styles.gap) || 0;
+			const padding = (Number.parseFloat(styles.paddingLeft) || 0) + (Number.parseFloat(styles.paddingRight) || 0);
+			const available = Math.max(0, navInner.clientWidth - padding);
+			const widths = items.map((item) => item.getBoundingClientRect().width);
+			const totalWidth = widths.reduce((sum, width) => sum + width, 0) + Math.max(0, items.length - 1) * gap;
+
+			let overflow = [];
+			if (totalWidth > available + 1) {
+				more.hidden = false;
+				more.style.display = 'flex';
+				const moreWidth = more.getBoundingClientRect().width || 38;
+				const itemSpace = Math.max(0, available - moreWidth - gap);
+				let used = 0;
+				let visibleCount = 0;
+				items.forEach((item, index) => {
+					const width = widths[index];
+					const nextUsed = used + width + (visibleCount ? gap : 0);
+					if (nextUsed <= itemSpace + 1) {
+						used = nextUsed;
+						visibleCount += 1;
+						return;
+					}
 					overflow.push(item);
-					item.classList.add('is-overflowed');
-					item.setAttribute('aria-hidden', 'true');
-					item.setAttribute('inert', '');
-				}
+				});
+			}
+
+			overflow.forEach((item) => {
+				item.classList.add('is-overflowed');
+				item.setAttribute('aria-hidden', 'true');
+				item.setAttribute('inert', '');
 			});
-			more.classList.toggle('is-visible', overflow.length > 0);
-			more.hidden = overflow.length === 0;
 			renderMoreMenu(overflow);
+			more.hidden = overflow.length === 0;
+			more.classList.toggle('is-visible', overflow.length > 0);
+			more.style.removeProperty('display');
+			navInner.style.justifyContent = previousJustify;
 			if (!overflow.length) closeMore();
 		};
-		more.addEventListener('click', (event) => {
-			event.preventDefault();
-			event.stopPropagation();
-			const open = !moreMenu.classList.contains('is-open');
-			moreMenu.classList.toggle('is-open', open);
-			more.setAttribute('aria-expanded', String(open));
+
+		more.addEventListener('pointerenter', openMore);
+		more.addEventListener('pointerleave', (event) => {
+			if (event.relatedTarget && moreMenu.contains(event.relatedTarget)) return;
+			closeMore();
 		});
-		document.addEventListener('click', (event) => {
-			if (!moreMenu.contains(event.target) && !more.contains(event.target)) closeMore();
+		moreMenu.addEventListener('pointerleave', (event) => {
+			if (event.relatedTarget && more.contains(event.relatedTarget)) return;
+			closeMore();
 		});
-		document.addEventListener('keydown', (event) => { if (event.key === 'Escape') closeMore(); });
+		more.addEventListener('focus', openMore);
+		more.addEventListener('blur', (event) => {
+			if (!moreMenu.contains(event.relatedTarget)) closeMore();
+		});
+		moreMenu.addEventListener('focusout', (event) => {
+			if (!moreMenu.contains(event.relatedTarget) && event.relatedTarget !== more) closeMore();
+		});
+		moreMenu.addEventListener('click', (event) => {
+			if (event.target.closest('a')) closeMore();
+		});
+		document.addEventListener('keydown', (event) => {
+			if (event.key === 'Escape') {
+				closeMore();
+				more.blur();
+			}
+		});
+
 		let resizeFrame = 0;
 		const scheduleUpdate = () => {
 			cancelAnimationFrame(resizeFrame);
 			resizeFrame = requestAnimationFrame(updateOverflow);
 		};
-		if ('ResizeObserver' in window) new ResizeObserver(scheduleUpdate).observe(navInner);
+		if ('ResizeObserver' in window) {
+			const observer = new ResizeObserver(scheduleUpdate);
+			observer.observe(navInner);
+		}
 		window.addEventListener('resize', scheduleUpdate, { passive: true });
 		if (document.fonts?.ready) document.fonts.ready.then(scheduleUpdate);
 		scheduleUpdate();

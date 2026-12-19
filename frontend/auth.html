@@ -4,7 +4,7 @@
 	<meta charset="UTF-8" />
 	<meta name="viewport" content="width=device-width, initial-scale=1.0" />
 	<meta name="theme-color" content="#ffffff" />
-	<meta name="description" content="Демонстрационный вход. Не вводите реальные пароли: форма не отправляет данные на сервер и не создаёт аккаунт." />
+	<meta name="description" content="Локальный тестовый вход через Mock Backend. Не используйте реальные пароли." />
 	<title>Авторизация — OBLAKO RAI</title>
 </head>
 <body>
@@ -17,12 +17,12 @@
 		<p class="info-page__lead">Демонстрационный вход. Не вводите реальные пароли: форма не отправляет данные на сервер и не создаёт аккаунт.</p>
 		<form class="demo-form" data-auth-form>
 			<label>Email<input type="email" name="email" placeholder="demo@example.com" required></label>
-			<label>Пароль<input type="password" name="password" placeholder="Любой тестовый пароль" required minlength="4"></label>
-			<button class="button" type="submit">Войти в демо-кабинет</button>
+			<label>Пароль<input type="password" name="password" placeholder="Пароль от 6 символов" required minlength="6"></label>
+			<button class="button" type="submit">Войти</button>
 			<p class="demo-form__message" data-form-message aria-live="polite" hidden></p>
 		</form>
 		<nav class="account-auth-links"><a href="/registration.html">Создать аккаунт</a><a href="/reset-password.html">Забыли пароль?</a></nav>
-		<p class="info-page__notice">ДЕМО-РЕЖИМ · Все контакты, условия и пользовательские данные на этой странице тестовые.</p>
+		<p class="info-page__notice">ДЕМО-РЕЖИМ · Данные аккаунта хранятся в локальной базе проекта.</p>
 	</div>
 </main>
 {{> footer}}

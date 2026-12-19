@@ -127,28 +127,62 @@ export function initHomeNavigation() {
 // ПРЕВЬЮ КАТЕГОРИЙ
 
 export function initCategoryExpand() {
-	document.querySelectorAll('.category-card').forEach((card) => {
-		const list = card.querySelector('ul');
+	document.querySelectorAll('.category-card').forEach((sourceCard) => {
+		let card = sourceCard;
 
+		// Убираем вложенные интерактивные элементы из ссылки-карточки.
+		if (card instanceof HTMLAnchorElement) {
+			const href = card.getAttribute('href');
+			const article = document.createElement('article');
+			article.className = card.className;
+			while (card.firstChild) article.append(card.firstChild);
+
+			const imageWrap = article.querySelector('.category-card__image');
+			if (imageWrap && href) {
+				const imageLink = document.createElement('a');
+				imageLink.className = 'category-card__image-link';
+				imageLink.href = href;
+				imageLink.setAttribute('aria-label', article.querySelector('h2')?.textContent.trim() || 'Открыть категорию');
+				while (imageWrap.firstChild) imageLink.append(imageWrap.firstChild);
+				imageWrap.append(imageLink);
+			}
+
+			const heading = article.querySelector('h2');
+			if (heading && href) {
+				const headingLink = document.createElement('a');
+				headingLink.href = href;
+				headingLink.textContent = heading.textContent.trim();
+				headingLink.setAttribute('aria-label', 'Открыть категорию: ' + headingLink.textContent);
+				heading.replaceChildren(headingLink);
+			}
+			card.replaceWith(article);
+			card = article;
+		}
+
+		const list = card.querySelector('ul');
 		if (!list || list.dataset.teaserReady === 'true') return;
 
 		const items = [...list.children];
 		const visibleCount = 10;
-
 		if (items.length <= visibleCount) return;
 
-		items.slice(visibleCount).forEach((item) => {
-			item.hidden = true;
-		});
+		const hiddenItems = items.slice(visibleCount);
+		hiddenItems.forEach((item) => { item.hidden = true; });
 
 		const moreItem = document.createElement('li');
 		moreItem.className = 'category-card__more-item';
-
-		const moreLabel = document.createElement('span');
-		moreLabel.className = 'category-card__more';
-		moreLabel.textContent = '+ Ещё';
-
-		moreItem.append(moreLabel);
+		const moreButton = document.createElement('button');
+		moreButton.className = 'category-card__more';
+		moreButton.type = 'button';
+		moreButton.setAttribute('aria-expanded', 'false');
+		moreButton.textContent = `+ Ещё ${hiddenItems.length}`;
+		moreButton.addEventListener('click', () => {
+			const expanded = moreButton.getAttribute('aria-expanded') !== 'true';
+			hiddenItems.forEach((item) => { item.hidden = !expanded; });
+			moreButton.setAttribute('aria-expanded', String(expanded));
+			moreButton.textContent = expanded ? 'Свернуть' : `+ Ещё ${hiddenItems.length}`;
+		});
+		moreItem.append(moreButton);
 		list.append(moreItem);
 		list.dataset.teaserReady = 'true';
 	});
