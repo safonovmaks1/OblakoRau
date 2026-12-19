@@ -34,6 +34,7 @@ export function loadConfig(env = process.env) {
     databaseUrl,
     corsOrigins: (env.CORS_ORIGINS || DEFAULTS.corsOrigins.join(",")).split(",").map((value) => value.trim()).filter(Boolean),
     bodyLimitBytes,
+    consentPolicyVersion: String(env.CONSENT_POLICY_VERSION ?? DEFAULTS.consentPolicyVersion).trim(),
     rateLimitWindowMs,
     rateLimitMax
   });
