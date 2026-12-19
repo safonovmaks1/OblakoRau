@@ -57,6 +57,7 @@ export function createApp({ pool, config }) {
     if (origin && config.corsOrigins.includes(origin)) {
       res.setHeader("access-control-allow-origin", origin);
       res.setHeader("vary", "Origin");
+      res.setHeader("vary", "Origin");
       res.setHeader("access-control-allow-headers", "authorization, content-type, idempotency-key");
       res.setHeader("access-control-allow-methods", "GET, POST, PATCH, PUT, DELETE, OPTIONS");
       res.setHeader("access-control-allow-credentials", "true");
