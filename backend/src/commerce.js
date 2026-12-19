@@ -1,0 +1,286 @@
+import { createHash, randomBytes } from "node:crypto";
+
+const hash = (value) => createHash("sha256").update(value).digest("hex");
+const COOKIE = "aurel_cart";
+const MAX_QTY = 20;
+
+function readCookie(req, name) {
+  const match = String(req.headers.cookie || "").match(new RegExp("(?:^|;\\\\s*)" + name + "=([^;]+)"));
+  return match ? decodeURIComponent(match[1]) : "";
+}
+
+function setGuestCookie(res, token, config) {
+  const production = config.nodeEnv === "production";
+  res.setHeader("set-cookie", `${COOKIE}=${encodeURIComponent(token)}; HttpOnly; Path=/; SameSite=${production ? "None" : "Lax"}; Max-Age=2592000${production ? "; Secure" : ""}`);
+}
+
+function setCustomerCookie(res, token, config) {
+  const production = config.nodeEnv === "production";
+  res.setHeader("set-cookie", `aurel_session=${encodeURIComponent(token)}; HttpOnly; Path=/; SameSite=${production ? "None" : "Lax"}; Max-Age=2592000${production ? "; Secure" : ""}`);
+}
+
+async function transaction(pool, fn) {
+  const client = await pool.connect();
+  try {
+    await client.query("BEGIN");
+    const result = await fn(client);
+    await client.query("COMMIT");
+    return result;
+  } catch (error) {
+    await client.query("ROLLBACK");
+    throw error;
+  } finally {
+    client.release();
+  }
+}
+
+async function identity(req, pool) {
+  const session = String(req.headers.authorization || "").replace(/^Bearer\\s+/i, "") || readCookie(req, "aurel_session");
+  if (session) {
+    const customer = await pool.query(
+      "SELECT c.id, c.email, c.name, c.phone FROM customer_sessions s JOIN customers c ON c.id=s.customer_id WHERE s.token_hash=$1 AND s.expires_at>NOW() AND s.revoked_at IS NULL AND c.is_active=TRUE",
+      [hash(session)]
+    );
+    if (customer.rows[0]) return { customer: customer.rows[0], guest: null };
+  }
+  return { customer: null, guest: readCookie(req, COOKIE) };
+}
+
+async function getCart(client, who, create = true) {
+  if (who.customer) {
+    let result = await client.query("SELECT id FROM carts WHERE customer_id=$1 FOR UPDATE", [who.customer.id]);
+    if (!result.rows[0] && create) result = await client.query("INSERT INTO carts (customer_id) VALUES ($1) RETURNING id", [who.customer.id]);
+    return result.rows[0]?.id || null;
+  }
+  if (!who.guest) return null;
+  let result = await client.query("SELECT id FROM carts WHERE guest_key_hash=$1 FOR UPDATE", [hash(who.guest)]);
+  if (!result.rows[0] && create) result = await client.query("INSERT INTO carts (guest_key_hash) VALUES ($1) RETURNING id", [hash(who.guest)]);
+  return result.rows[0]?.id || null;
+}
+
+async function cartPayload(client, cartId) {
+  if (!cartId) return { items: [], subtotalKopecks: 0, currency: "RUB" };
+  const result = await client.query(
+    `SELECT ci.variant_id AS "variantId", ci.quantity, p.id AS "productId", p.title, p.brand, p.sku,
+      p.image_url AS image, p.price_kopecks AS "priceKopecks", p.currency,
+      pv.label AS variant, pv.stock_quantity-pv.reserved_quantity AS "availableQuantity",
+      (p.price_kopecks*ci.quantity)::bigint AS "lineTotalKopecks"
+     FROM cart_items ci JOIN product_variants pv ON pv.id=ci.variant_id
+     JOIN products p ON p.id=pv.product_id
+     WHERE ci.cart_id=$1 AND p.is_active=TRUE AND pv.is_active=TRUE ORDER BY ci.created_at`,
+    [cartId]
+  );
+  return {
+    items: result.rows,
+    subtotalKopecks: result.rows.reduce((sum, item) => sum + Number(item.lineTotalKopecks), 0),
+    currency: "RUB"
+  };
+}
+
+export async function handleCommerce({ req, res, pool, config, pathname, method, body, json }) {
+  const who = await identity(req, pool);
+  if (!who.customer && !who.guest && (pathname === "/api/v1/cart" || pathname === "/api/v1/orders")) {
+    who.guest = randomBytes(32).toString("base64url");
+    setGuestCookie(res, who.guest, config);
+  }
+
+  if (pathname === "/api/v1/cart" && method === "GET") {
+    const data = await transaction(pool, async (client) => cartPayload(client, await getCart(client, who, false)));
+    json(res, 200, data);
+    return true;
+  }
+
+  if (pathname === "/api/v1/cart/items" && method === "POST") {
+    const variantId = String(body.variantId || "");
+    const quantity = Number(body.quantity);
+    if (!/^[0-9a-f-]{36}$/i.test(variantId) || !Number.isInteger(quantity) || quantity < 1 || quantity > MAX_QTY) {
+      json(res, 422, { error: { code: "INVALID_CART_ITEM", message: "Проверьте вариант товара и количество (1–20)" } });
+      return true;
+    }
+    const data = await transaction(pool, async (client) => {
+      const variant = await client.query(
+        "SELECT pv.id, pv.stock_quantity-pv.reserved_quantity AS available, pv.allow_backorder FROM product_variants pv JOIN products p ON p.id=pv.product_id WHERE pv.id=$1 AND pv.is_active=TRUE AND p.is_active=TRUE",
+        [variantId]
+      );
+      if (!variant.rows[0]) return { error: "VARIANT_NOT_FOUND" };
+      const cartId = await getCart(client, who);
+      const current = await client.query("SELECT quantity FROM cart_items WHERE cart_id=$1 AND variant_id=$2 FOR UPDATE", [cartId, variantId]);
+      const next = (current.rows[0]?.quantity || 0) + quantity;
+      if (next > MAX_QTY || (!variant.rows[0].allow_backorder && next > Number(variant.rows[0].available))) return { error: "INSUFFICIENT_STOCK" };
+      await client.query(
+        "INSERT INTO cart_items (cart_id, variant_id, quantity) VALUES ($1,$2,$3) ON CONFLICT (cart_id,variant_id) DO UPDATE SET quantity=EXCLUDED.quantity",
+        [cartId, variantId, next]
+      );
+      await client.query("UPDATE carts SET updated_at=NOW() WHERE id=$1", [cartId]);
+      return cartPayload(client, cartId);
+    });
+    if (data.error) {
+      json(res, data.error === "VARIANT_NOT_FOUND" ? 404 : 409, { error: { code: data.error, message: data.error === "VARIANT_NOT_FOUND" ? "Вариант товара не найден" : "Недостаточно товара на складе или превышен лимит" } });
+    } else json(res, 200, data);
+    return true;
+  }
+
+  const itemMatch = pathname.match(/^\\/api\\/v1\\/cart\\/items\\/([a-f0-9-]{36})$/i);
+  if (itemMatch && method === "PATCH") {
+    const quantity = Number(body.quantity);
+    if (!Number.isInteger(quantity) || quantity < 1 || quantity > MAX_QTY) {
+      json(res, 422, { error: { code: "INVALID_QUANTITY", message: "Количество должно быть от 1 до 20" } });
+      return true;
+    }
+    const data = await transaction(pool, async (client) => {
+      const cartId = await getCart(client, who, false);
+      if (!cartId) return null;
+      const row = await client.query(
+        "SELECT pv.stock_quantity-pv.reserved_quantity AS available, pv.allow_backorder FROM cart_items ci JOIN product_variants pv ON pv.id=ci.variant_id WHERE ci.cart_id=$1 AND ci.variant_id=$2 FOR UPDATE",
+        [cartId, itemMatch[1]]
+      );
+      if (!row.rows[0]) return null;
+      if (!row.rows[0].allow_backorder && quantity > Number(row.rows[0].available)) return { error: "INSUFFICIENT_STOCK" };
+      await client.query("UPDATE cart_items SET quantity=$3 WHERE cart_id=$1 AND variant_id=$2", [cartId, itemMatch[1], quantity]);
+      return cartPayload(client, cartId);
+    });
+    if (!data) json(res, 404, { error: { code: "CART_ITEM_NOT_FOUND", message: "Позиция не найдена" } });
+    else if (data.error) json(res, 409, { error: { code: data.error, message: "Недостаточно товара на складе" } });
+    else json(res, 200, data);
+    return true;
+  }
+
+  if (itemMatch && method === "DELETE") {
+    const data = await transaction(pool, async (client) => {
+      const cartId = await getCart(client, who, false);
+      if (cartId) await client.query("DELETE FROM cart_items WHERE cart_id=$1 AND variant_id=$2", [cartId, itemMatch[1]]);
+      return cartPayload(client, cartId);
+    });
+    json(res, 200, data);
+    return true;
+  }
+
+  if (pathname === "/api/v1/favorites" && method === "GET") {
+    if (!who.customer) {
+      json(res, 401, { error: { code: "AUTH_REQUIRED", message: "Войдите, чтобы просмотреть избранное" } });
+      return true;
+    }
+    const result = await pool.query(
+      "SELECT p.id, p.title, p.brand, p.price_kopecks AS \"priceKopecks\", p.image_url AS image FROM favorites f JOIN products p ON p.id=f.product_id WHERE f.customer_id=$1 AND p.is_active=TRUE ORDER BY f.created_at DESC",
+      [who.customer.id]
+    );
+    json(res, 200, { items: result.rows });
+    return true;
+  }
+
+  if (pathname === "/api/v1/favorites" && method === "POST") {
+    if (!who.customer) {
+      json(res, 401, { error: { code: "AUTH_REQUIRED", message: "Войдите, чтобы управлять избранным" } });
+      return true;
+    }
+    const productId = String(body.productId || "");
+    if (!/^[0-9a-f-]{36}$/i.test(productId)) {
+      json(res, 422, { error: { code: "INVALID_PRODUCT", message: "Некорректный товар" } });
+      return true;
+    }
+    const result = await pool.query(
+      "INSERT INTO favorites (customer_id, product_id) SELECT $1,id FROM products WHERE id=$2 AND is_active=TRUE ON CONFLICT DO NOTHING RETURNING product_id",
+      [who.customer.id, productId]
+    );
+    if (!result.rowCount) {
+      const exists = await pool.query("SELECT 1 FROM products WHERE id=$1 AND is_active=TRUE", [productId]);
+      if (!exists.rowCount) {
+        json(res, 404, { error: { code: "PRODUCT_NOT_FOUND", message: "Товар не найден" } });
+        return true;
+      }
+    }
+    json(res, 200, { ok: true });
+    return true;
+  }
+
+  const favoriteMatch = pathname.match(/^\\/api\\/v1\\/favorites\\/([a-f0-9-]{36})$/i);
+  if (favoriteMatch && method === "DELETE") {
+    if (!who.customer) {
+      json(res, 401, { error: { code: "AUTH_REQUIRED", message: "Войдите, чтобы управлять избранным" } });
+      return true;
+    }
+    await pool.query("DELETE FROM favorites WHERE customer_id=$1 AND product_id=$2", [who.customer.id, favoriteMatch[1]]);
+    json(res, 200, { ok: true });
+    return true;
+  }
+
+  if (pathname === "/api/v1/orders" && method === "POST") {
+    if (!who.customer) {
+      json(res, 401, { error: { code: "AUTH_REQUIRED", message: "Для оформления заказа войдите в аккаунт" } });
+      return true;
+    }
+    const name = String(body.customer?.name || who.customer.name).trim();
+    const email = String(body.customer?.email || who.customer.email).trim().toLowerCase();
+    const phone = String(body.customer?.phone || who.customer.phone).trim();
+    const address = String(body.delivery?.address || "").trim();
+    const deliveryMethod = String(body.delivery?.method || "manual").trim();
+    const idempotencyKey = String(req.headers["idempotency-key"] || body.idempotencyKey || "").trim();
+    if (name.length < 2 || !/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(email) || phone.length < 5 || address.length < 5 || !/^[a-z0-9_-]{1,32}$/i.test(deliveryMethod) || !/^[a-z0-9_-]{16,128}$/i.test(idempotencyKey)) {
+      json(res, 422, { error: { code: "INVALID_ORDER", message: "Проверьте контактные данные, адрес доставки и ключ запроса" } });
+      return true;
+    }
+    const order = await transaction(pool, async (client) => {
+      const existing = await client.query("SELECT id, order_number, status, payment_status, total_kopecks AS \"totalKopecks\" FROM orders WHERE customer_id=$1 AND idempotency_key=$2", [who.customer.id, idempotencyKey]);
+      if (existing.rows[0]) return { existing: true, order: existing.rows[0] };
+      const cartId = await getCart(client, who, false);
+      if (!cartId) return { error: "CART_EMPTY" };
+      const lines = await client.query(
+        `SELECT ci.variant_id, ci.quantity, pv.sku AS variant_sku, pv.label, pv.stock_quantity, pv.reserved_quantity, pv.allow_backorder,
+          p.id AS product_id, p.sku, p.title, p.price_kopecks
+         FROM cart_items ci JOIN product_variants pv ON pv.id=ci.variant_id
+         JOIN products p ON p.id=pv.product_id
+         WHERE ci.cart_id=$1 AND pv.is_active=TRUE AND p.is_active=TRUE
+         ORDER BY pv.id FOR UPDATE OF pv`,
+        [cartId]
+      );
+      if (!lines.rowCount) return { error: "CART_EMPTY" };
+      let subtotal = 0;
+      for (const line of lines.rows) {
+        const available = Number(line.stock_quantity) - Number(line.reserved_quantity);
+        if (!line.allow_backorder && available < line.quantity) return { error: "INSUFFICIENT_STOCK" };
+        subtotal += Number(line.price_kopecks) * line.quantity;
+      }
+      if (!Number.isSafeInteger(subtotal) || subtotal < 1) return { error: "INVALID_TOTAL" };
+      const inserted = await client.query(
+        `INSERT INTO orders (customer_id,status,payment_status,currency,subtotal_kopecks,delivery_kopecks,discount_kopecks,total_kopecks,customer_snapshot,delivery_snapshot,idempotency_key)
+         VALUES ($1,'pending','unpaid','RUB',$2,0,0,$2,$3::jsonb,$4::jsonb,$5)
+         RETURNING id,order_number,status,payment_status,total_kopecks AS "totalKopecks",created_at AS "createdAt"`,
+        [who.customer.id, subtotal, JSON.stringify({ name, email, phone }), JSON.stringify({ method: deliveryMethod, address }), idempotencyKey]
+      );
+      const created = inserted.rows[0];
+      for (const line of lines.rows) {
+        if (!line.allow_backorder) {
+          await client.query("UPDATE product_variants SET stock_quantity=stock_quantity-$2, updated_at=NOW() WHERE id=$1 AND stock_quantity-reserved_quantity >= $2", [line.variant_id, line.quantity]);
+        }
+        await client.query(
+          `INSERT INTO order_items (order_id,product_id,variant_id,sku_snapshot,title_snapshot,variant_snapshot,unit_price_kopecks,quantity,line_total_kopecks)
+           VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9)`,
+          [created.id,line.product_id,line.variant_id,line.variant_sku || line.sku,line.title,line.label,line.price_kopecks,line.quantity,Number(line.price_kopecks)*line.quantity]
+        );
+      }
+      await client.query("DELETE FROM cart_items WHERE cart_id=$1", [cartId]);
+      await client.query("INSERT INTO audit_logs (actor_id,action,entity_type,entity_id) VALUES ($1,'order.created','order',$2)", [who.customer.id,created.id]);
+      return { existing: false, order: created };
+    });
+    if (order.error) {
+      const status = order.error === "CART_EMPTY" ? 409 : order.error === "INSUFFICIENT_STOCK" ? 409 : 422;
+      json(res, status, { error: { code: order.error, message: order.error === "CART_EMPTY" ? "Корзина пуста" : order.error === "INSUFFICIENT_STOCK" ? "Недостаточно товара на складе" : "Не удалось рассчитать заказ" } });
+    } else json(res, order.existing ? 200 : 201, order);
+    return true;
+  }
+
+  if (pathname === "/api/v1/orders" && method === "GET") {
+    if (!who.customer) {
+      json(res, 401, { error: { code: "AUTH_REQUIRED", message: "Войдите, чтобы просмотреть заказы" } });
+      return true;
+    }
+    const result = await pool.query(
+      "SELECT id, order_number AS \"orderNumber\", status, payment_status AS \"paymentStatus\", total_kopecks AS \"totalKopecks\", currency, created_at AS \"createdAt\" FROM orders WHERE customer_id=$1 ORDER BY created_at DESC LIMIT 100",
+      [who.customer.id]
+    );
+    json(res, 200, { items: result.rows });
+    return true;
+  }
+
+  return false;
+}
