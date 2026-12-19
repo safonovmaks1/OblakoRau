@@ -47,3 +47,5 @@ jobs:
       - name: Run backend tests
         working-directory: backend
         run: npm test
+      - name: Build API Docker image
+        run: docker build -f backend/Dockerfile -t aurel-commerce-api:ci .
