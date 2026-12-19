@@ -101,7 +101,7 @@ async function productionRequest(path, options = {}) {
   return result;
 }
 
-function mapOrder(order) {
+function mapProduct(product) {\n  return { ...product, oldPrice: product.oldPriceKopecks ? Number(product.oldPriceKopecks) / 100 : null };\n}\n\nfunction mapOrder(order) {
   if (!order) return order;
   return {
     ...order,
