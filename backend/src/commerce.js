@@ -393,7 +393,21 @@ export async function handleCommerce({ req, res, pool, config, pathname, method,
       return true;
     }
     const result = await pool.query(
-      "SELECT id, order_number AS \"orderNumber\", status, payment_status AS \"paymentStatus\", total_kopecks AS \"totalKopecks\", currency, created_at AS \"createdAt\" FROM orders WHERE customer_id=$1 ORDER BY created_at DESC LIMIT 100",
+      \`SELECT o.id, o.order_number AS number, o.status, o.payment_status AS "paymentStatus",
+        (o.total_kopecks/100.0)::float8 AS total, o.currency, o.created_at AS "createdAt",
+        o.customer_snapshot || jsonb_build_object('address',o.delivery_snapshot->>'address','delivery',o.delivery_snapshot->>'method') AS customer,
+        COALESCE(items.items,'[]'::jsonb) AS items
+       FROM orders o
+       LEFT JOIN LATERAL (
+         SELECT jsonb_agg(jsonb_build_object(
+           'productId',oi.product_id,'variantId',oi.variant_id,'sku',oi.sku_snapshot,
+           'title',oi.title_snapshot,'variant',oi.variant_snapshot,'quantity',oi.quantity,
+           'price',(oi.unit_price_kopecks/100.0)::float8,
+           'total',(oi.line_total_kopecks/100.0)::float8
+         ) ORDER BY oi.id) AS items
+         FROM order_items oi WHERE oi.order_id=o.id
+       ) items ON TRUE
+       WHERE o.customer_id=$1 ORDER BY o.created_at DESC LIMIT 100\`,
       [who.customer.id]
     );
     json(res, 200, { items: result.rows });
