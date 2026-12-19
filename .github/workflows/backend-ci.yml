@@ -38,6 +38,9 @@ jobs:
       - name: Install backend dependencies
         working-directory: backend
         run: npm install
-      - name: Apply database migrations\n        working-directory: backend\n        run: npm run migrate\n      - name: Run backend tests
+      - name: Apply database migrations
+        working-directory: backend
+        run: npm run migrate
+      - name: Run backend tests
         working-directory: backend
         run: npm test
