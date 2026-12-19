@@ -2,13 +2,14 @@ import pg from "pg";
 import { hashPassword } from "../src/auth.js";
 import { loadConfig } from "../src/config.js";
 
-const [emailRaw, password, nameRaw, roleRaw = "owner"] = process.argv.slice(2);
+const [emailRaw, nameRaw, roleRaw = "owner"] = process.argv.slice(2);
+const password = process.env.ADMIN_PASSWORD || "";
 const email = String(emailRaw || "").trim().toLowerCase();
 const name = String(nameRaw || "").trim();
 const role = String(roleRaw || "owner").trim().toLowerCase();
 if (!process.env.DATABASE_URL) throw new Error("DATABASE_URL не задан");
 if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || !password || password.length < 14 || !name || !["owner","admin","manager"].includes(role)) {
-  throw new Error("Использование: npm run create-admin -- email password name [owner|admin|manager]. Пароль — минимум 14 символов.");
+  throw new Error("Использование: ADMIN_PASSWORD=<secure-password> npm run create-admin -- email name [owner|admin|manager]. Пароль — минимум 14 символов.");
 }
 const config = loadConfig();
 const pool = new pg.Pool({ connectionString: config.databaseUrl, max: 1 });
