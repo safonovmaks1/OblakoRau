@@ -96,6 +96,7 @@ test("guest order lifecycle is idempotent and restores stock once", { skip: !ena
       headers: { "content-type": "application/json", cookie, "idempotency-key": idempotencyKey },
       body: JSON.stringify({
         customer: { name: "Тестовый покупатель", email: "guest-db@example.com", phone: "+79990000000" },
+        consent: true,
         delivery: { method: "Самовывоз", address: "Санкт-Петербург, Тестовая улица, 1" }
       })
     });
