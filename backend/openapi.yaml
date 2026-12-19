@@ -1,0 +1,50 @@
+openapi: 3.1.0
+info:
+  title: AUREL Commerce API
+  version: 0.1.0
+  description: Russia-first REST API. Monetary amounts are integer kopecks.
+servers:
+  - url: http://localhost:3001/api/v1
+paths:
+  /health:
+    get:
+      summary: Health check including database connectivity
+      responses:
+        "200":
+          description: API and database are available
+  /categories:
+    get:
+      summary: List active categories
+      responses:
+        "200":
+          description: Category collection
+  /products:
+    get:
+      summary: Search and paginate active products
+      parameters:
+        - in: query
+          name: q
+          schema: { type: string, maxLength: 120 }
+        - in: query
+          name: category
+          schema: { type: string, maxLength: 80 }
+        - in: query
+          name: limit
+          schema: { type: integer, minimum: 1, maximum: 100, default: 24 }
+        - in: query
+          name: offset
+          schema: { type: integer, minimum: 0, default: 0 }
+      responses:
+        "200":
+          description: Product collection and pagination metadata
+  /products/{id}:
+    get:
+      summary: Get a product by UUID
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema: { type: string, format: uuid }
+      responses:
+        "200": { description: Product found }
+        "404": { description: Product not found }
