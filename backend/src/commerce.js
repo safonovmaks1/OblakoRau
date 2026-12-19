@@ -257,9 +257,9 @@ export async function handleCommerce({ req, res, pool, config, pathname, method,
           await client.query("UPDATE product_variants SET stock_quantity=stock_quantity-$2, updated_at=NOW() WHERE id=$1 AND stock_quantity-reserved_quantity >= $2", [line.variant_id, line.quantity]);
         }
         await client.query(
-          `INSERT INTO order_items (order_id,product_id,variant_id,sku_snapshot,title_snapshot,variant_snapshot,unit_price_kopecks,quantity,line_total_kopecks)
-           VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9)`,
-          [created.id,line.product_id,line.variant_id,line.variant_sku || line.sku,line.title,line.label,line.price_kopecks,line.quantity,Number(line.price_kopecks)*line.quantity]
+          `INSERT INTO order_items (order_id,product_id,variant_id,sku_snapshot,title_snapshot,variant_snapshot,unit_price_kopecks,quantity,line_total_kopecks,stock_deducted)
+           VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10)`,
+          [created.id,line.product_id,line.variant_id,line.variant_sku || line.sku,line.title,line.label,line.price_kopecks,line.quantity,Number(line.price_kopecks)*line.quantity,!line.allow_backorder]
         );
       }
       await client.query("DELETE FROM cart_items WHERE cart_id=$1", [cartId]);
@@ -270,6 +270,44 @@ export async function handleCommerce({ req, res, pool, config, pathname, method,
       const status = order.error === "CART_EMPTY" ? 409 : order.error === "INSUFFICIENT_STOCK" ? 409 : 422;
       json(res, status, { error: { code: order.error, message: order.error === "CART_EMPTY" ? "Корзина пуста" : order.error === "INSUFFICIENT_STOCK" ? "Недостаточно товара на складе" : "Не удалось рассчитать заказ" } });
     } else json(res, order.existing ? 200 : 201, order);
+    return true;
+  }
+
+
+  const cancelMatch = pathname.match(/^\\/api\\/v1\\/orders\\/([a-f0-9-]{36})\\/cancel$/i);
+  if (cancelMatch && method === "POST") {
+    if (!who.customer) {
+      json(res, 401, { error: { code: "AUTH_REQUIRED", message: "Войдите, чтобы отменить заказ" } });
+      return true;
+    }
+    const result = await transaction(pool, async (client) => {
+      const found = await client.query(
+        "SELECT id, order_number, status, payment_status, stock_released_at FROM orders WHERE id=$1 AND customer_id=$2 FOR UPDATE",
+        [cancelMatch[1], who.customer.id]
+      );
+      const order = found.rows[0];
+      if (!order) return { error: "ORDER_NOT_FOUND" };
+      if (order.status === "canceled") return { order, alreadyCanceled: true };
+      if (order.status !== "pending" || order.payment_status !== "unpaid") return { error: "ORDER_NOT_CANCELLABLE" };
+      if (!order.stock_released_at) {
+        const items = await client.query(
+          "SELECT variant_id, quantity FROM order_items WHERE order_id=$1 AND stock_deducted=TRUE AND variant_id IS NOT NULL",
+          [order.id]
+        );
+        for (const item of items.rows) {
+          await client.query("UPDATE product_variants SET stock_quantity=stock_quantity+$2, updated_at=NOW() WHERE id=$1", [item.variant_id,item.quantity]);
+        }
+      }
+      const updated = await client.query(
+        "UPDATE orders SET status='canceled', stock_released_at=COALESCE(stock_released_at,NOW()), updated_at=NOW() WHERE id=$1 RETURNING id, order_number, status, payment_status",
+        [order.id]
+      );
+      await client.query("INSERT INTO audit_logs (actor_id,action,entity_type,entity_id) VALUES ($1,'order.canceled','order',$2)", [who.customer.id,order.id]);
+      return { order: updated.rows[0], alreadyCanceled: false };
+    });
+    if (result.error) {
+      json(res, result.error === "ORDER_NOT_FOUND" ? 404 : 409, { error: { code: result.error, message: result.error === "ORDER_NOT_FOUND" ? "Заказ не найден" : "Этот заказ уже нельзя отменить" } });
+    } else json(res, 200, result);
     return true;
   }
 
