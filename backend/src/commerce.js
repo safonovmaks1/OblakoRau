@@ -80,7 +80,7 @@ async function cartPayload(client, cartId) {
 
 export async function handleCommerce({ req, res, pool, config, pathname, method, body, json }) {
   const isCommerceRoute = pathname === "/api/v1/cart" || pathname.startsWith("/api/v1/cart/items") ||
-    pathname === "/api/v1/favorites" || pathname.startsWith("/api/v1/favorites/") || pathname === "/api/v1/orders";
+    pathname === "/api/v1/favorites" || pathname.startsWith("/api/v1/favorites/") || pathname === "/api/v1/orders" || pathname.startsWith("/api/v1/orders/");
   if (!isCommerceRoute) return false;
   const who = await identity(req, pool);
   if (!who.customer && !who.guest && (pathname === "/api/v1/cart" || pathname === "/api/v1/orders")) {
