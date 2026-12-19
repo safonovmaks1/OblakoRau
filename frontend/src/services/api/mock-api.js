@@ -119,8 +119,14 @@ function mapOrder(order) {
 
 const productionApi = {
   health: () => productionRequest('/health'),
-  products: (params = {}) => productionRequest('/products?' + new URLSearchParams(params)),
-  product: (id) => productionRequest('/products/' + encodeURIComponent(id)),
+  products: async (params = {}) => {
+    const result = await productionRequest('/products?' + new URLSearchParams(params));
+    return { ...result, items: result.items.map(mapProduct) };
+  },
+  product: async (id) => {
+    const result = await productionRequest('/products/' + encodeURIComponent(id));
+    return { item: mapProduct(result.item) };
+  },
   categories: async () => {
     const result = await productionRequest('/categories');
     return { items: result.items.map((item) => {
