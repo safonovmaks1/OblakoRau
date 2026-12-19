@@ -354,6 +354,10 @@ export function initAccountPages(app) {
 	}).catch(() => {});
 	mockApi.me().then(({ user }) => {
 		write(USER_KEY, user);
+		if (profile) ['name', 'email', 'phone'].forEach((key) => {
+			const field = profile.elements.namedItem(key);
+			if (field && document.activeElement !== field) field.value = user[key] || '';
+		});
 		if (dashboard) {
 			const name = dashboard.querySelector('[data-account-name]');
 			const email = dashboard.querySelector('[data-account-email]');
