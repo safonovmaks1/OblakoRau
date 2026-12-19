@@ -24,7 +24,9 @@
 ```sh
 npm install
 DATABASE_URL=postgres://aurel:password@localhost:5432/aurel npm run migrate
-DATABASE_URL=postgres://aurel:password@localhost:5432/aurel npm run migrate\nDATABASE_URL=postgres://aurel:password@localhost:5432/aurel npm run seed:demo\nDATABASE_URL=postgres://aurel:password@localhost:5432/aurel npm run dev
+DATABASE_URL=postgres://aurel:password@localhost:5432/aurel npm run migrate
+DATABASE_URL=postgres://aurel:password@localhost:5432/aurel npm run seed:demo
+DATABASE_URL=postgres://aurel:password@localhost:5432/aurel npm run dev
 ```
 
 В production обязательно задавать `NODE_ENV=production`, `DATABASE_URL` и явный список `CORS_ORIGINS`. Пароли и ключи не хранить в Git.
