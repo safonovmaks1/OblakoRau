@@ -112,6 +112,16 @@ test('Mock API supports the main shop lifecycle', { timeout: 60000 }, async () =
     assert.equal(logout.status, 200);
     const unauthorized = await request('/api/me');
     assert.equal(unauthorized.status, 401);
+
+    const login = await request('/api/auth/login', {
+      method: 'POST',
+      body: { email: 'mock-api@example.test', password: 'test-password-123' },
+    });
+    assert.equal(login.status, 200);
+    const authenticated = await request('/api/me', {
+      headers: { Authorization: 'Bearer ' + login.payload.token },
+    });
+    assert.equal(authenticated.payload.user.email, 'mock-api@example.test');
   } finally {
     if (server) await server.close();
     process.chdir(originalCwd);
