@@ -1,5 +1,6 @@
 import { products, formatPrice } from '../../data/products.js';
 import { validateForm } from './form-validation.js';
+import { mockApi } from '../../services/api/mock-api.js';
 
 const USER_KEY = 'oblako-rau-demo-user';
 const ORDERS_KEY = 'oblako-rau-demo-orders';
@@ -214,26 +215,29 @@ function renderOrderDetails(app) {
 
 export function initAccountPages(app) {
 	const login = document.querySelector('[data-auth-form]');
-	login?.addEventListener('submit', (event) => {
+	login?.addEventListener('submit', async (event) => {
 		event.preventDefault();
 		if (!validateForm(login)) return;
-		const data = new FormData(login);
-		const user = getUser() || { name: 'Покупатель', email: String(data.get('email') || '') };
-		user.email = String(data.get('email') || user.email);
-		write(USER_KEY, user);
-		message(login, 'Демо-вход выполнен. Данные не отправлялись на сервер.');
-		setTimeout(() => { location.href = '/user.html'; }, 700);
+		try {
+			const result = await mockApi.login(Object.fromEntries(new FormData(login)));
+			write(USER_KEY, result.user);
+			message(login, 'Вход выполнен.');
+			setTimeout(() => { location.href = '/user.html'; }, 500);
+		} catch (error) { message(login, error.message, true); }
 	});
 
 	const registration = document.querySelector('[data-registration-form]');
-	registration?.addEventListener('submit', (event) => {
+	registration?.addEventListener('submit', async (event) => {
 		event.preventDefault();
 		if (!validateForm(registration)) return;
 		const data = Object.fromEntries(new FormData(registration));
 		if (data.password !== data.confirm_password) { message(registration, 'Пароли не совпадают.', true); return; }
-		write(USER_KEY, { name: data.name, email: data.email, phone: data.phone });
-		message(registration, 'Демо-профиль создан в этом браузере. Пароль не сохраняется.');
-		setTimeout(() => { location.href = '/user.html'; }, 900);
+		try {
+			const result = await mockApi.register({ name: data.name, email: data.email, phone: data.phone, password: data.password });
+			write(USER_KEY, result.user);
+			message(registration, 'Демо-аккаунт создан.');
+			setTimeout(() => { location.href = '/user.html'; }, 500);
+		} catch (error) { message(registration, error.message, true); }
 	});
 
 	const reset = document.querySelector('[data-reset-form]');
@@ -247,12 +251,15 @@ export function initAccountPages(app) {
 	if (profile) {
 		const user = getUser() || {};
 		['name', 'email', 'phone'].forEach((key) => { const field = profile.elements.namedItem(key); if (field) field.value = user[key] || ''; });
-		profile.addEventListener('submit', (event) => {
+		profile.addEventListener('submit', async (event) => {
 			event.preventDefault();
 			if (!validateForm(profile)) return;
 			const data = Object.fromEntries(new FormData(profile));
-			write(USER_KEY, { ...getUser(), ...data });
-			message(profile, 'Изменения сохранены в этом браузере.');
+			try {
+				const result = await mockApi.updateProfile(data);
+				write(USER_KEY, result.user);
+				message(profile, 'Профиль обновлён в mock backend.');
+			} catch (error) { message(profile, error.message, true); }
 		});
 	}
 
@@ -265,13 +272,16 @@ export function initAccountPages(app) {
 			const format = subscription.querySelector('[name="format"][value="' + saved.format + '"]');
 			if (format) format.checked = true;
 		}
-		subscription.addEventListener('submit', (event) => {
+		subscription.addEventListener('submit', async (event) => {
 			event.preventDefault();
 			if (!validateForm(subscription)) return;
 			const data = Object.fromEntries(new FormData(subscription));
 			data.news = subscription.elements.news.checked;
-			write(SUBSCRIPTION_KEY, data);
-			message(subscription, 'Настройки подписки сохранены локально. Рассылка не подключена.');
+			try {
+				await mockApi.subscribe(data);
+				write(SUBSCRIPTION_KEY, data);
+				message(subscription, 'Подписка сохранена в mock backend. Реальная рассылка не подключена.');
+			} catch (error) { message(subscription, error.message, true); }
 		});
 	}
 
@@ -292,12 +302,15 @@ export function initAccountPages(app) {
 		const order = orders.find((item) => item.number === number);
 		const title = document.querySelector('[data-cancel-order-number]');
 		if (title) title.textContent = order ? order.number : '—';
-		cancelForm.addEventListener('submit', (event) => {
+		cancelForm.addEventListener('submit', async (event) => {
 			event.preventDefault();
-			if (!order) { message(cancelForm, 'Заказ не найден в локальном хранилище.', true); return; }
+			if (!order) { message(cancelForm, 'Заказ не найден. Откройте раздел заказов после входа.', true); return; }
 			const reason = new FormData(cancelForm).get('reason') || '';
-			write(ORDERS_KEY, orders.map((item) => item.number === number ? { ...item, status: 'canceled', cancelReason: reason } : item));
-			location.href = '/order-details.html?id=' + encodeURIComponent(number);
+			try {
+				const result = await mockApi.cancelOrder(number, reason);
+				write(ORDERS_KEY, orders.map((item) => item.number === number ? result.order : item));
+				location.href = '/order-details.html?id=' + encodeURIComponent(number);
+			} catch (error) { message(cancelForm, error.message, true); }
 		});
 	}
 	const dashboard = document.querySelector('[data-account-dashboard]');
@@ -310,14 +323,36 @@ export function initAccountPages(app) {
 		const email = dashboard.querySelector('[data-account-email]');
 		if (email) email.textContent = user?.email || 'Войдите или создайте демо-профиль';
 	}
-	renderOrders(app, document.body.dataset.ordersStatus || 'all');
-	renderOrderDetails(app);
-	const successNumber = document.querySelector('[data-success-order-number]');
-	if (successNumber) successNumber.textContent = getOrders().at(-1)?.number || '—';
+	const renderAccountData = () => {
+		renderOrders(app, document.body.dataset.ordersStatus || 'all');
+		renderOrderDetails(app);
+		const successNumber = document.querySelector('[data-success-order-number]');
+		if (successNumber) successNumber.textContent = new URLSearchParams(location.search).get('order') || getOrders().at(-1)?.number || '—';
+		if (dashboard) {
+			const count = dashboard.querySelector('[data-account-order-count]');
+			if (count) count.textContent = String(getOrders().length);
+		}
+	};
+	renderAccountData();
+	mockApi.orders().then(({ items }) => {
+		write(ORDERS_KEY, items);
+		renderAccountData();
+	}).catch(() => {});
+	mockApi.me().then(({ user }) => {
+		write(USER_KEY, user);
+		if (dashboard) {
+			const name = dashboard.querySelector('[data-account-name]');
+			const email = dashboard.querySelector('[data-account-email]');
+			if (name) name.textContent = user.name || 'Покупатель';
+			if (email) email.textContent = user.email || '';
+		}
+	}).catch(() => {});
 
 	document.querySelectorAll('[data-account-sidebar]').forEach((nav) => nav.querySelectorAll('a').forEach((link) => { if (link.pathname === location.pathname) { link.classList.add('is-active'); link.setAttribute('aria-current', 'page'); } }));
 	document.querySelectorAll('[data-password-toggle]').forEach((button) => button.addEventListener('click', () => { const input = button.parentElement.querySelector('input'); if (input) input.type = input.type === 'password' ? 'text' : 'password'; }));
-	document.querySelectorAll('[data-demo-logout]').forEach((button) => button.addEventListener('click', () => {
-		localStorage.removeItem(USER_KEY); location.href = '/account.html';
+	document.querySelectorAll('[data-demo-logout]').forEach((button) => button.addEventListener('click', async () => {
+		try { await mockApi.logout(); } catch {}
+		localStorage.removeItem(USER_KEY);
+		location.href = '/account.html';
 	}));
 }
