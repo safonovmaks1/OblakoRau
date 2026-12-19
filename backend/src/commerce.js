@@ -103,12 +103,14 @@ export async function handleCommerce({ req, res, pool, config, pathname, method,
     const result = await transaction(pool, async (client) => {
       const cartId = await getCart(client, who);
       const validated = [];
+      const seenVariants = new Set();
       for (const item of body.items) {
         const variantId = String(item.variantId || "");
         const quantity = Number(item.quantity);
-        if (!/^[0-9a-f-]{36}$/i.test(variantId) || !Number.isInteger(quantity) || quantity < 1 || quantity > MAX_QTY) {
+        if (!/^[0-9a-f-]{36}$/i.test(variantId) || !Number.isInteger(quantity) || quantity < 1 || quantity > MAX_QTY || seenVariants.has(variantId)) {
           return { error: "INVALID_CART_ITEM" };
         }
+        seenVariants.add(variantId);
         const variant = await client.query(
           "SELECT stock_quantity-reserved_quantity AS available,allow_backorder FROM product_variants WHERE id=$1 AND is_active=TRUE",
           [variantId]
