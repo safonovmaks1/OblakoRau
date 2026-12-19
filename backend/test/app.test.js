@@ -223,7 +223,7 @@ test("public contact, review and subscription routes persist validated payloads"
     assert.equal(review.status, 201);
     const subscription = await fetch(base + "/subscriptions", {
       method: "POST", headers: { "content-type": "application/json" },
-      body: JSON.stringify({ email: "newsletter@example.com", format: "all", news: true })
+      body: JSON.stringify({ email: "newsletter@example.com", format: "all", news: true, consent: true })
     });
     assert.equal(subscription.status, 201);
     assert.equal(calls.length, 3);
