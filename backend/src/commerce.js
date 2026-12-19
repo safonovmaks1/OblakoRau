@@ -367,7 +367,7 @@ export async function handleCommerce({ req, res, pool, config, pathname, method,
       return true;
     }
     const result = await pool.query(
-      \`SELECT o.id, o.order_number AS number, o.status, o.payment_status AS "paymentStatus",
+      `SELECT o.id, o.order_number AS number, o.status, o.payment_status AS "paymentStatus",
         (o.total_kopecks/100.0)::float8 AS total, o.currency, o.created_at AS "createdAt",
         o.customer_snapshot || jsonb_build_object('address',o.delivery_snapshot->>'address','delivery',o.delivery_snapshot->>'method') AS customer,
         COALESCE(items.items,'[]'::jsonb) AS items
@@ -381,8 +381,8 @@ export async function handleCommerce({ req, res, pool, config, pathname, method,
          ) ORDER BY oi.id) AS items
          FROM order_items oi WHERE oi.order_id=o.id
        ) items ON TRUE
-       WHERE (o.id::text=$1 OR o.order_number::text=$1) AND o.customer_id=$2\`,
-      [orderMatch[1],who.customer.id]
+       WHERE (o.id::text=$1 OR o.order_number::text=$1) AND (o.customer_id=$2 OR o.guest_key_hash=$3)`,
+      [orderMatch[1],who.customer?.id || null,who.customer ? null : hash(who.guest)]
     );
     if (!result.rows[0]) json(res, 404, { error: { code: "ORDER_NOT_FOUND", message: "Заказ не найден" } });
     else json(res, 200, { order: result.rows[0] });
@@ -395,7 +395,7 @@ export async function handleCommerce({ req, res, pool, config, pathname, method,
       return true;
     }
     const result = await pool.query(
-      \`SELECT o.id, o.order_number AS number, o.status, o.payment_status AS "paymentStatus",
+      `SELECT o.id, o.order_number AS number, o.status, o.payment_status AS "paymentStatus",
         (o.total_kopecks/100.0)::float8 AS total, o.currency, o.created_at AS "createdAt",
         o.customer_snapshot || jsonb_build_object('address',o.delivery_snapshot->>'address','delivery',o.delivery_snapshot->>'method') AS customer,
         COALESCE(items.items,'[]'::jsonb) AS items
@@ -409,8 +409,8 @@ export async function handleCommerce({ req, res, pool, config, pathname, method,
          ) ORDER BY oi.id) AS items
          FROM order_items oi WHERE oi.order_id=o.id
        ) items ON TRUE
-       WHERE o.customer_id=$1 ORDER BY o.created_at DESC LIMIT 100\`,
-      [who.customer.id]
+       WHERE (o.customer_id=$1 OR o.guest_key_hash=$2) ORDER BY o.created_at DESC LIMIT 100`,
+      [who.customer?.id || null,who.customer ? null : hash(who.guest)]
     );
     json(res, 200, { items: result.rows });
     return true;
