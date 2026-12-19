@@ -113,6 +113,10 @@ export async function handleAuth({ req, res, pool, config, pathname, method, bod
     const password = String(body.password || "");
     const name = String(body.name || "").trim();
     const phone = String(body.phone || "").trim();
+    if (body.consent !== true) {
+      json(res, 422, { error: { code: "CONSENT_REQUIRED", message: "Подтвердите согласие на обработку персональных данных" } });
+      return true;
+    }
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || email.length > 254) {
       json(res, 422, { error: { code: "INVALID_EMAIL", message: "Укажите корректный email" } });
       return true;
@@ -129,8 +133,8 @@ export async function handleAuth({ req, res, pool, config, pathname, method, bod
     try {
       const result = await withTransaction(pool, async (client) => {
         const inserted = await client.query(
-          "INSERT INTO customers (email, password_hash, name, phone) VALUES ($1, $2, $3, $4) RETURNING id, email, name, phone, role, created_at AS \"createdAt\"",
-          [email, passwordHash, name, phone]
+          "INSERT INTO customers (email, password_hash, name, phone, personal_data_consent_at, personal_data_consent_version) VALUES ($1, $2, $3, $4, NOW(), $5) RETURNING id, email, name, phone, role, created_at AS \"createdAt\"",
+          [email, passwordHash, name, phone, "ru-privacy-v1"]
         );
         const customer = inserted.rows[0];
         const token = await createSession(client, customer.id);
