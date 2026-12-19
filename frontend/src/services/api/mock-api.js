@@ -117,6 +117,27 @@ function mapOrder(order) {
   };
 }
 
+let fallbackOrderKey = "";
+
+function getOrderIdempotencyKey() {
+  try {
+    let key = sessionStorage.getItem("aurel-order-idempotency");
+    if (!key) {
+      key = globalThis.crypto?.randomUUID?.() || "order-" + Date.now() + "-" + Math.random().toString(36).slice(2);
+      sessionStorage.setItem("aurel-order-idempotency", key);
+    }
+    return key;
+  } catch {
+    if (!fallbackOrderKey) fallbackOrderKey = globalThis.crypto?.randomUUID?.() || "order-" + Date.now() + "-" + Math.random().toString(36).slice(2);
+    return fallbackOrderKey;
+  }
+}
+
+function clearOrderIdempotencyKey() {
+  fallbackOrderKey = "";
+  try { sessionStorage.removeItem("aurel-order-idempotency"); } catch {}
+}
+
 const productionApi = {
   health: () => productionRequest('/health'),
   products: async (params = {}) => {
@@ -174,7 +195,7 @@ const productionApi = {
   },
   createOrder: async (data) => {
     const address = [data.city, data.address, data.house, data.apartment].filter(Boolean).join(', ');
-    const key = globalThis.crypto?.randomUUID?.() || 'order-' + Date.now() + '-' + Math.random().toString(36).slice(2);
+    const key = getOrderIdempotencyKey();
     const result = await productionRequest('/orders', {
       method: 'POST',
       headers: { 'Idempotency-Key': key },
@@ -184,6 +205,7 @@ const productionApi = {
       },
     });
     const details = await productionRequest('/orders/' + encodeURIComponent(result.order.id));
+    clearOrderIdempotencyKey();
     return { order: mapOrder(details.order) };
   },
   orders: async () => {
