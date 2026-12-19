@@ -1,34 +1,28 @@
 :root {
-  --palette-white: #ffffff;
-  --palette-black: #3f3e3e;
-
-  --palette-gray-50: #f8f8f8;
-  --palette-gray-100: #f3f3f3;
-  --palette-gray-200: #e9e9e9;
-  --palette-gray-300: #d9d9d9;
-  --palette-gray-400: #c4c4c4;
-  --palette-gray-500: #a1a1a1;
-  --palette-gray-600: #777777;
-  --palette-gray-700: #5a5959;
-  --palette-gray-800: #3f3e3e;
-  --palette-gray-900: #2f2e2e;
-
-  --color-background: #ffffff;
-  --color-surface: #ffffff;
-  --color-surface-secondary: #f8f8f8;
-
-  --color-text-primary: #3f3e3e;
-  --color-text-secondary: #777777;
-  --color-text-muted: #a1a1a1;
-  --color-text-inverse: #ffffff;
-
-  --color-border: #d9d9d9;
-  --color-border-strong: #c4c4c4;
-
-  --color-primary: #3f3e3e;
-  --color-primary-hover: #292828;
-  --color-primary-active: #242323;
-
+  --palette-white: #fcfbf8;
+  --palette-black: #292821;
+  --palette-gray-50: #f8f6f1;
+  --palette-gray-100: #f1eee7;
+  --palette-gray-200: #e7e2d8;
+  --palette-gray-300: #d8d1c5;
+  --palette-gray-400: #bdb5a8;
+  --palette-gray-500: #948c80;
+  --palette-gray-600: #706a61;
+  --palette-gray-700: #514d46;
+  --palette-gray-800: #38352f;
+  --palette-gray-900: #292821;
+  --color-background: #f8f6f1;
+  --color-surface: #fcfbf8;
+  --color-surface-secondary: #f1eee7;
+  --color-text-primary: #292821;
+  --color-text-secondary: #706a61;
+  --color-text-muted: #948c80;
+  --color-text-inverse: #fcfbf8;
+  --color-border: #ded8ce;
+  --color-border-strong: #c9c1b4;
+  --color-primary: #292821;
+  --color-primary-hover: #48443c;
+  --color-primary-active: #1e1d18;
   --color-success: #47765b;
   --color-warning: #a77a35;
   --color-danger: #b64b46;

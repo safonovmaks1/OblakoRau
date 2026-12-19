@@ -23,7 +23,7 @@ function createSeed() {
     reviews: [],
     messages: [],
     adminSessions: {},
-    settings: { storeName: 'OBLAKO RAI', email: '', phone: '', currency: 'RUB', lowStockThreshold: 2 },
+    settings: { storeName: 'AUREL', email: '', phone: '', currency: 'RUB', lowStockThreshold: 2 },
     counters: { order: 100001 },
   };
 }
@@ -42,6 +42,7 @@ async function loadDatabase() {
     for (const [key, value] of Object.entries(createSeed())) {
       if (database[key] === undefined) database[key] = value;
     }
+    if (database.settings?.storeName === 'OBLAKO RAI') { database.settings.storeName = 'AUREL'; await persist(); }
   })();
   return databasePromise;
 }
@@ -421,7 +422,7 @@ function apiPlugin() {
               await persist();
               return send(res, 200, { ok: true });
             }
-            if (method === 'GET' && path === '/api/admin/settings') return send(res, 200, { settings: database.settings || { storeName: 'OBLAKO RAI', email: '', phone: '', currency: 'RUB', lowStockThreshold: 2 } });
+            if (method === 'GET' && path === '/api/admin/settings') return send(res, 200, { settings: database.settings || { storeName: 'AUREL', email: '', phone: '', currency: 'RUB', lowStockThreshold: 2 } });
             if (method === 'PUT' && path === '/api/admin/settings') {
               const current = database.settings || {};
               database.settings = { ...current, storeName: String(body.storeName || current.storeName || 'OBLAKO RAI'), email: String(body.email || ''), phone: String(body.phone || ''), currency: 'RUB', lowStockThreshold: Math.max(0, Math.floor(Number(body.lowStockThreshold) || 0)) };
