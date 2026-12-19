@@ -17,7 +17,7 @@ API доступно на том же origin по адресу `/api`. Пров�
 | Корзина | `GET /api/cart`, `PUT /api/cart`, `DELETE /api/cart` |
 | Избранное | `GET /api/favorites`, `PUT /api/favorites` |
 | Аккаунт | `POST /api/auth/register`, `POST /api/auth/login`, `POST /api/auth/logout`, `GET /api/me`, `PATCH /api/me` |
-| Заказы | `POST /api/orders`, `GET /api/orders`, `GET /api/orders/:id`, `PATCH /api/orders/:number/cancel` |
+| Заказы | `POST /api/orders`, `GET /api/orders`, `GET /api/orders/:id`, `PATCH /api/orders/:number/payment`, `PATCH /api/orders/:number/cancel` |
 | Формы | `POST /api/contact`, `POST /api/reviews`, `POST /api/subscriptions` |
 
 ## Хранение данных
