@@ -3,7 +3,7 @@ import { categories as localCategories } from "../../data/products.js";
 const SESSION_KEY = 'oblako-rau-mock-session';
 const TOKEN_KEY = 'oblako-rau-mock-token';
 const API_MODE = import.meta.env.VITE_API_MODE || 'demo';
-const API_BASE_URL = (import.meta.env.VITE_API_BASE_URL || '').replace(/\\/$/, '');
+const API_BASE_URL = (import.meta.env.VITE_API_BASE_URL || '').replace(/\/+$/, '');
 
 function getSessionId() {
   let id = localStorage.getItem(SESSION_KEY);
@@ -128,10 +128,17 @@ const productionApi = {
   saveCart: (items) => productionRequest('/cart', { method: 'PUT', body: { items } }),
   clearCart: () => productionRequest('/cart', { method: 'DELETE' }),
   getFavorites: async () => {
-    const result = await productionRequest('/favorites');
-    return { items: result.items.map((item) => item.id) };
+    try {
+      const result = await productionRequest('/favorites');
+      return { items: result.items.map((item) => item.id) };
+    } catch (error) {
+      if (error.status === 401) return { items: [] };
+      throw error;
+    }
   },
   saveFavorites: async (items) => {
+    const session = await productionRequest('/auth/me');
+    if (!session.customer) return { items };
     const current = await productionRequest('/favorites');
     const currentIds = current.items.map((item) => item.id);
     await Promise.all(currentIds.filter((id) => !items.includes(id)).map((id) => productionRequest('/favorites/' + encodeURIComponent(id), { method: 'DELETE' })));
