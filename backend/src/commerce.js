@@ -298,14 +298,15 @@ export async function handleCommerce({ req, res, pool, config, pathname, method,
     const email=String(body.email||"").trim().toLowerCase();
     const format=String(body.format||"all").trim().slice(0,40);
     const news=body.news===undefined?true:Boolean(body.news);
+    if(body.consent!==true){json(res,422,{error:{code:"CONSENT_REQUIRED",message:"Подтвердите согласие на обработку персональных данных"}});return true;}
     if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)||email.length>254){
       json(res,422,{error:{code:"INVALID_EMAIL",message:"Укажите корректный email"}});
       return true;
     }
     await pool.query(
-      `INSERT INTO subscriptions(email,format,news,status) VALUES($1,$2,$3,'active')
-       ON CONFLICT(email) DO UPDATE SET format=EXCLUDED.format,news=EXCLUDED.news,status='active',updated_at=NOW()`,
-      [email,format,news]
+      `INSERT INTO subscriptions(email,format,news,status,personal_data_consent_at,personal_data_consent_version) VALUES($1,$2,$3,'active',NOW(),$4)
+       ON CONFLICT(email) DO UPDATE SET format=EXCLUDED.format,news=EXCLUDED.news,status='active',personal_data_consent_at=NOW(),personal_data_consent_version=EXCLUDED.personal_data_consent_version,updated_at=NOW()`,
+      [email,format,news,config.consentPolicyVersion]
     );
     json(res,201,{ok:true});
     return true;
