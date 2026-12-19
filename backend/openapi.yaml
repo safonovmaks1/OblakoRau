@@ -2,25 +2,23 @@ openapi: 3.1.0
 info:
   title: AUREL Commerce API
   version: 0.1.0
-  description: Russia-first REST API. Monetary amounts are integer kopecks.
+  description: Russia-first REST API. Monetary amounts are integer kopecks in storage; storefront prices are returned in RUB.
 servers:
   - url: http://localhost:3001/api/v1
 paths:
   /health:
     get:
-      summary: Health check including database connectivity
+      summary: Check API and database connectivity
       responses:
-        "200":
-          description: API and database are available
+        "200": { description: API and database are available }
   /categories:
     get:
       summary: List active categories
       responses:
-        "200":
-          description: Category collection
+        "200": { description: Category collection }
   /products:
     get:
-      summary: Search and paginate active products
+      summary: Search and paginate active products including active variants
       parameters:
         - in: query
           name: q
@@ -35,11 +33,10 @@ paths:
           name: offset
           schema: { type: integer, minimum: 0, default: 0 }
       responses:
-        "200":
-          description: Product collection and pagination metadata
+        "200": { description: Product collection and pagination metadata }
   /products/{id}:
     get:
-      summary: Get a product by UUID
+      summary: Get a product by UUID including variants
       parameters:
         - in: path
           name: id
@@ -48,7 +45,6 @@ paths:
       responses:
         "200": { description: Product found }
         "404": { description: Product not found }
-
   /auth/register:
     post:
       summary: Register a customer and create a secure session cookie
@@ -70,7 +66,7 @@ paths:
         "422": { description: Invalid registration data }
   /auth/login:
     post:
-      summary: Authenticate a customer and rotate the session
+      summary: Authenticate a customer and create a secure session cookie
       requestBody:
         required: true
         content:
@@ -89,17 +85,56 @@ paths:
       summary: Return the current customer or null
       responses:
         "200": { description: Session state }
+    patch:
+      summary: Update the current customer's name and phone
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                name: { type: string, minLength: 2, maxLength: 120 }
+                phone: { type: string, maxLength: 32 }
+      responses:
+        "200": { description: Profile updated }
+        "401": { description: Authentication required }
   /auth/logout:
     post:
       summary: Revoke the current session
       responses:
         "200": { description: Session revoked }
-
   /cart:
     get:
-      summary: Get the current guest or customer cart
+      summary: Get current guest or customer cart
       responses:
         "200": { description: Cart and subtotal in kopecks }
+    put:
+      summary: Replace the current cart contents
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [items]
+              properties:
+                items:
+                  type: array
+                  maxItems: 100
+                  items:
+                    type: object
+                    required: [variantId, quantity]
+                    properties:
+                      variantId: { type: string, format: uuid }
+                      quantity: { type: integer, minimum: 1, maximum: 20 }
+      responses:
+        "200": { description: Replaced cart }
+        "409": { description: Stock unavailable }
+    delete:
+      summary: Clear the current cart
+      responses:
+        "200": { description: Empty cart }
   /cart/items:
     post:
       summary: Add a product variant to the current cart
@@ -153,6 +188,15 @@ paths:
         "401": { description: Authentication required }
     post:
       summary: Add a product to favorites
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [productId]
+              properties:
+                productId: { type: string, format: uuid }
       responses:
         "200": { description: Favorite added }
         "401": { description: Authentication required }
@@ -168,12 +212,12 @@ paths:
         "200": { description: Favorite removed }
   /orders:
     get:
-      summary: List orders belonging to the current customer
+      summary: List orders belonging to the current customer or guest session
       responses:
-        "200": { description: Customer orders }
-        "401": { description: Authentication required }
+        "200": { description: Customer or guest orders }
     post:
       summary: Create an order from the current cart
+      description: Requires customer contact details and either a customer session or a guest cart cookie.
       parameters:
         - in: header
           name: Idempotency-Key
@@ -185,10 +229,11 @@ paths:
           application/json:
             schema:
               type: object
-              required: [delivery]
+              required: [customer, delivery]
               properties:
                 customer:
                   type: object
+                  required: [name, email, phone]
                   properties:
                     name: { type: string }
                     email: { type: string, format: email }
@@ -197,73 +242,15 @@ paths:
                   type: object
                   required: [address]
                   properties:
-                    method: { type: string, default: manual }
+                    method: { type: string }
                     address: { type: string }
       responses:
         "201": { description: Order created and stock deducted transactionally }
         "200": { description: Idempotent replay of existing order }
         "409": { description: Cart empty or stock unavailable }
-        "401": { description: Authentication required }
-
-  /orders/{orderId}/cancel:
-    post:
-      summary: Cancel an unpaid pending order and restore deducted stock exactly once
-      parameters:
-        - in: path
-          name: orderId
-          required: true
-          schema: { type: string, format: uuid }
-      responses:
-        "200": { description: Order canceled }
-        "404": { description: Order not found }
-        "409": { description: Order cannot be canceled }
-        "401": { description: Authentication required }
-
-  /auth/me:
-    patch:
-      summary: Update the current customer's name and phone
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema:
-              type: object
-              properties:
-                name: { type: string, minLength: 2, maxLength: 120 }
-                phone: { type: string, maxLength: 32 }
-      responses:
-        "200": { description: Profile updated }
-        "401": { description: Authentication required }
-  /cart:
-    put:
-      summary: Replace the current cart contents
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema:
-              type: object
-              required: [items]
-              properties:
-                items:
-                  type: array
-                  maxItems: 100
-                  items:
-                    type: object
-                    required: [variantId, quantity]
-                    properties:
-                      variantId: { type: string, format: uuid }
-                      quantity: { type: integer, minimum: 1, maximum: 20 }
-      responses:
-        "200": { description: Replaced cart }
-        "409": { description: Stock unavailable }
-    delete:
-      summary: Clear the current cart
-      responses:
-        "200": { description: Empty cart }
   /orders/{orderId}:
     get:
-      summary: Get a customer or guest-owned order
+      summary: Get an order owned by the current customer or guest session
       parameters:
         - in: path
           name: orderId
@@ -272,7 +259,15 @@ paths:
       responses:
         "200": { description: Order details }
         "404": { description: Order not found for this session }
-  /orders:
+  /orders/{orderId}/cancel:
     post:
-      summary: Create a customer or guest order from the current cart
-      description: Requires the current customer session or guest cart cookie. Guest order access is bound to the opaque guest cookie.
+      summary: Cancel an unpaid pending order and restore deducted stock exactly once
+      parameters:
+        - in: path
+          name: orderId
+          required: true
+          schema: { type: string, description: Order UUID or public order number }
+      responses:
+        "200": { description: Order canceled }
+        "404": { description: Order not found for this session }
+        "409": { description: Order cannot be canceled }
