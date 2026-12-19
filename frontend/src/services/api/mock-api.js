@@ -70,6 +70,7 @@ export const mockApi = {
   createOrder: (customer) => apiRequest('/orders', { method: 'POST', body: { customer } }),
   orders: () => apiRequest('/orders'),
   order: (id) => apiRequest('/orders/' + encodeURIComponent(id)),
+  updateOrderPayment: (id, payment) => apiRequest('/orders/' + encodeURIComponent(id) + '/payment', { method: 'PATCH', body: { payment } }),
   cancelOrder: (id, reason) => apiRequest('/orders/' + encodeURIComponent(id) + '/cancel', { method: 'PATCH', body: { reason } }),
   subscribe: (data) => apiRequest('/subscriptions', { method: 'POST', body: data }),
   submitReview: (data) => apiRequest('/reviews', { method: 'POST', body: data }),
