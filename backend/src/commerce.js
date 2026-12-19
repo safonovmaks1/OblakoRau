@@ -94,6 +94,48 @@ export async function handleCommerce({ req, res, pool, config, pathname, method,
     return true;
   }
 
+
+  if (pathname === "/api/v1/cart" && method === "PUT") {
+    if (!Array.isArray(body.items) || body.items.length > 100) {
+      json(res, 422, { error: { code: "INVALID_CART", message: "Некорректный список товаров" } });
+      return true;
+    }
+    const result = await transaction(pool, async (client) => {
+      const cartId = await getCart(client, who);
+      await client.query("DELETE FROM cart_items WHERE cart_id=$1", [cartId]);
+      for (const item of body.items) {
+        const variantId = String(item.variantId || "");
+        const quantity = Number(item.quantity);
+        if (!/^[0-9a-f-]{36}$/i.test(variantId) || !Number.isInteger(quantity) || quantity < 1 || quantity > MAX_QTY) {
+          return { error: "INVALID_CART_ITEM" };
+        }
+        const variant = await client.query(
+          "SELECT stock_quantity-reserved_quantity AS available,allow_backorder FROM product_variants WHERE id=$1 AND is_active=TRUE",
+          [variantId]
+        );
+        if (!variant.rows[0]) return { error: "VARIANT_NOT_FOUND" };
+        if (!variant.rows[0].allow_backorder && quantity > Number(variant.rows[0].available)) return { error: "INSUFFICIENT_STOCK" };
+        await client.query("INSERT INTO cart_items (cart_id,variant_id,quantity) VALUES ($1,$2,$3)", [cartId,variantId,quantity]);
+      }
+      await client.query("UPDATE carts SET updated_at=NOW() WHERE id=$1", [cartId]);
+      return cartPayload(client, cartId);
+    });
+    if (result.error) {
+      json(res, result.error === "VARIANT_NOT_FOUND" ? 404 : result.error === "INSUFFICIENT_STOCK" ? 409 : 422, { error: { code: result.error, message: "Не удалось синхронизировать корзину" } });
+    } else json(res, 200, result);
+    return true;
+  }
+
+  if (pathname === "/api/v1/cart" && method === "DELETE") {
+    const data = await transaction(pool, async (client) => {
+      const cartId = await getCart(client, who, false);
+      if (cartId) await client.query("DELETE FROM cart_items WHERE cart_id=$1", [cartId]);
+      return cartPayload(client, cartId);
+    });
+    json(res, 200, data);
+    return true;
+  }
+
   if (pathname === "/api/v1/cart/items" && method === "POST") {
     const variantId = String(body.variantId || "");
     const quantity = Number(body.quantity);
