@@ -15,7 +15,8 @@
 3. Запустить `docker compose up --build -d`.
 4. Применить миграции: `docker compose exec api npm run migrate`.
 5. Заполнить демонстрационный каталог: `docker compose exec api npm run seed:demo`.
-6. Проверить `http://localhost:3001/api/v1/health` и `http://localhost:3001/api/v1/products`.
+6. Создать первого владельца панели (пароль не передавайте аргументом команды): `read -s ADMIN_PASSWORD; export ADMIN_PASSWORD; docker compose exec -e ADMIN_PASSWORD="$ADMIN_PASSWORD" api npm run create-admin -- owner@example.ru "Владелец магазина" owner; unset ADMIN_PASSWORD`.
+7. Проверить `http://localhost:3001/api/v1/health` и `http://localhost:3001/api/v1/products`.
 
 ## Локальный запуск API
 
@@ -51,7 +52,7 @@ DATABASE_URL=postgres://aurel:password@localhost:5432/aurel npm run dev
 
 ## Интеграция frontend
 
-В `frontend/src/services/api/mock-api.js` добавлен переключаемый адаптер. По умолчанию остаётся `VITE_API_MODE=demo` и работает прежний Mock API. Для локальной проверки нового backend скопируйте `frontend/.env.example` в `frontend/.env`, задайте `VITE_API_MODE=production` и `VITE_API_BASE_URL=http://127.0.0.1:3001`, затем перезапустите Vite. В production adapter уже подключены каталог, категории, корзина, избранное для вошедшего покупателя, регистрация/вход, профиль и guest/customer orders. Старые demo-данные локальной корзины не переносятся в production API.
+Для панели администратора первый owner создаётся CLI-командой `npm run create-admin`; роли owner/admin/manager проверяются сервером. В `frontend/src/services/api/mock-api.js` добавлен переключаемый адаптер. По умолчанию остаётся `VITE_API_MODE=demo` и работает прежний Mock API. Для локальной проверки нового backend скопируйте `frontend/.env.example` в `frontend/.env`, задайте `VITE_API_MODE=production` и `VITE_API_BASE_URL=http://127.0.0.1:3001`, затем перезапустите Vite. В production adapter уже подключены каталог, категории, корзина, избранное для вошедшего покупателя, регистрация/вход, профиль и guest/customer orders. Старые demo-данные локальной корзины не переносятся в production API.
 
 ## Не готово к реальной коммерческой эксплуатации
 
