@@ -118,7 +118,7 @@ export async function handleCommerce({ req, res, pool, config, pathname, method,
     return true;
   }
 
-  const itemMatch = pathname.match(/^\\/api\\/v1\\/cart\\/items\\/([a-f0-9-]{36})$/i);
+  const itemMatch = pathname.match(/^\/api\/v1\/cart\/items\/([a-f0-9-]{36})$/i);
   if (itemMatch && method === "PATCH") {
     const quantity = Number(body.quantity);
     if (!Number.isInteger(quantity) || quantity < 1 || quantity > MAX_QTY) {
@@ -191,7 +191,7 @@ export async function handleCommerce({ req, res, pool, config, pathname, method,
     return true;
   }
 
-  const favoriteMatch = pathname.match(/^\\/api\\/v1\\/favorites\\/([a-f0-9-]{36})$/i);
+  const favoriteMatch = pathname.match(/^\/api\/v1\/favorites\/([a-f0-9-]{36})$/i);
   if (favoriteMatch && method === "DELETE") {
     if (!who.customer) {
       json(res, 401, { error: { code: "AUTH_REQUIRED", message: "Войдите, чтобы управлять избранным" } });
