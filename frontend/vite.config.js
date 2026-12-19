@@ -12,7 +12,7 @@ export default defineConfig({
 	build: {
 		outDir: 'dist', emptyOutDir: true, assetsDir: 'assets', sourcemap: true,
 		rollupOptions: { input: {
-			main: resolve(rootDir, 'index.html'), catalog: resolve(rootDir, 'catalog.html'),
+			main: resolve(rootDir, 'index.html'), admin: resolve(rootDir, 'admin.html'), catalog: resolve(rootDir, 'catalog.html'),
 			product: resolve(rootDir, 'product.html'), favorites: resolve(rootDir, 'favorites.html'),
 			cart: resolve(rootDir, 'cart.html'), checkout: resolve(rootDir, 'checkout.html'),
 			account: resolve(rootDir, 'account.html'), auth: resolve(rootDir, 'auth.html'), registration: resolve(rootDir, 'registration.html'), resetPassword: resolve(rootDir, 'reset-password.html'),

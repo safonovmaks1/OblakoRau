@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="robots" content="noindex,nofollow" />
+  <meta name="theme-color" content="#111318" />
+  <title>Панель управления магазином</title>
+</head>
+<body class="admin-body">
+  <div id="admin-root">
+    <section class="admin-login" id="admin-login">
+      <div class="admin-login__card">
+        <a class="admin-brand" href="/" aria-label="На сайт"><span class="admin-brand__mark">S</span><span><b>STORE</b><small>CONTROL CENTER</small></span></a>
+        <p class="admin-eyebrow">ПАНЕЛЬ УПРАВЛЕНИЯ</p>
+        <h1>С возвращением</h1>
+        <p class="admin-muted">Войдите, чтобы управлять магазином и заказами.</p>
+        <form id="admin-login-form">
+          <label>E-mail<input name="email" type="email" value="admin@demo.local" autocomplete="username" required /></label>
+          <label>Пароль<input name="password" type="password" value="admin123" autocomplete="current-password" required /></label>
+          <p class="admin-form-error" id="admin-login-error" role="alert"></p>
+          <button class="admin-button admin-button--primary" type="submit">Войти в панель <span>→</span></button>
+        </form>
+        <p class="admin-login__hint">Демо-доступ: admin@demo.local / admin123</p>
+      </div>
+    </section>
+    <div class="admin-shell" id="admin-shell" hidden>
+      <aside class="admin-sidebar" id="admin-sidebar">
+        <a class="admin-brand" href="/"><span class="admin-brand__mark">S</span><span><b>STORE</b><small>CONTROL CENTER</small></span></a>
+        <div class="admin-sidebar__label">РАБОЧЕЕ ПРОСТРАНСТВО</div>
+        <nav class="admin-nav" id="admin-nav">
+          <button class="is-active" data-page="overview"><i>⌂</i>Обзор</button>
+          <button data-page="products"><i>▦</i>Товары</button>
+          <button data-page="orders"><i>▤</i>Заказы</button>
+          <button data-page="customers"><i>♙</i>Покупатели</button>
+          <button data-page="reviews"><i>☆</i>Отзывы <em id="nav-reviews-count"></em></button>
+          <button data-page="messages"><i>✉</i>Обращения <em id="nav-messages-count"></em></button>
+          <button data-page="subscriptions"><i>◎</i>Подписки</button>
+          <button data-page="settings"><i>⚙</i>Настройки</button>
+        </nav>
+        <div class="admin-sidebar__bottom">
+          <div class="admin-demo-note"><span></span><div><b>Демо-режим</b><small>Данные тестовые</small></div></div>
+          <button class="admin-nav__logout" id="admin-logout">↗ Выйти из аккаунта</button>
+        </div>
+      </aside>
+      <main class="admin-main">
+        <header class="admin-topbar">
+          <button class="admin-menu-toggle" id="admin-menu-toggle" aria-label="Открыть меню">☰</button>
+          <div class="admin-breadcrumb">Магазин <span>/</span> <b id="admin-current-section">Обзор</b></div>
+          <div class="admin-topbar__right"><a href="/" target="_blank" rel="noreferrer">Открыть сайт ↗</a><span class="admin-avatar">A</span><span class="admin-user-label">Администратор</span></div>
+        </header>
+        <div class="admin-content" id="admin-content"><div class="admin-loading">Загружаем данные…</div></div>
+      </main>
+    </div>
+    <dialog class="admin-dialog" id="admin-dialog"><form method="dialog" class="admin-dialog__close"><button aria-label="Закрыть">×</button></form><div id="admin-dialog-content"></div></dialog>
+    <div class="admin-toast" id="admin-toast" role="status"></div>
+  </div>
+  <script type="module" src="/src/app/scripts/admin.js"></script>
+</body>
+</html>
