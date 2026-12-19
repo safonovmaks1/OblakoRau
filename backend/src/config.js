@@ -7,6 +7,7 @@ const DEFAULTS = {
   currency: "RUB",
   corsOrigins: ["http://localhost:5173", "http://127.0.0.1:5173"],
   bodyLimitBytes: 1024 * 1024,
+  consentPolicyVersion: "ru-privacy-v1",
   rateLimitWindowMs: 60_000,
   rateLimitMax: 120
 };
