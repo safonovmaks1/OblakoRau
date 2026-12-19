@@ -304,11 +304,11 @@ export function initAccountPages(app) {
 		if (title) title.textContent = order ? order.number : '—';
 		cancelForm.addEventListener('submit', async (event) => {
 			event.preventDefault();
-			if (!order) { message(cancelForm, 'Заказ не найден. Откройте раздел заказов после входа.', true); return; }
+			if (!number) { message(cancelForm, 'Не указан номер заказа.', true); return; }
 			const reason = new FormData(cancelForm).get('reason') || '';
 			try {
 				const result = await mockApi.cancelOrder(number, reason);
-				write(ORDERS_KEY, orders.map((item) => item.number === number ? result.order : item));
+				write(ORDERS_KEY, getOrders().map((item) => item.number === number ? result.order : item));
 				location.href = '/order-details.html?id=' + encodeURIComponent(number);
 			} catch (error) { message(cancelForm, error.message, true); }
 		});
