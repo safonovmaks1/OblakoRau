@@ -134,7 +134,7 @@ export async function handleAuth({ req, res, pool, config, pathname, method, bod
       const result = await withTransaction(pool, async (client) => {
         const inserted = await client.query(
           "INSERT INTO customers (email, password_hash, name, phone, personal_data_consent_at, personal_data_consent_version) VALUES ($1, $2, $3, $4, NOW(), $5) RETURNING id, email, name, phone, role, created_at AS \"createdAt\"",
-          [email, passwordHash, name, phone, "ru-privacy-v1"]
+          [email, passwordHash, name, phone, config.consentPolicyVersion]
         );
         const customer = inserted.rows[0];
         const token = await createSession(client, customer.id);
