@@ -1,7 +1,7 @@
 import '../../styles/pages/admin.scss';
 const TOKEN_KEY = 'oblako-rau-admin-token';
 const PRODUCTION_API = import.meta.env.VITE_API_MODE === 'production';
-const API_BASE_URL = (import.meta.env.VITE_API_BASE_URL || '').replace(/\\/+$/, '');
+const API_BASE_URL = (import.meta.env.VITE_API_BASE_URL || '').replace(/\/+$/, '');
 document.title = 'AUREL — Панель управления';
 const root = document.querySelector('#admin-root');
 const loginView = document.querySelector('#admin-login');
