@@ -5,8 +5,8 @@ const COOKIE = "aurel_cart";
 const MAX_QTY = 20;
 
 function readCookie(req, name) {
-  const match = String(req.headers.cookie || "").match(new RegExp("(?:^|;\s*)" + name + "=([^;]+)"));
-  return match ? decodeURIComponent(match[1]) : "";
+  const pair = String(req.headers.cookie || "").split(";").map((value) => value.trim()).find((value) => value.startsWith(name + "="));
+  return pair ? decodeURIComponent(pair.slice(name.length + 1)) : "";
 }
 
 function setGuestCookie(res, token, config) {
