@@ -164,3 +164,34 @@ test("order cancellation requires an authenticated customer", async () => {
     await new Promise((resolve) => server.close(resolve));
   }
 });
+
+
+test("guest checkout creates an opaque guest session and reaches cart validation", async () => {
+  const pool = {
+    query: async () => ({ rows: [], rowCount: 0 }),
+    connect: async () => ({
+      query: async (sql) => {
+        if (sql === "BEGIN" || sql === "COMMIT" || sql === "ROLLBACK") return { rows: [], rowCount: 0 };
+        return { rows: [], rowCount: 0 };
+      },
+      release() {}
+    })
+  };
+  const server = createApp({ pool, config });
+  await new Promise((resolve) => server.listen(0, "127.0.0.1", resolve));
+  try {
+    const response = await fetch("http://127.0.0.1:" + server.address().port + "/api/v1/orders", {
+      method: "POST",
+      headers: { "content-type": "application/json", "idempotency-key": "test-guest-order-key-001" },
+      body: JSON.stringify({
+        customer: { name: "Покупатель", email: "guest@example.com", phone: "+79990000000" },
+        delivery: { method: "Курьерская доставка (демо)", address: "Москва, Тестовая улица, 1" }
+      })
+    });
+    assert.equal(response.status, 409);
+    assert.equal((await response.json()).error.code, "CART_EMPTY");
+    assert.match(response.headers.get("set-cookie"), /aurel_cart=/);
+  } finally {
+    await new Promise((resolve) => server.close(resolve));
+  }
+});
