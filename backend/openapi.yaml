@@ -54,12 +54,13 @@ paths:
           application/json:
             schema:
               type: object
-              required: [email, password, name]
+              required: [email, password, name, consent]
               properties:
                 email: { type: string, format: email, maxLength: 254 }
                 password: { type: string, minLength: 10, maxLength: 128 }
                 name: { type: string, minLength: 2, maxLength: 120 }
                 phone: { type: string, maxLength: 32 }
+                consent: { type: boolean, enum: [true] }
       responses:
         "201": { description: Customer registered }
         "409": { description: Email already registered }
@@ -229,7 +230,7 @@ paths:
           application/json:
             schema:
               type: object
-              required: [customer, delivery]
+              required: [customer, delivery, consent]
               properties:
                 customer:
                   type: object
@@ -238,6 +239,7 @@ paths:
                     name: { type: string }
                     email: { type: string, format: email }
                     phone: { type: string }
+                consent: { type: boolean, enum: [true] }
                 delivery:
                   type: object
                   required: [address]
