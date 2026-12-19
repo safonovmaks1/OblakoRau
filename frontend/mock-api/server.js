@@ -318,13 +318,13 @@ function apiPlugin() {
             return send(res, 200, { token, admin: { email, name: 'Администратор', role: 'owner' } });
           }
           if (method === 'POST' && path === '/api/admin/logout') {
-            const token = (req.headers.authorization || '').replace(/^Bearer\\s+/i, '');
+            const token = (req.headers.authorization || '').replace(/^Bearer\s+/i, '');
             if (database.adminSessions) delete database.adminSessions[token];
             await persist();
             return send(res, 200, { ok: true });
           }
           if (path.startsWith('/api/admin/')) {
-            const token = (req.headers.authorization || '').replace(/^Bearer\\s+/i, '');
+            const token = (req.headers.authorization || '').replace(/^Bearer\s+/i, '');
             const admin = database.adminSessions?.[token];
             if (!admin) return send(res, 401, { error: 'Войдите в административную панель' });
             if (method === 'GET' && path === '/api/admin/me') return send(res, 200, { admin });
