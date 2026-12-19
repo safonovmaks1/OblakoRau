@@ -223,15 +223,9 @@ const productionApi = {
   updateOrderPayment: async () => {
     throw new Error('Платёжный провайдер ещё не подключён. Изменение оплаты недоступно.');
   },
-  subscribe: async () => {
-    throw new Error('Сервис подписок ещё не подключён к production API.');
-  },
-  submitReview: async () => {
-    throw new Error('Публикация отзывов будет доступна после подключения модерации.');
-  },
-  contact: async () => {
-    throw new Error('Форма обратной связи ещё не подключена к production API.');
-  },
+  subscribe: (data) => productionRequest('/subscriptions', { method: 'POST', body: data }),
+  submitReview: (data) => productionRequest('/reviews', { method: 'POST', body: data }),
+  contact: (data) => productionRequest('/contact', { method: 'POST', body: data }),
 };
 
 export const mockApi = API_MODE === 'production' ? productionApi : demoApi;
