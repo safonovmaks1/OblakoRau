@@ -8,6 +8,7 @@
 <header class="info-page__header"><h1>Оформление заказа</h1></header>
 <p class="info-page__lead">Проверьте состав заказа, контактные данные, способ получения и оплаты.</p>
 <form class="checkout-page__form" data-checkout-form>
+<p class="form__message" data-form-message role="status" hidden></p>
 <div class="checkout-content">
 <section class="checkout__block">
 <div class="checkout__header"><h2 class="checkout__title">Товары</h2><button type="button" class="checkout__clear text-button" data-checkout-clear>Очистить</button></div>
@@ -29,7 +30,7 @@
 <label class="checkout-option"><input type="radio" name="delivery" value="Транспортная компания (демо)"><span><strong>Транспортная компания</strong><small>Доставка в пункт выдачи или до двери. В демо-версии не подключена.</small></span><b>Уточняется</b></label>
 <label class="checkout-option"><input type="radio" name="delivery" value="Самовывоз (демо)"><span><strong>Самовывоз</strong><small>Адрес и график выдачи будут указаны после подтверждения.</small></span><b>Уточняется</b></label>
 </div>
-<label class="checkout-address">Адрес и комментарий<textarea name="address" rows="3" placeholder="Улица, дом, квартира, удобное время"></textarea></label>
+<label class="checkout-address">Адрес и комментарий<textarea name="address" rows="3" required placeholder="Улица, дом, квартира, удобное время"></textarea></label>
 </section>
 <section class="checkout__block">
 <h2 class="checkout__title">Способ оплаты</h2>
