@@ -1,5 +1,6 @@
 import { createServer } from "node:http";
 import { randomUUID } from "node:crypto";
+import { handleAuth } from "./auth.js";
 
 function json(res, status, payload) {
   const body = JSON.stringify(payload);
@@ -10,6 +11,30 @@ function json(res, status, payload) {
     "x-content-type-options": "nosniff"
   });
   res.end(body);
+}
+
+async function readJsonBody(req, limit) {
+  const chunks = [];
+  let size = 0;
+  for await (const chunk of req) {
+    size += chunk.length;
+    if (size > limit) {
+      const error = new Error("Тело запроса слишком большое");
+      error.statusCode = 413;
+      throw error;
+    }
+    chunks.push(chunk);
+  }
+  if (!size) return {};
+  try {
+    const parsed = JSON.parse(Buffer.concat(chunks).toString("utf8"));
+    if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) throw new Error();
+    return parsed;
+  } catch {
+    const error = new Error("Некорректный JSON");
+    error.statusCode = 400;
+    throw error;
+  }
 }
 
 function parseLimit(value, fallback, max) {
@@ -33,6 +58,7 @@ export function createApp({ pool, config }) {
       res.setHeader("vary", "Origin");
       res.setHeader("access-control-allow-headers", "authorization, content-type, idempotency-key");
       res.setHeader("access-control-allow-methods", "GET, POST, PATCH, PUT, DELETE, OPTIONS");
+      res.setHeader("access-control-allow-credentials", "true");
     } else if (origin) {
       return json(res, 403, { error: { code: "ORIGIN_NOT_ALLOWED", message: "Источник запроса не разрешён" }, requestId });
     }
@@ -60,6 +86,9 @@ export function createApp({ pool, config }) {
 
     try {
       const url = new URL(req.url || "/", "http://localhost");
+      const body = ["POST", "PUT", "PATCH"].includes(req.method) ? await readJsonBody(req, config.bodyLimitBytes) : {};
+      const authHandled = await handleAuth({ req, res, pool, config, pathname: url.pathname, method: req.method, body, json });
+      if (authHandled) return;
       if (url.pathname === "/api/v1/health" && req.method === "GET") {
         await pool.query("SELECT 1");
         return json(res, 200, { ok: true, service: "aurel-commerce-api", mode: config.nodeEnv, locale: config.locale, currency: config.currency, timezone: config.timezone });
