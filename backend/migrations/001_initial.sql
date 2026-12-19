@@ -80,6 +80,8 @@ CREATE TABLE IF NOT EXISTS carts (
   CHECK ((customer_id IS NOT NULL) <> (guest_key_hash IS NOT NULL))
 );
 
+CREATE UNIQUE INDEX IF NOT EXISTS carts_customer_unique_idx ON carts (customer_id) WHERE customer_id IS NOT NULL;
+
 CREATE TABLE IF NOT EXISTS cart_items (
   cart_id UUID NOT NULL REFERENCES carts(id) ON DELETE CASCADE,
   variant_id UUID NOT NULL REFERENCES product_variants(id) ON DELETE CASCADE,
