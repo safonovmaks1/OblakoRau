@@ -1,41 +1,56 @@
-# AUREL — Brand direction (working concept)
+# AUREL — демонстрационный брендинг
 
-**Status:** provisional working name. Do not treat as legally cleared or launch the mark publicly until trademark clearance is completed.
+**Статус:** временная визуальная идентичность для демонстрации платформы. AUREL не является обязательным названием продукта или условием его дальнейшего использования.
 
-## Positioning
-Premium multi-brand fashion store. A curated selection of clothing, footwear, bags and accessories for customers who value considered design, quality and understated confidence.
+## Роль бренда в проекте
 
-## Brand idea
-**The art of choosing.** AUREL is about considered selection rather than endless assortment or loud luxury.
+AUREL используется как пример премиального мультибрендового fashion-магазина. Он помогает показать, как готовая e-commerce платформа может выглядеть после брендирования под конкретный бизнес.
 
-## Brand promise
-A thoughtful edit of pieces that work beyond a single season.
+Будущий владелец сможет заменить название, логотип, фирменные тексты и визуальную систему под собственную компанию. Перед коммерческим запуском владелец самостоятельно выбирает бренд и проверяет необходимые права на его использование.
 
-## Voice
-- Calm, assured and concise.
-- Editorial rather than sales-heavy.
-- Specific about materials, fit, provenance and service; never make unverified product/authenticity claims.
-- Avoid clichés such as “exclusive luxury” and unsupported superlatives.
+## Позиционирование демонстрационного магазина
 
-## Visual direction
+Премиальный мультибрендовый fashion-магазин. Подборка одежды, обуви, сумок и аксессуаров для покупателей, которые ценят продуманный дизайн, качество и сдержанную выразительность.
+
+## Идея бренда
+
+**The art of choosing.**
+
+AUREL — это осознанный выбор вместо бесконечного ассортимента и демонстративной роскоши.
+
+## Обещание бренда
+
+Продуманная подборка вещей, которые остаются актуальными дольше одного сезона.
+
+## Голос бренда
+
+- Спокойный, уверенный и лаконичный.
+- Редакционный, а не агрессивно-продающий.
+- Конкретный в описании материалов, посадки, происхождения товара и сервиса.
+- Без неподтверждённых заявлений об оригинальности, происхождении и свойствах товаров.
+- Без клише вроде «эксклюзивная роскошь» и неподтверждённых превосходных степеней.
+
+## Визуальное направление
+
 - Warm ivory: #F8F6F1
 - Soft stone: #E9E5DC
 - Graphite: #292821
 - Muted taupe: #827766
-- Editorial serif for large statements; Montserrat for navigation and interface.
-- Generous whitespace, restrained borders, natural product photography, no shiny gold gradients or ornamental luxury clichés.
+- Редакционная антиква для крупных заголовков; Montserrat для навигации и интерфейса.
+- Воздух, сдержанные границы, естественная предметная фотография.
+- Без блестящих золотых градиентов и декоративных клише «премиальности».
 
-## Core copy
+## Основные тексты
+
 - Descriptor: CURATED FASHION
-- Hero headline: Стиль — это искусство выбора.
-- Supporting line: Коллекция одежды, обуви и аксессуаров, собранная для тех, кто ценит выразительную простоту и качество вне времени.
+- Заголовок первого экрана: Стиль — это искусство выбора.
+- Подзаголовок: Коллекция одежды, обуви и аксессуаров, собранная для тех, кто ценит выразительную простоту и качество вне времени.
 - CTA: Открыть коллекцию
 
-## Legal clearance checklist
-1. Search identical and confusingly similar word marks, including phonetic variants, in the intended markets.
-2. Review Nice classes relevant to retail and products (especially classes 25 and 35; other classes depend on the actual assortment/services).
-3. Review active and pending applications, owners, territories, priority dates and goods/services.
-4. Check domain and social handle availability separately from trademark availability.
-5. Obtain a written clearance opinion from a trademark professional before launch or filing.
+## Принцип передачи проекта владельцу
 
-Known preliminary conflict signals: other fashion sellers use AUREL, including AUREL-branded apparel and the established MARC AUREL clothing brand. This is not a legal opinion and does not determine registrability.
+1. AUREL — демонстрационное имя, а не часть технического ядра.
+2. Каталог, корзина, избранное, оформление заказа, аккаунты и административные сценарии не должны зависеть от конкретного названия бренда.
+3. Название магазина уже хранится в настройках mock-магазина; расширение редактируемых брендовых параметров следует развивать отдельно от бизнес-логики.
+4. Демонстрационные товары, цены, отзывы и контент необходимо заменить и проверить перед реальным запуском.
+5. Владельцу необходимо подключить production-инфраструктуру: backend, базу данных, оплату, доставку, уведомления, аналитику и необходимые юридические документы.
