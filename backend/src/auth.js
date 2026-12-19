@@ -71,6 +71,10 @@ async function mergeGuestCart(client, req, customerId) {
     );
     await client.query("DELETE FROM carts WHERE id=$1", [guest.rows[0].id]);
   }
+  await client.query(
+    "UPDATE orders SET customer_id=$2, guest_key_hash=NULL, updated_at=NOW() WHERE guest_key_hash=$1 AND customer_id IS NULL",
+    [digest(guestToken), customerId]
+  );
 }
 function clearGuestCookie(res, config) {
   const production = config.nodeEnv === "production";
