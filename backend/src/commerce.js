@@ -356,9 +356,9 @@ export async function handleCommerce({ req, res, pool, config, pathname, method,
       if (!Number.isSafeInteger(subtotal) || subtotal < 1) return { error: "INVALID_TOTAL" };
       const inserted = await client.query(
         `INSERT INTO orders (customer_id,guest_key_hash,status,payment_status,currency,subtotal_kopecks,delivery_kopecks,discount_kopecks,total_kopecks,customer_snapshot,delivery_snapshot,idempotency_key,personal_data_consent_at,personal_data_consent_version)
-         VALUES ($1,$2,'pending','unpaid','RUB',$3,0,0,$3,$4::jsonb,$5::jsonb,$6,NOW(),'ru-privacy-v1')
+         VALUES ($1,$2,'pending','unpaid','RUB',$3,0,0,$3,$4::jsonb,$5::jsonb,$6,NOW(),$7)
          RETURNING id,order_number,status,payment_status,total_kopecks AS "totalKopecks",created_at AS "createdAt"`,
-        [who.customer?.id || null, who.customer ? null : hash(who.guest), subtotal, JSON.stringify({ name, email, phone }), JSON.stringify({ method: deliveryMethod, address }), idempotencyKey]
+        [who.customer?.id || null, who.customer ? null : hash(who.guest), subtotal, JSON.stringify({ name, email, phone }), JSON.stringify({ method: deliveryMethod, address }), idempotencyKey, config.consentPolicyVersion]
       );
       const created = inserted.rows[0];
       for (const line of lines.rows) {
