@@ -274,7 +274,7 @@ export async function handleCommerce({ req, res, pool, config, pathname, method,
   }
 
 
-  const cancelMatch = pathname.match(/^\\/api\\/v1\\/orders\\/([a-f0-9-]{36})\\/cancel$/i);
+  const cancelMatch = pathname.match(/^\/api\/v1\/orders\/([a-f0-9-]{36})\/cancel$/i);
   if (cancelMatch && method === "POST") {
     if (!who.customer) {
       json(res, 401, { error: { code: "AUTH_REQUIRED", message: "Войдите, чтобы отменить заказ" } });
