@@ -80,7 +80,8 @@ async function cartPayload(client, cartId) {
 
 export async function handleCommerce({ req, res, pool, config, pathname, method, body, json }) {
   const isCommerceRoute = pathname === "/api/v1/cart" || pathname.startsWith("/api/v1/cart/items") ||
-    pathname === "/api/v1/favorites" || pathname.startsWith("/api/v1/favorites/") || pathname === "/api/v1/orders" || pathname.startsWith("/api/v1/orders/");
+    pathname === "/api/v1/favorites" || pathname.startsWith("/api/v1/favorites/") || pathname === "/api/v1/orders" ||
+    pathname.startsWith("/api/v1/orders/") || pathname === "/api/v1/contact" || pathname === "/api/v1/reviews" || pathname === "/api/v1/subscriptions";
   if (!isCommerceRoute) return false;
   const who = await identity(req, pool);
   if (!who.customer && !who.guest && (pathname.startsWith("/api/v1/cart") || pathname === "/api/v1/orders")) {
@@ -253,6 +254,60 @@ export async function handleCommerce({ req, res, pool, config, pathname, method,
     }
     await pool.query("DELETE FROM favorites WHERE customer_id=$1 AND product_id=$2", [who.customer.id, favoriteMatch[1]]);
     json(res, 200, { ok: true });
+    return true;
+  }
+
+
+  if (pathname === "/api/v1/contact" && method === "POST") {
+    const name=String(body.name||"").trim(),email=String(body.email||"").trim().toLowerCase();
+    const phone=String(body.phone||"").trim(),subject=String(body.subject||"").trim(),message=String(body.message||"").trim();
+    if(name.length<2||name.length>120||!/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(email)||message.length<10||message.length>5000||phone.length>32){
+      json(res,422,{error:{code:"INVALID_CONTACT",message:"Проверьте имя, email и текст обращения"}});
+      return true;
+    }
+    const result=await pool.query(
+      "INSERT INTO contact_messages(name,email,phone,subject,message) VALUES($1,$2,$3,$4,$5) RETURNING id",
+      [name,email,phone,subject,message]
+    );
+    json(res,201,{ok:true,id:result.rows[0].id});
+    return true;
+  }
+
+  if (pathname === "/api/v1/reviews" && method === "POST") {
+    const name=String(body.name||who.customer?.name||"").trim();
+    const title=String(body.title||"").trim(),review=String(body.text||body.body||"").trim();
+    const rating=Number(body.rating),productId=body.productId?String(body.productId):null;
+    if(name.length<2||name.length>120||!Number.isInteger(rating)||rating<1||rating>5||review.length<10||review.length>3000||title.length>120||
+      (productId&&!/^[0-9a-f-]{36}$/i.test(productId))){
+      json(res,422,{error:{code:"INVALID_REVIEW",message:"Проверьте имя, оценку и текст отзыва"}});
+      return true;
+    }
+    if(productId){
+      const product=await pool.query("SELECT 1 FROM products WHERE id=$1 AND is_active=TRUE",[productId]);
+      if(!product.rowCount){json(res,404,{error:{code:"PRODUCT_NOT_FOUND",message:"Товар не найден"}});return true;}
+    }
+    const result=await pool.query(
+      "INSERT INTO reviews(customer_id,product_id,customer_name,rating,title,body) VALUES($1,$2,$3,$4,$5,$6) RETURNING id,status",
+      [who.customer?.id||null,productId,name,rating,title,review]
+    );
+    json(res,201,{ok:true,review:result.rows[0]});
+    return true;
+  }
+
+  if (pathname === "/api/v1/subscriptions" && method === "POST") {
+    const email=String(body.email||"").trim().toLowerCase();
+    const format=String(body.format||"all").trim().slice(0,40);
+    const news=body.news===undefined?true:Boolean(body.news);
+    if(!/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(email)||email.length>254){
+      json(res,422,{error:{code:"INVALID_EMAIL",message:"Укажите корректный email"}});
+      return true;
+    }
+    await pool.query(
+      `INSERT INTO subscriptions(email,format,news,status) VALUES($1,$2,$3,'active')
+       ON CONFLICT(email) DO UPDATE SET format=EXCLUDED.format,news=EXCLUDED.news,status='active',updated_at=NOW()`,
+      [email,format,news]
+    );
+    json(res,201,{ok:true});
     return true;
   }
 
