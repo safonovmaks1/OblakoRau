@@ -7,6 +7,7 @@ const DATA_DIR = resolve(process.cwd(), '.mock-data');
 const DB_FILE = resolve(DATA_DIR, 'database.json');
 const clone = (value) => JSON.parse(JSON.stringify(value));
 let database;
+let databasePromise;
 let writeQueue = Promise.resolve();
 
 function createSeed() {
@@ -27,16 +28,20 @@ function createSeed() {
 
 async function loadDatabase() {
   if (database) return;
-  await mkdir(DATA_DIR, { recursive: true });
-  try {
-    database = JSON.parse(await readFile(DB_FILE, 'utf8'));
-  } catch {
-    database = createSeed();
-    await persist();
-  }
-  for (const [key, value] of Object.entries(createSeed())) {
-    if (database[key] === undefined) database[key] = value;
-  }
+  if (databasePromise) return databasePromise;
+  databasePromise = (async () => {
+    await mkdir(DATA_DIR, { recursive: true });
+    try {
+      database = JSON.parse(await readFile(DB_FILE, 'utf8'));
+    } catch {
+      database = createSeed();
+      await persist();
+    }
+    for (const [key, value] of Object.entries(createSeed())) {
+      if (database[key] === undefined) database[key] = value;
+    }
+  })();
+  return databasePromise;
 }
 
 function persist() {
