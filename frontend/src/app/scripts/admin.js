@@ -1,5 +1,7 @@
 import '../../styles/pages/admin.scss';
 const TOKEN_KEY = 'oblako-rau-admin-token';
+const PRODUCTION_API = import.meta.env.VITE_API_MODE === 'production';
+const API_BASE_URL = (import.meta.env.VITE_API_BASE_URL || '').replace(/\\/+$/, '');
 document.title = 'AUREL — Панель управления';
 const root = document.querySelector('#admin-root');
 const loginView = document.querySelector('#admin-login');
@@ -21,7 +23,8 @@ const statusClass = (status) => ['completed', 'published', 'paid', 'resolved'].i
 
 async function api(path, options = {}) {
   const headers = { Accept: 'application/json', ...(options.body ? { 'Content-Type': 'application/json' } : {}), ...(token ? { Authorization: 'Bearer ' + token } : {}), ...options.headers };
-  const response = await fetch('/api' + path, { ...options, headers, body: options.body ? JSON.stringify(options.body) : undefined });
+  const url = PRODUCTION_API ? API_BASE_URL + '/api/v1' + path : '/api' + path;
+  const response = await fetch(url, { ...options, credentials: PRODUCTION_API ? 'include' : 'same-origin', headers, body: options.body ? JSON.stringify(options.body) : undefined });
   const result = await response.json().catch(() => ({}));
   if (!response.ok) { if (response.status === 401 && !path.includes('/login')) logout(false); throw new Error(result.error || 'Не удалось выполнить запрос'); }
   return result;
