@@ -1,5 +1,7 @@
 import '../../styles/pages/admin.scss';
 const TOKEN_KEY = 'oblako-rau-admin-token';
+const PRODUCTION_API = import.meta.env.VITE_API_MODE === 'production';
+const API_BASE_URL = (import.meta.env.VITE_API_BASE_URL || '').replace(/\/+$/, '');
 document.title = 'AUREL — Панель управления';
 const root = document.querySelector('#admin-root');
 const loginView = document.querySelector('#admin-login');
@@ -21,9 +23,10 @@ const statusClass = (status) => ['completed', 'published', 'paid', 'resolved'].i
 
 async function api(path, options = {}) {
   const headers = { Accept: 'application/json', ...(options.body ? { 'Content-Type': 'application/json' } : {}), ...(token ? { Authorization: 'Bearer ' + token } : {}), ...options.headers };
-  const response = await fetch('/api' + path, { ...options, headers, body: options.body ? JSON.stringify(options.body) : undefined });
+  const url = PRODUCTION_API ? API_BASE_URL + '/api/v1' + path : '/api' + path;
+  const response = await fetch(url, { ...options, credentials: PRODUCTION_API ? 'include' : 'same-origin', headers, body: options.body ? JSON.stringify(options.body) : undefined });
   const result = await response.json().catch(() => ({}));
-  if (!response.ok) { if (response.status === 401 && !path.includes('/login')) logout(false); throw new Error(result.error || 'Не удалось выполнить запрос'); }
+  if (!response.ok) { if (response.status === 401 && !path.includes('/login')) logout(false); throw new Error(result.error?.message || result.error || 'Не удалось выполнить запрос'); }
   return result;
 }
 function notify(message, error = false) { toast.textContent = message; toast.classList.toggle('is-error', error); toast.classList.add('is-visible'); clearTimeout(toastTimer); toastTimer = setTimeout(() => toast.classList.remove('is-visible'), 2800); }
@@ -76,7 +79,7 @@ function productForm(item = {}) {
 }
 async function renderOrders() {
   const data = await api('/admin/orders'); cache.orders = data.items;
-  const rows = data.items.map((order) => `<tr><td><b>${escapeHtml(order.number)}</b><small>${date(order.createdAt)}</small></td><td><b>${escapeHtml(order.customer?.name || 'Гость')}</b><small>${escapeHtml(order.customer?.email || '')}</small></td><td>${order.items?.length || 0} поз.</td><td><b>${money(order.total)}</b></td><td><select class="admin-status-select" data-order-status="${escapeHtml(order.number)}">${['pending','processing','shipped','completed','canceled','refunded'].map((status) => `<option value="${status}" ${order.status === status ? 'selected' : ''}>${statusNames[status]}</option>`).join('')}</select></td><td>${badge(order.paymentStatus)}</td></tr>`).join('');
+  const rows = data.items.map((order) => `<tr><td><b>${escapeHtml(order.number)}</b><small>${date(order.createdAt)}</small></td><td><b>${escapeHtml(order.customer?.name || 'Гость')}</b><small>${escapeHtml(order.customer?.email || '')}</small></td><td>${order.items?.length || 0} поз.</td><td><b>${money(order.total)}</b></td><td><select class="admin-status-select" data-order-status="${escapeHtml(order.number)}">${['pending','processing','shipped','completed','canceled'].map((status) => `<option value="${status}" ${order.status === status ? 'selected' : ''}>${statusNames[status]}</option>`).join('')}</select></td><td>${badge(order.paymentStatus)}</td></tr>`).join('');
   content.innerHTML = heading('Заказы', 'Обрабатывайте покупки, меняйте статусы и отслеживайте оплату.') + `<section class="admin-panel"><div class="admin-toolbar"><label class="admin-search">⌕ <input id="order-search" placeholder="Номер, имя или e-mail"></label><span class="admin-muted">${data.items.length} заказов</span></div>${rows ? table(['Заказ','Покупатель','Состав','Сумма','Статус заказа','Оплата'], rows) : empty('Заказов пока нет','Заказы покупателей появятся в этом разделе.')}</section>`;
 }
 async function renderCustomers() {

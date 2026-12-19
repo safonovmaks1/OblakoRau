@@ -104,6 +104,7 @@ export function initApp() {
 
 	updateCounters();
 
+	const productionMode = import.meta.env.VITE_API_MODE === "production";
 	let hydrating = false;
 	let cartQueue = Promise.resolve();
 	let favoritesQueue = Promise.resolve();
@@ -120,7 +121,7 @@ export function initApp() {
 			categories.splice(0, categories.length, ...remoteCategories.items);
 			const localCart = cart.getState().items;
 			hydrating = true;
-			if (!remoteCart.items.length && localCart.length) {
+			if (!productionMode && !remoteCart.items.length && localCart.length) {
 				await mockApi.saveCart(localCart);
 			} else {
 				cart.clear();
@@ -129,7 +130,7 @@ export function initApp() {
 				});
 			}
 			const localFavorites = favorites.getState().items;
-			if (!remoteFavorites.items.length && localFavorites.length) {
+			if (!productionMode && !remoteFavorites.items.length && localFavorites.length) {
 				await mockApi.saveFavorites(localFavorites);
 			} else {
 				favorites.getState().items.forEach((id) => favorites.removeItem(id));

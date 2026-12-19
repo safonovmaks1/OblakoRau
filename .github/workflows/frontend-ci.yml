@@ -29,6 +29,12 @@ jobs:
       - name: Run tests
         working-directory: frontend
         run: npm test
-      - name: Build frontend
+      - name: Build frontend (demo API mode)
         working-directory: frontend
         run: npm run build
+      - name: Build frontend (production API adapter)
+        working-directory: frontend
+        env:
+          VITE_API_MODE: production
+          VITE_API_BASE_URL: http://127.0.0.1:3001
+        run: npm run build -- --outDir dist-production
