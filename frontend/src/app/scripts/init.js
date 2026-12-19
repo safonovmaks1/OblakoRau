@@ -153,5 +153,5 @@ export function initApp() {
 		}
 	})();
 
-	return { cart, favorites, ready };
+	return { cart, favorites, ready, sync: () => Promise.all([cartQueue, favoritesQueue]) };
 }
