@@ -169,12 +169,15 @@ function renderOrderDetails(app) {
 	if (payment) payment.textContent = order.customer?.payment || 'Не указано';
 	const paymentSelect = root.querySelector('[data-order-payment-select]');
 	if (paymentSelect) {
-		const currentPayment = order.customer?.payment || 'При получении (демо)';
+		if (import.meta.env.VITE_API_MODE === 'production') paymentSelect.disabled = true;
+		const currentPayment = order.customer?.payment || (import.meta.env.VITE_API_MODE === 'production' ? 'Оплата не подключена' : 'При получении (демо)');
 		if (![...paymentSelect.options].some((option) => option.value === currentPayment)) { const option = document.createElement('option'); option.value = currentPayment; option.textContent = currentPayment; paymentSelect.append(option); }
 		paymentSelect.value = currentPayment;
 	}
 	const paymentMessage = root.querySelector('[data-order-payment-message]');
-	root.querySelector('[data-order-payment-save]')?.addEventListener('click', async () => {
+	const paymentSaveButton = root.querySelector('[data-order-payment-save]');
+	if (import.meta.env.VITE_API_MODE === 'production' && paymentSaveButton) paymentSaveButton.disabled = true;
+	paymentSaveButton?.addEventListener('click', async () => {
 		const nextPayment = paymentSelect?.value || '';
 		try {
 			const result = await mockApi.updateOrderPayment(order.number, nextPayment);
@@ -272,7 +275,7 @@ export function initAccountPages(app) {
 			try {
 				const result = await mockApi.updateProfile(data);
 				write(USER_KEY, result.user);
-				message(profile, 'Профиль обновлён в mock backend.');
+				message(profile, import.meta.env.VITE_API_MODE === 'production' ? 'Профиль обновлён.' : 'Профиль обновлён в mock backend.');
 			} catch (error) { message(profile, error.message, true); }
 		});
 	}
@@ -305,7 +308,7 @@ export function initAccountPages(app) {
 		if (!validateForm(passwordForm)) return;
 		const data = new FormData(passwordForm);
 		if (data.get('password') !== data.get('confirm_password')) { message(passwordForm, 'Пароли не совпадают.', true); return; }
-		message(passwordForm, 'В демо-режиме пароль не сохраняется и не меняется на сервере.');
+		message(passwordForm, import.meta.env.VITE_API_MODE === 'production' ? 'Смена пароля на сервере пока не подключена.' : 'В демо-режиме пароль не сохраняется и не меняется на сервере.');
 		passwordForm.reset();
 	});
 
@@ -335,7 +338,7 @@ export function initAccountPages(app) {
 		const count = dashboard.querySelector('[data-account-order-count]');
 		if (count) count.textContent = String(getOrders().length);
 		const email = dashboard.querySelector('[data-account-email]');
-		if (email) email.textContent = user?.email || 'Войдите или создайте демо-профиль';
+		if (email) email.textContent = user?.email || (import.meta.env.VITE_API_MODE === 'production' ? 'Войдите или создайте аккаунт' : 'Войдите или создайте демо-профиль');
 	}
 	const renderAccountData = () => {
 		renderOrders(app, document.body.dataset.ordersStatus || 'all');
