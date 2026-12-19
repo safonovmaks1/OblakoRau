@@ -268,6 +268,7 @@ export async function handleAdmin({ req, res, pool, pathname, method, body, json
       if(status===order.status) return order.id;
       const transitions={pending:["processing","canceled"],processing:["shipped","canceled"],shipped:["completed"],completed:[],canceled:[]};
       if(!(transitions[order.status]||[]).includes(status)) throw Object.assign(new Error("Недопустимый переход статуса заказа"),{statusCode:409});
+      if(status==="completed"&&order.payment_status!=="paid") throw Object.assign(new Error("Нельзя завершить заказ до подтверждения оплаты"),{statusCode:409});
       if(status==="canceled"){
         if(["paid","partially_refunded"].includes(order.payment_status)) throw Object.assign(new Error("Оплаченный заказ нельзя отменить без платёжного возврата"),{statusCode:409});
         if(!order.stock_released_at){
