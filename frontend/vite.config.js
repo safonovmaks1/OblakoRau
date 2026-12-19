@@ -2,11 +2,12 @@ import { resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { defineConfig } from 'vite';
 import handlebars from 'vite-plugin-handlebars';
+import mockApi from './mock-api/server.js';
 
 const rootDir = fileURLToPath(new URL('.', import.meta.url));
 
 export default defineConfig({
-	plugins: [handlebars({ partialDirectory: resolve(rootDir, 'src/partials'), context: { siteName: 'OBLAKO RAI' } })],
+	plugins: [mockApi(), handlebars({ partialDirectory: resolve(rootDir, 'src/partials'), context: { siteName: 'OBLAKO RAI' } })],
 	server: { host: '127.0.0.1', port: 5173, strictPort: true },
 	build: {
 		outDir: 'dist', emptyOutDir: true, assetsDir: 'assets', sourcemap: true,
