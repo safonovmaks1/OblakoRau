@@ -833,6 +833,7 @@ function renderCheckout(app) {
 		if (submit) { submit.disabled = true; submit.textContent = 'Создаём заказ…'; }
 		try {
 			await app.ready;
+			await app.sync();
 			const result = await mockApi.createOrder(data);
 			try {
 				localStorage.setItem('oblako-rau-demo-user', JSON.stringify({ name: data.name, email: data.email, phone: data.phone }));
