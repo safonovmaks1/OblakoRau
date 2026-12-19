@@ -1,5 +1,6 @@
 import '../../styles/pages/admin.scss';
 const TOKEN_KEY = 'oblako-rau-admin-token';
+document.title = 'AUREL — Панель управления';
 const root = document.querySelector('#admin-root');
 const loginView = document.querySelector('#admin-login');
 const shell = document.querySelector('#admin-shell');
