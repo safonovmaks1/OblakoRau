@@ -255,23 +255,25 @@ export async function handleCommerce({ req, res, pool, config, pathname, method,
   }
 
   if (pathname === "/api/v1/orders" && method === "POST") {
-    if (!who.customer) {
-      json(res, 401, { error: { code: "AUTH_REQUIRED", message: "Для оформления заказа войдите в аккаунт" } });
+    if (!who.customer && !who.guest) {
+      json(res, 401, { error: { code: "GUEST_SESSION_REQUIRED", message: "Обновите корзину и повторите оформление" } });
       return true;
     }
-    const name = String(body.customer?.name || who.customer.name).trim();
-    const email = String(body.customer?.email || who.customer.email).trim().toLowerCase();
-    const phone = String(body.customer?.phone || who.customer.phone).trim();
+    const name = String(body.customer?.name || who.customer?.name || "").trim();
+    const email = String(body.customer?.email || who.customer?.email || "").trim().toLowerCase();
+    const phone = String(body.customer?.phone || who.customer?.phone || "").trim();
     const address = String(body.delivery?.address || "").trim();
     const deliveryMethod = String(body.delivery?.method || "manual").trim();
     const idempotencyKey = String(req.headers["idempotency-key"] || body.idempotencyKey || "").trim();
-    if (name.length < 2 || !/^[^\s@]+@[^\s@]+\\.[^\s@]+$/.test(email) || phone.length < 5 || address.length < 5 || !/^[a-z0-9_-]{1,32}$/i.test(deliveryMethod) || !/^[a-z0-9_-]{16,128}$/i.test(idempotencyKey)) {
+    if (name.length < 2 || !/^[^\s@]+@[^\s@]+\\.[^\s@]+$/.test(email) || phone.length < 5 || address.length < 5 || deliveryMethod.length < 1 || deliveryMethod.length > 80 || !/^[a-z0-9_-]{16,128}$/i.test(idempotencyKey)) {
       json(res, 422, { error: { code: "INVALID_ORDER", message: "Проверьте контактные данные, адрес доставки и ключ запроса" } });
       return true;
     }
     const order = await transaction(pool, async (client) => {
       const cartId = await getCart(client, who, false);
-      const existing = await client.query("SELECT id, order_number, status, payment_status, total_kopecks AS \"totalKopecks\" FROM orders WHERE customer_id=$1 AND idempotency_key=$2", [who.customer.id, idempotencyKey]);
+      const existing = who.customer
+        ? await client.query("SELECT id, order_number, status, payment_status, total_kopecks AS \"totalKopecks\" FROM orders WHERE customer_id=$1 AND idempotency_key=$2", [who.customer.id, idempotencyKey])
+        : await client.query("SELECT id, order_number, status, payment_status, total_kopecks AS \"totalKopecks\" FROM orders WHERE guest_key_hash=$1 AND idempotency_key=$2", [hash(who.guest), idempotencyKey]);
       if (existing.rows[0]) return { existing: true, order: existing.rows[0] };
       if (!cartId) return { error: "CART_EMPTY" };
       const lines = await client.query(
@@ -292,10 +294,10 @@ export async function handleCommerce({ req, res, pool, config, pathname, method,
       }
       if (!Number.isSafeInteger(subtotal) || subtotal < 1) return { error: "INVALID_TOTAL" };
       const inserted = await client.query(
-        `INSERT INTO orders (customer_id,status,payment_status,currency,subtotal_kopecks,delivery_kopecks,discount_kopecks,total_kopecks,customer_snapshot,delivery_snapshot,idempotency_key)
-         VALUES ($1,'pending','unpaid','RUB',$2,0,0,$2,$3::jsonb,$4::jsonb,$5)
+        `INSERT INTO orders (customer_id,guest_key_hash,status,payment_status,currency,subtotal_kopecks,delivery_kopecks,discount_kopecks,total_kopecks,customer_snapshot,delivery_snapshot,idempotency_key)
+         VALUES ($1,$2,'pending','unpaid','RUB',$3,0,0,$3,$4::jsonb,$5::jsonb,$6)
          RETURNING id,order_number,status,payment_status,total_kopecks AS "totalKopecks",created_at AS "createdAt"`,
-        [who.customer.id, subtotal, JSON.stringify({ name, email, phone }), JSON.stringify({ method: deliveryMethod, address }), idempotencyKey]
+        [who.customer?.id || null, who.customer ? null : hash(who.guest), subtotal, JSON.stringify({ name, email, phone }), JSON.stringify({ method: deliveryMethod, address }), idempotencyKey]
       );
       const created = inserted.rows[0];
       for (const line of lines.rows) {
@@ -309,7 +311,7 @@ export async function handleCommerce({ req, res, pool, config, pathname, method,
         );
       }
       await client.query("DELETE FROM cart_items WHERE cart_id=$1", [cartId]);
-      await client.query("INSERT INTO audit_logs (actor_id,action,entity_type,entity_id) VALUES ($1,'order.created','order',$2)", [who.customer.id,created.id]);
+      await client.query("INSERT INTO audit_logs (actor_id,action,entity_type,entity_id) VALUES ($1,'order.created','order',$2)", [who.customer?.id || null,created.id]);
       return { existing: false, order: created };
     });
     if (order.error) {
@@ -322,14 +324,14 @@ export async function handleCommerce({ req, res, pool, config, pathname, method,
 
   const cancelMatch = pathname.match(/^\/api\/v1\/orders\/([a-f0-9-]{36}|[0-9]{1,20})\/cancel$/i);
   if (cancelMatch && method === "POST") {
-    if (!who.customer) {
-      json(res, 401, { error: { code: "AUTH_REQUIRED", message: "Войдите, чтобы отменить заказ" } });
+    if (!who.customer && !who.guest) {
+      json(res, 401, { error: { code: "AUTH_REQUIRED", message: "Требуется сессия заказа" } });
       return true;
     }
     const result = await transaction(pool, async (client) => {
       const found = await client.query(
-        "SELECT id, order_number, status, payment_status, stock_released_at FROM orders WHERE (id::text=$1 OR order_number::text=$1) AND customer_id=$2 FOR UPDATE",
-        [cancelMatch[1], who.customer.id]
+        "SELECT id, order_number, status, payment_status, stock_released_at FROM orders WHERE (id::text=$1 OR order_number::text=$1) AND (customer_id=$2 OR guest_key_hash=$3) FOR UPDATE",
+        [cancelMatch[1], who.customer?.id || null, who.customer ? null : hash(who.guest)]
       );
       const order = found.rows[0];
       if (!order) return { error: "ORDER_NOT_FOUND" };
@@ -348,7 +350,7 @@ export async function handleCommerce({ req, res, pool, config, pathname, method,
         "UPDATE orders SET status='canceled', stock_released_at=COALESCE(stock_released_at,NOW()), updated_at=NOW() WHERE id=$1 RETURNING id, order_number, status, payment_status",
         [order.id]
       );
-      await client.query("INSERT INTO audit_logs (actor_id,action,entity_type,entity_id) VALUES ($1,'order.canceled','order',$2)", [who.customer.id,order.id]);
+      await client.query("INSERT INTO audit_logs (actor_id,action,entity_type,entity_id) VALUES ($1,'order.canceled','order',$2)", [who.customer?.id || null,order.id]);
       return { order: updated.rows[0], alreadyCanceled: false };
     });
     if (result.error) {
@@ -360,8 +362,8 @@ export async function handleCommerce({ req, res, pool, config, pathname, method,
 
   const orderMatch = pathname.match(/^\/api\/v1\/orders\/([a-f0-9-]{36}|[0-9]{1,20})$/i);
   if (orderMatch && method === "GET") {
-    if (!who.customer) {
-      json(res, 401, { error: { code: "AUTH_REQUIRED", message: "Войдите, чтобы просмотреть заказ" } });
+    if (!who.customer && !who.guest) {
+      json(res, 401, { error: { code: "AUTH_REQUIRED", message: "Требуется сессия заказа" } });
       return true;
     }
     const result = await pool.query(
