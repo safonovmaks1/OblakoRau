@@ -15,7 +15,7 @@ function el(tag, className, text) {
 	return node;
 }
 
-function notice() { return el('p', 'shop-note', DEMO_NOTE); }
+function notice() { return el('p', 'shop-note', import.meta.env.VITE_API_MODE === 'production' ? 'Заказы сохраняются в тестовой базе. Онлайн-оплата и расчёт доставки пока не подключены.' : DEMO_NOTE); }
 
 function createProductCard(product, app) {
 	const view = document.body.dataset.catalogView || 'grid';
