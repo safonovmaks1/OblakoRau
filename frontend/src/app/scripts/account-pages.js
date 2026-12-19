@@ -294,7 +294,7 @@ export function initAccountPages(app) {
 			try {
 				await mockApi.subscribe(data);
 				write(SUBSCRIPTION_KEY, data);
-				message(subscription, 'Подписка сохранена в mock backend. Реальная рассылка не подключена.');
+				message(subscription, import.meta.env.VITE_API_MODE === 'production' ? 'Подписка сохранена. Отправка рассылки пока не подключена.' : 'Подписка сохранена в mock backend. Реальная рассылка не подключена.');
 			} catch (error) { message(subscription, error.message, true); }
 		});
 	}
