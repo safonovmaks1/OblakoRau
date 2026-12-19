@@ -4,6 +4,7 @@ import { Navigation } from 'swiper/modules';
 import 'swiper/css';
 import 'swiper/css/navigation';
 import { validateForm } from './form-validation.js';
+import { mockApi } from '../../services/api/mock-api.js';
 
 const DEMO_NOTE = 'Демо-каталог: названия, цены и остатки используются для проверки интерфейса. Реальные заказы и платежи не подключены.';
 
@@ -822,21 +823,31 @@ function renderCheckout(app) {
 		if (citySuggestions) citySuggestions.hidden = !query || matches.length === 0;
 	});
 	clear?.addEventListener('click', () => app.cart.clear());
-	form.addEventListener('submit', (event) => {
+	form.addEventListener('submit', async (event) => {
 		event.preventDefault();
 		if (!validateForm(form)) return;
-		const items = app.cart.getState().items;
-		if (!items.length) return;
+		if (!app.cart.getState().items.length) return;
 		const data = Object.fromEntries(new FormData(form).entries());
-		const amount = items.reduce((sum, item) => { const product = getProduct(item.productId); return sum + (product ? product.price * item.quantity : 0); }, 0);
-		const order = { number: 'DEMO-' + Date.now().toString().slice(-6), createdAt: new Date().toISOString(), status: 'pending', customer: data, items, total: amount };
+		const submit = form.querySelector('[type="submit"]');
+		const originalLabel = submit?.textContent;
+		if (submit) { submit.disabled = true; submit.textContent = 'Создаём заказ…'; }
 		try {
-			const orders = JSON.parse(localStorage.getItem('oblako-rau-demo-orders') || '[]');
-			orders.push(order); localStorage.setItem('oblako-rau-demo-orders', JSON.stringify(orders));
-			localStorage.setItem('oblako-rau-demo-user', JSON.stringify({ name: data.name, email: data.email, phone: data.phone }));
-		} catch {}
-		app.cart.clear();
-		location.href = '/checkout-success.html?order=' + encodeURIComponent(order.number);
+			await app.ready;
+			const result = await mockApi.createOrder(data);
+			try {
+				localStorage.setItem('oblako-rau-demo-user', JSON.stringify({ name: data.name, email: data.email, phone: data.phone }));
+			} catch {}
+			app.cart.clear();
+			location.href = '/checkout-success.html?order=' + encodeURIComponent(result.order.number);
+		} catch (error) {
+			const message = form.querySelector('[data-form-message]');
+			if (message) {
+				message.textContent = error.message || 'Не удалось создать заказ. Попробуйте ещё раз.';
+				message.hidden = false;
+				message.classList.add('is-error');
+			}
+			if (submit) { submit.disabled = false; submit.textContent = originalLabel || 'Оформить заказ'; }
+		}
 	});
 	app.cart.subscribe(renderItems);
 	renderItems();
