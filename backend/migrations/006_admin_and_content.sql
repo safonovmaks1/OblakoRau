@@ -30,6 +30,8 @@ CREATE TABLE IF NOT EXISTS subscriptions (
   email TEXT NOT NULL UNIQUE,
   status TEXT NOT NULL DEFAULT 'active' CHECK (status IN ('active','unsubscribed')),
   source TEXT NOT NULL DEFAULT 'website',
+  format TEXT NOT NULL DEFAULT 'all',
+  news BOOLEAN NOT NULL DEFAULT TRUE,
   created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
   updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
