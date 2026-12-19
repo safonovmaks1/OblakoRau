@@ -24,7 +24,7 @@ async function verifyPassword(password, stored) {
 
 function cookieToken(req) {
   const cookie = req.headers.cookie || "";
-  const match = cookie.match(/(?:^|;\\s*)aurel_session=([^;]+)/);
+  const match = cookie.match(/(?:^|;\s*)aurel_session=([^;]+)/);
   return match ? decodeURIComponent(match[1]) : "";
 }
 
@@ -35,13 +35,17 @@ function getToken(req) {
 }
 
 function setSessionCookie(res, token, config) {
-  const secure = config.nodeEnv === "production" ? "; Secure; SameSite=None" : "; SameSite=Lax";
-  res.setHeader("set-cookie", `aurel_session=${encodeURIComponent(token)}; HttpOnly; Path=/; SameSite=Lax; Max-Age=${SESSION_DAYS * 86400}${secure}`);
+  const production = config.nodeEnv === "production";
+  const secure = production ? "; Secure" : "";
+  const sameSite = production ? "None" : "Lax";
+  res.setHeader("set-cookie", `aurel_session=${encodeURIComponent(token)}; HttpOnly; Path=/; SameSite=${sameSite}; Max-Age=${SESSION_DAYS * 86400}${secure}`);
 }
 
 function clearSessionCookie(res, config) {
-  const secure = config.nodeEnv === "production" ? "; Secure" : "";
-  res.setHeader("set-cookie", `aurel_session=; HttpOnly; Path=/; SameSite=Lax; Max-Age=0${secure}`);
+  const production = config.nodeEnv === "production";
+  const secure = production ? "; Secure" : "";
+  const sameSite = production ? "None" : "Lax";
+  res.setHeader("set-cookie", `aurel_session=; HttpOnly; Path=/; SameSite=${sameSite}; Max-Age=0${secure}`);
 }
 
 async function createSession(client, customerId) {
@@ -74,7 +78,7 @@ export async function handleAuth({ req, res, pool, config, pathname, method, bod
     const password = String(body.password || "");
     const name = String(body.name || "").trim();
     const phone = String(body.phone || "").trim();
-    if (!/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(email) || email.length > 254) {
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || email.length > 254) {
       json(res, 422, { error: { code: "INVALID_EMAIL", message: "Укажите корректный email" } });
       return true;
     }
