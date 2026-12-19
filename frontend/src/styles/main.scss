@@ -40,3 +40,5 @@ label.has-error textarea,
 label.has-error select { border-color: #c62828; }
 label.has-error input[type='checkbox'],
 label.has-error input[type='radio'] { outline: 1px solid #c62828; outline-offset: 2px; }
+
+@use './pages/aurel-brand';
