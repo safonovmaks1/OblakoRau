@@ -204,3 +204,17 @@ paths:
         "200": { description: Idempotent replay of existing order }
         "409": { description: Cart empty or stock unavailable }
         "401": { description: Authentication required }
+
+  /orders/{orderId}/cancel:
+    post:
+      summary: Cancel an unpaid pending order and restore deducted stock exactly once
+      parameters:
+        - in: path
+          name: orderId
+          required: true
+          schema: { type: string, format: uuid }
+      responses:
+        "200": { description: Order canceled }
+        "404": { description: Order not found }
+        "409": { description: Order cannot be canceled }
+        "401": { description: Authentication required }
