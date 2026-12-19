@@ -79,7 +79,7 @@ test("registration validates input before touching the database", async () => {
     const response = await fetch("http://127.0.0.1:" + server.address().port + "/api/v1/auth/register", {
       method: "POST",
       headers: { "content-type": "application/json" },
-      body: JSON.stringify({ email: "wrong", password: "short", name: "A" })
+      body: JSON.stringify({ email: "wrong", password: "short", name: "A", consent: true })
     });
     assert.equal(response.status, 422);
     assert.equal((await response.json()).error.code, "INVALID_EMAIL");
