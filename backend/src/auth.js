@@ -35,7 +35,7 @@ function getToken(req) {
 }
 
 function setSessionCookie(res, token, config) {
-  const secure = config.nodeEnv === "production" ? "; Secure" : "";
+  const secure = config.nodeEnv === "production" ? "; Secure; SameSite=None" : "; SameSite=Lax";
   res.setHeader("set-cookie", `aurel_session=${encodeURIComponent(token)}; HttpOnly; Path=/; SameSite=Lax; Max-Age=${SESSION_DAYS * 86400}${secure}`);
 }
 
