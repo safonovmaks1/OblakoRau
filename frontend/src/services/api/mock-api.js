@@ -190,7 +190,7 @@ const productionApi = {
     return { user: result.customer };
   },
   updateProfile: async (data) => {
-    const result = await productionRequest('/auth/me', { method: 'PATCH', body: { name: data.name, phone: data.phone } });
+    const result = await productionRequest('/auth/me', { method: 'PATCH', body: { name: data.name, phone: data.phone, email: data.email } });
     return { user: result.customer };
   },
   createOrder: async (data) => {
